@@ -40,6 +40,10 @@ public:
     virtual void abandonnerDemonstration() = 0;
     // Depuis Resultat : nouvelle cible et phase Reflexion, ou FinDePartie.
     virtual void mancheSuivante() = 0;
+    // Pause (décision 28) : le chrono s'arrête. memeManche n'a d'effet qu'en Reflexion ou Sablier :
+    // faux = la cible retourne dans la pile, nouvelle cible, retour en Reflexion.
+    virtual void mettreEnPause() = 0;
+    virtual void reprendre(bool memeManche) = 0;
 };
 
 } // namespace rr

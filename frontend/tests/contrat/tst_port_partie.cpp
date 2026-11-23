@@ -145,6 +145,58 @@ private slots:
         QCOMPARE(jeu->manche().gagnant.value_or(-1), 0);
     }
 
+    void pauseFigeLeChrono()
+    {
+        auto jeu = creerJeu();
+        jeu->nouvellePartie(deuxJoueurs());
+        t_ = 1000;
+        jeu->annoncer(0, 5, 1000); // échéance 61000
+        t_ = 11000;
+        jeu->mettreEnPause();
+        t_ = 100000;
+        jeu->actualiser();
+        QVERIFY(jeu->manche().phase == Phase::Sablier);
+        jeu->reprendre(true);
+        QCOMPARE(jeu->manche().echeanceMs.value_or(-1), std::int64_t{150000});
+    }
+
+    void autreCibleApresPause()
+    {
+        auto jeu = creerJeu();
+        jeu->nouvellePartie(deuxJoueurs());
+        jeu->annoncer(0, 5, 0);
+        jeu->mettreEnPause();
+        jeu->reprendre(false);
+        QVERIFY(jeu->manche().phase == Phase::Reflexion);
+        QVERIFY(jeu->manche().annonces.empty());
+        QVERIFY(jeu->etat().cible.forme == Forme::Triangle);
+        QVERIFY(!jeu->manche().echeanceMs.has_value());
+    }
+
+    void pauseEnDemonstrationSansConsequence()
+    {
+        auto jeu = creerJeu();
+        jusquALaDemonstration(*jeu, {{0, 3}, {1, 4}});
+        jeu->mettreEnPause();
+        jeu->reprendre(false);
+        QVERIFY(jeu->manche().phase == Phase::Demonstration);
+        QCOMPARE(jeu->manche().demonstrateur.value_or(-1), 0);
+        QVERIFY(jeu->etat().cible.forme == Forme::Carre);
+    }
+
+    void actionsRefuseesPendantLaPause()
+    {
+        auto jeu = creerJeu();
+        jusquALaDemonstration(*jeu, {{0, 3}});
+        jeu->mettreEnPause();
+        QVERIFY(jeu->manche().enPause);
+        QVERIFY(!jeu->deplacer({Couleur::Rouge, Direction::Est}).has_value());
+        auto autre = creerJeu();
+        autre->nouvellePartie(deuxJoueurs());
+        autre->mettreEnPause();
+        QVERIFY(autre->annoncer(0, 5, 0) == RefusAnnonce::PhaseInterdite);
+    }
+
     void finQuandLaPileEstVide()
     {
         auto jeu = creerJeu({pileDeTest()[0]});

@@ -27,6 +27,8 @@ public:
     void actualiser() override;
     void abandonnerDemonstration() override;
     void mancheSuivante() override;
+    void mettreEnPause() override;
+    void reprendre(bool memeManche) override;
 
 private:
     std::optional<Deplacement> deplacerEnPartie(Coup coup);
@@ -47,6 +49,7 @@ private:
     std::deque<Cible> pile_;
     EtatManche manche_;
     std::size_t rangDemonstration_ = 0;
+    std::int64_t debutPause_ = 0;
 };
 
 } // namespace rr

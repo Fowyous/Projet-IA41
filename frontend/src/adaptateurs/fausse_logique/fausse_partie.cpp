@@ -163,4 +163,31 @@ void FausseLogique::mancheSuivante()
     manche_.echeanceMs = echeance(Phase::Reflexion);
 }
 
+void FausseLogique::mettreEnPause()
+{
+    if (!enPartie_ || manche_.enPause || manche_.phase == Phase::FinDePartie)
+        return;
+    manche_.enPause = true;
+    debutPause_ = maintenantMs();
+}
+
+void FausseLogique::reprendre(bool memeManche)
+{
+    if (!manche_.enPause)
+        return;
+    manche_.enPause = false;
+    if (manche_.echeanceMs)
+        *manche_.echeanceMs += maintenantMs() - debutPause_; // le chrono était arrêté
+    if (memeManche || (manche_.phase != Phase::Reflexion && manche_.phase != Phase::Sablier))
+        return;
+    // Autre cible : on a pu réfléchir pendant la pause (décision 28).
+    pile_.push_back(etat_.cible);
+    etat_.cible = pile_.front();
+    pile_.pop_front();
+    depart_ = etat_;
+    manche_.phase = Phase::Reflexion;
+    manche_.annonces.clear();
+    manche_.echeanceMs = echeance(Phase::Reflexion);
+}
+
 } // namespace rr
