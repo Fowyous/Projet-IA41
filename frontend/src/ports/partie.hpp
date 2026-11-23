@@ -35,6 +35,7 @@ struct EtatManche {
     std::optional<int> gagnant;                // en Resultat ou FinDePartie
     std::vector<int> ciblesGagnees;            // une entrée par joueur
     bool enPause = false;
+    bool operator==(const EtatManche&) const = default;
 };
 
 enum class RefusAnnonce { Aucun, PhaseInterdite, JoueurInconnu, NombreInvalide, PlusHaute };

@@ -1,0 +1,163 @@
+// Tests du modèle de vue pendant une partie : joueurs, annonces, temps, routage du clavier.
+#include <QSignalSpy>
+#include <QtTest>
+
+#include "adaptateurs/fausse_logique/fausse_logique.hpp"
+#include "adaptateurs/fausse_logique/faux_solveur.hpp"
+#include "presentation/modele_joueurs.hpp"
+#include "presentation/modele_partie.hpp"
+
+using namespace rr;
+
+class TestModeleManche : public QObject {
+    Q_OBJECT
+
+    std::int64_t t_ = 0;
+    std::unique_ptr<FausseLogique> jeu_;
+    FauxSolveur solveur_;
+    std::unique_ptr<ModelePartie> p_;
+
+    QVariant role(int ligne, const char* nom)
+    {
+        ModeleJoueurs* j = p_->joueurs();
+        const int r = j->roleNames().key(nom, -1);
+        return j->data(j->index(ligne), r);
+    }
+
+    void touche(int code, const QString& texte) { p_->toucheAppuyee(code, texte); }
+    void annonce(int code, const QString& buzzer, const QString& chiffres)
+    {
+        touche(code, buzzer);
+        for (QChar c : chiffres)
+            touche(Qt::Key_0 + c.digitValue(), QString(c));
+        touche(Qt::Key_Return, "\r");
+    }
+
+private slots:
+    void init()
+    {
+        t_ = 0;
+        jeu_ = std::make_unique<FausseLogique>(positionDeTest(), pileDeTest(), [this] { return t_; });
+        p_ = std::make_unique<ModelePartie>(*jeu_, solveur_, false);
+        p_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+    }
+
+    void nouvellePartieRemplitLesJoueurs()
+    {
+        QCOMPARE(p_->joueurs()->rowCount(), 2);
+        QCOMPARE(role(0, "prenom").toString(), QString("Alice"));
+        QCOMPARE(role(1, "touche").toString(), QString("L"));
+        QCOMPARE(role(0, "cibles").toInt(), 0);
+        QCOMPARE(p_->phase(), QString("reflexion"));
+    }
+
+    void buzzerPuisChiffresPuisEntreeAnnonce()
+    {
+        annonce(Qt::Key_S, "s", "7");
+        QCOMPARE(role(0, "annonce").toInt(), 7);
+        QCOMPARE(role(0, "rang").toInt(), 1);
+        QCOMPARE(p_->phase(), QString("sablier"));
+        QCOMPARE(p_->tempsRestantMs(), 60000);
+    }
+
+    void instantPrisAuBuzzerPasALaValidation()
+    {
+        t_ = 1000;
+        touche(Qt::Key_S, "s");            // Alice appuie la première
+        t_ = 2000;
+        annonce(Qt::Key_L, "l", "6");      // Bruno annonce 6 tout de suite
+        t_ = 3000;
+        touche(Qt::Key_6, "6");            // Alice tape ensuite 6
+        touche(Qt::Key_Return, "\r");
+        QCOMPARE(role(0, "rang").toInt(), 1);
+        QCOMPARE(role(1, "rang").toInt(), 2);
+    }
+
+    void deuxSaisiesEnParallele()
+    {
+        touche(Qt::Key_S, "s");
+        touche(Qt::Key_L, "l");
+        touche(Qt::Key_5, "5");
+        touche(Qt::Key_Return, "\r");
+        QCOMPARE(role(1, "annonce").toInt(), 5);
+        QCOMPARE(role(0, "annonce").toInt(), 0);
+        QCOMPARE(role(0, "saisie").toString(), QString(""));
+        touche(Qt::Key_8, "8");            // va maintenant à la saisie encore ouverte d'Alice
+        QCOMPARE(role(0, "saisie").toString(), QString("8"));
+    }
+
+    void chiffresAzertySansMajuscule()
+    {
+        touche(Qt::Key_S, "s");
+        touche(Qt::Key_Eacute, QString::fromUtf8("é")); // touche « 2 » d'un clavier AZERTY, sans majuscule
+        QCOMPARE(role(0, "saisie").toString(), QString("2"));
+    }
+
+    void refusAfficheUnMessage()
+    {
+        annonce(Qt::Key_S, "s", "5");
+        annonce(Qt::Key_S, "s", "7");
+        QCOMPARE(p_->message(), QString("On ne peut que baisser son annonce."));
+        QCOMPARE(role(0, "annonce").toInt(), 5);
+    }
+
+    void lettreRobotEnDemonstration()
+    {
+        annonce(Qt::Key_S, "s", "3");
+        t_ = 61000;
+        p_->actualiser();
+        QCOMPARE(p_->phase(), QString("demonstration"));
+        QCOMPARE(p_->demonstrateur(), 0);
+        touche(Qt::Key_R, "r");
+        touche(Qt::Key_Right, "");
+        const QVariantList n = p_->nomenclature();
+        QCOMPARE(n.size(), 1);
+        const QVariantMap coup = n[0].toMap();
+        QCOMPARE(coup.value("numero").toInt(), 1);
+        QCOMPARE(coup.value("lettre").toString(), QString("R"));
+        QCOMPARE(coup.value("direction").toString(), QString("E"));
+        QCOMPARE(coup.value("arrivee").toString(), QString("P2"));
+    }
+
+    void tempsRestantDecroit()
+    {
+        annonce(Qt::Key_S, "s", "5");
+        t_ = 15000;
+        p_->actualiser();
+        QCOMPARE(p_->tempsRestantMs(), 45000);
+    }
+
+    void cibleNotifieeALaMancheSuivante()
+    {
+        annonce(Qt::Key_S, "s", "3");
+        t_ = 61000;
+        p_->actualiser();
+        touche(Qt::Key_R, "r");
+        touche(Qt::Key_Right, "");
+        touche(Qt::Key_Down, "");
+        touche(Qt::Key_Left, "");
+        QCOMPARE(p_->phase(), QString("resultat"));
+        QCOMPARE(p_->gagnant(), 0);
+        QSignalSpy spy(p_.get(), &ModelePartie::etatChanged);
+        touche(Qt::Key_Return, "\r");
+        QCOMPARE(p_->cible().value("forme").toString(), QString("triangle"));
+        QVERIFY(spy.count() >= 1);
+        QCOMPARE(role(0, "cibles").toInt(), 1);
+    }
+
+    void echapMetEnPause()
+    {
+        touche(Qt::Key_Escape, "");
+        QVERIFY(p_->enPause());
+        touche(Qt::Key_Escape, "");
+        QVERIFY(!p_->enPause());
+    }
+
+    void toucheInconnueNonPrise()
+    {
+        QVERIFY(!p_->toucheAppuyee(Qt::Key_X, "x"));
+    }
+};
+
+QTEST_GUILESS_MAIN(TestModeleManche)
+#include "tst_modele_manche.moc"

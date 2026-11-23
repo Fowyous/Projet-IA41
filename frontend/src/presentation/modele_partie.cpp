@@ -16,11 +16,27 @@ QVariantMap versCarte(rr::Case c) { return {{"colonne", c.colonne}, {"ligne", c.
 
 QString versTexte(char c) { return QString(QChar(c)); }
 
+QString repere(rr::Case c) { return QChar('A' + c.colonne) + QString::number(c.ligne + 1); }
+
+// Chiffre tapé : touches 0 à 9, ou rangée du haut d'un clavier AZERTY sans majuscule.
+int chiffreDepuis(int code, const QString& texte)
+{
+    if (code >= Qt::Key_0 && code <= Qt::Key_9)
+        return code - Qt::Key_0;
+    static const QString azerty = QString::fromUtf8("à&é\"'(-è_ç"); // 0 à 9
+    const int i = texte.size() == 1 ? azerty.indexOf(texte[0]) : -1;
+    return i;
+}
+
+bool estEntree(int code) { return code == Qt::Key_Return || code == Qt::Key_Enter; }
+
 } // namespace
 
-ModelePartie::ModelePartie(rr::PortJeu& jeu, rr::PortSolveur& solveur, QObject* parent)
-    : QObject(parent), jeu_(jeu), solveur_(solveur)
+ModelePartie::ModelePartie(rr::PortJeu& jeu, rr::PortSolveur& solveur, bool horlogeAutomatique, QObject* parent)
+    : QObject(parent), jeu_(jeu), solveur_(solveur), horlogeAutomatique_(horlogeAutomatique)
 {
+    minuterie_.setInterval(100);
+    connect(&minuterie_, &QTimer::timeout, this, &ModelePartie::actualiser);
     lireDepart();
 }
 
@@ -32,6 +48,21 @@ void ModelePartie::lireDepart()
     const rr::Cible& c = depart_.cible;
     cible_ = {{"colonne", c.position.colonne}, {"ligne", c.position.ligne},
               {"forme", nomForme(c.forme)}, {"lettre", versTexte(rr::lettre(c.couleur))}};
+}
+
+QString ModelePartie::phase() const
+{
+    if (!enPartie_)
+        return {};
+    static const char* const noms[] = {"reflexion", "sablier", "demonstration", "resultat", "fin"};
+    return QString::fromLatin1(noms[static_cast<int>(manche_.phase)]);
+}
+
+int ModelePartie::annonceDemonstrateur() const
+{
+    const auto& a = manche_.annonces;
+    const auto it = std::ranges::find(a, demonstrateur(), &rr::Annonce::joueur);
+    return it == a.end() ? 0 : it->coups;
 }
 
 void ModelePartie::setRobotSelectionne(const QString& lettre)
@@ -53,11 +84,20 @@ void ModelePartie::deplacer(const QString& direction)
     const auto d = rr::directionDepuisLettre(direction[0].toLatin1());
     if (!d)
         return;
-    if (!jeu_.deplacer({*rr::couleurDepuisLettre(selection_[0].toLatin1()), *d}))
+    const auto dep = jeu_.deplacer({*rr::couleurDepuisLettre(selection_[0].toLatin1()), *d});
+    if (!dep)
         return;
-    ++nombreCoups_;
-    robots_.mettreAJour(jeu_.etat().robots);
-    emit etatChanged();
+    if (!enPartie_) {
+        ++nombreCoups_;
+        robots_.mettreAJour(jeu_.etat().robots);
+        emit etatChanged();
+        return;
+    }
+    nomenclature_.append(QVariantMap{{"numero", static_cast<int>(nomenclature_.size()) + 1},
+                                     {"lettre", versTexte(rr::lettre(dep->robot))},
+                                     {"direction", versTexte(rr::lettre(dep->direction))},
+                                     {"arrivee", repere(dep->arrivee)}});
+    synchroniser();
 }
 
 void ModelePartie::demanderSolution()
@@ -91,4 +131,224 @@ void ModelePartie::recommencer()
         solution_.clear();
         emit solutionChanged();
     }
+}
+
+void ModelePartie::nouvellePartie(const QStringList& prenoms, const QStringList& touches, const QString& chrono,
+                                  int ciblesPourGagner)
+{
+    rr::Reglages r;
+    for (const QString& p : prenoms)
+        r.joueurs.push_back(p.toStdString());
+    r.chrono = chrono == QLatin1String("rapide") ? rr::Prereglage::Rapide : rr::Prereglage::Classique;
+    r.ciblesPourGagner = ciblesPourGagner;
+    jeu_.nouvellePartie(r);
+
+    enPartie_ = true;
+    const qsizetype n = prenoms.size();
+    saisies_ = QStringList(n);
+    saisieOuverte_ = QList<bool>(n, false);
+    instants_ = QList<qint64>(n, 0);
+    ordreSaisies_.clear();
+    nomenclature_.clear();
+    selection_.clear();
+    emit robotSelectionneChanged();
+    ecrireMessage({});
+    joueurs_.definir(prenoms, touches);
+    manche_ = {};
+    lireDepart();
+    synchroniser();
+    emit etatChanged();
+    if (horlogeAutomatique_)
+        minuterie_.start();
+}
+
+void ModelePartie::actualiser()
+{
+    if (!enPartie_)
+        return;
+    jeu_.actualiser();
+    synchroniser();
+}
+
+void ModelePartie::synchroniser()
+{
+    const rr::EtatManche avant = manche_;
+    manche_ = jeu_.manche();
+    const rr::EtatPartie etat = jeu_.etat();
+
+    if (manche_.numero != avant.numero)
+        lireDepart();                                    // nouvelle manche : nouvelle cible, nouveau départ
+    // Nouveau démonstrateur ou nouvelle manche : la nomenclature repart de zéro.
+    if (manche_.numero != avant.numero || (manche_.phase == rr::Phase::Demonstration &&
+                                           (avant.phase != rr::Phase::Demonstration ||
+                                            manche_.demonstrateur != avant.demonstrateur)))
+        nomenclature_.clear();
+    // Hors réflexion et sablier, les saisies en cours n'ont plus de sens.
+    if (!saisieAutorisee()) {
+        saisies_.fill(QString());
+        saisieOuverte_.fill(false);
+        ordreSaisies_.clear();
+    }
+
+    robots_.mettreAJour(etat.robots);
+    joueurs_.mettreAJour(manche_, saisies_);
+
+    int temps = -1;
+    if (manche_.echeanceMs)
+        temps = static_cast<int>(std::max<std::int64_t>(0, *manche_.echeanceMs - jeu_.maintenantMs()));
+    if (manche_.enPause)
+        temps = tempsRestant_;                           // le chrono est arrêté
+    if (temps != tempsRestant_) {
+        tempsRestant_ = temps;
+        emit tempsChanged();
+    }
+    if (!(manche_ == avant))
+        emit etatChanged();
+    if (manche_.phase == rr::Phase::FinDePartie)
+        minuterie_.stop();
+}
+
+void ModelePartie::ecrireMessage(const QString& m)
+{
+    if (m == message_)
+        return;
+    message_ = m;
+    emit messageChanged();
+}
+
+bool ModelePartie::saisieAutorisee() const
+{
+    return enPartie_ && !manche_.enPause &&
+           (manche_.phase == rr::Phase::Reflexion || manche_.phase == rr::Phase::Sablier);
+}
+
+int ModelePartie::saisieOuverte() const { return ordreSaisies_.isEmpty() ? -1 : ordreSaisies_.last(); }
+
+void ModelePartie::ouvrirSaisie(int joueur)
+{
+    if (!saisieAutorisee() || joueur < 0 || joueur >= saisies_.size())
+        return;
+    instants_[joueur] = jeu_.maintenantMs();             // l'heure de l'appui départage les égalités
+    saisies_[joueur].clear();
+    saisieOuverte_[joueur] = true;
+    ordreSaisies_.removeAll(joueur);
+    ordreSaisies_.append(joueur);
+    joueurs_.mettreAJour(manche_, saisies_);
+}
+
+void ModelePartie::saisirChiffre(int joueur, int chiffre)
+{
+    if (!saisieAutorisee() || joueur < 0 || joueur >= saisies_.size() || !saisieOuverte_[joueur])
+        return;
+    if (chiffre < 0 || chiffre > 9 || saisies_[joueur].size() >= 2)
+        return;
+    saisies_[joueur].append(QString::number(chiffre));
+    joueurs_.mettreAJour(manche_, saisies_);
+}
+
+void ModelePartie::effacerChiffre(int joueur)
+{
+    if (joueur < 0 || joueur >= saisies_.size() || !saisieOuverte_[joueur])
+        return;
+    saisies_[joueur].chop(1);
+    joueurs_.mettreAJour(manche_, saisies_);
+}
+
+void ModelePartie::validerSaisie(int joueur)
+{
+    if (!saisieAutorisee() || joueur < 0 || joueur >= saisies_.size() || !saisieOuverte_[joueur])
+        return;
+    const int coups = saisies_[joueur].toInt();
+    saisies_[joueur].clear();
+    saisieOuverte_[joueur] = false;
+    ordreSaisies_.removeAll(joueur);
+    switch (jeu_.annoncer(joueur, coups, instants_[joueur])) {
+    case rr::RefusAnnonce::Aucun: ecrireMessage({}); break;
+    case rr::RefusAnnonce::PlusHaute: ecrireMessage(tr("On ne peut que baisser son annonce.")); break;
+    case rr::RefusAnnonce::NombreInvalide: ecrireMessage(tr("Annonce de 1 à 99 coups.")); break;
+    case rr::RefusAnnonce::PhaseInterdite:
+    case rr::RefusAnnonce::JoueurInconnu: ecrireMessage(tr("Ce n'est pas le moment d'annoncer.")); break;
+    }
+    synchroniser();
+}
+
+void ModelePartie::abandonner()
+{
+    jeu_.abandonnerDemonstration();
+    synchroniser();
+}
+
+void ModelePartie::mancheSuivante()
+{
+    jeu_.mancheSuivante();
+    synchroniser();
+}
+
+void ModelePartie::mettreEnPause()
+{
+    jeu_.mettreEnPause();
+    synchroniser();
+}
+
+void ModelePartie::reprendre(bool memeManche)
+{
+    jeu_.reprendre(memeManche);
+    synchroniser();
+}
+
+bool ModelePartie::toucheAppuyee(int code, const QString& texte)
+{
+    if (code == Qt::Key_Escape && enPartie_) {
+        manche_.enPause ? reprendre(true) : mettreEnPause();
+        return true;
+    }
+    if (enPartie_ && manche_.enPause)
+        return false;
+
+    if (saisieAutorisee()) {
+        const QString t = texte.toUpper();
+        for (int j = 0; j < saisies_.size(); ++j)
+            if (!t.isEmpty() && t == joueurs_.touche(j)) {
+                ouvrirSaisie(j);
+                return true;
+            }
+        const int ouverte = saisieOuverte();
+        if (ouverte < 0)
+            return false;
+        if (const int c = chiffreDepuis(code, texte); c >= 0) {
+            saisirChiffre(ouverte, c);
+            return true;
+        }
+        if (code == Qt::Key_Backspace) {
+            effacerChiffre(ouverte);
+            return true;
+        }
+        if (estEntree(code)) {
+            validerSaisie(ouverte);
+            return true;
+        }
+        return false;
+    }
+
+    if (enPartie_ && manche_.phase == rr::Phase::Resultat && estEntree(code)) {
+        mancheSuivante();
+        return true;
+    }
+
+    // Démonstration, ou hors partie : choix du robot et déplacements.
+    if (!enPartie_ || manche_.phase == rr::Phase::Demonstration) {
+        static const QHash<int, QString> robots{{Qt::Key_R, "R"}, {Qt::Key_V, "V"}, {Qt::Key_B, "B"},
+                                                {Qt::Key_J, "J"}, {Qt::Key_N, "N"}};
+        static const QHash<int, QString> directions{{Qt::Key_Up, "N"}, {Qt::Key_Right, "E"},
+                                                    {Qt::Key_Down, "S"}, {Qt::Key_Left, "O"}};
+        if (robots.contains(code)) {
+            setRobotSelectionne(robots.value(code));
+            return true;
+        }
+        if (directions.contains(code)) {
+            deplacer(directions.value(code));
+            return true;
+        }
+    }
+    return false;
 }
