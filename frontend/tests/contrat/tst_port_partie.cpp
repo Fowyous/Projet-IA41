@@ -32,8 +32,128 @@ class TestPortPartie : public QObject {
         return Case{-1, -1};
     }
 
+    // Lance une partie, enregistre les annonces {joueur, coups} et fait expirer le sablier.
+    void jusquALaDemonstration(PortJeu& jeu, std::vector<std::pair<int, int>> annonces,
+                               Prereglage chrono = Prereglage::Classique, int cibles = 0)
+    {
+        jeu.nouvellePartie(deuxJoueurs(chrono, cibles));
+        for (auto [joueur, coups] : annonces)
+            jeu.annoncer(joueur, coups, t_++);
+        t_ += 61000;
+        jeu.actualiser();
+    }
+
+    static void solution(PortJeu& jeu)
+    {
+        jeu.deplacer({Couleur::Rouge, Direction::Est});
+        jeu.deplacer({Couleur::Rouge, Direction::Sud});
+        jeu.deplacer({Couleur::Rouge, Direction::Ouest});
+    }
+
 private slots:
     void init() { t_ = 0; }
+
+    void demonstrationReussieDonneLaCible()
+    {
+        auto jeu = creerJeu();
+        jusquALaDemonstration(*jeu, {{0, 3}});
+        solution(*jeu);
+        QVERIFY(jeu->manche().phase == Phase::Resultat);
+        QCOMPARE(jeu->manche().gagnant.value_or(-1), 0);
+        QCOMPARE(jeu->manche().ciblesGagnees, (std::vector<int>{1, 0}));
+    }
+
+    void reussirEnMoinsQueLAnnonceCompte()
+    {
+        auto jeu = creerJeu();
+        jusquALaDemonstration(*jeu, {{0, 5}});
+        solution(*jeu);
+        QCOMPARE(jeu->manche().gagnant.value_or(-1), 0);
+    }
+
+    void annonceAtteinteSansReussiteEchoue()
+    {
+        auto jeu = creerJeu();
+        jusquALaDemonstration(*jeu, {{0, 2}, {1, 3}});
+        jeu->deplacer({Couleur::Rouge, Direction::Est});
+        jeu->deplacer({Couleur::Rouge, Direction::Sud});
+        QVERIFY(jeu->manche().phase == Phase::Demonstration);
+        QCOMPARE(jeu->manche().demonstrateur.value_or(-1), 1);
+        QCOMPARE(jeu->manche().coupsJoues, 0);
+        QVERIFY(positionDe(*jeu, Couleur::Rouge) == (Case{2, 1}));
+    }
+
+    void abandonPasseAuSuivant()
+    {
+        auto jeu = creerJeu();
+        jusquALaDemonstration(*jeu, {{0, 2}, {1, 3}});
+        jeu->abandonnerDemonstration();
+        QCOMPARE(jeu->manche().demonstrateur.value_or(-1), 1);
+    }
+
+    void personneNeReussitCibleRemiseDansLaPile()
+    {
+        auto jeu = creerJeu({pileDeTest()[0], pileDeTest()[1]});
+        jusquALaDemonstration(*jeu, {{0, 4}});
+        jeu->abandonnerDemonstration();
+        QVERIFY(jeu->manche().phase == Phase::Resultat);
+        QVERIFY(!jeu->manche().gagnant.has_value());
+        jeu->mancheSuivante();
+        QVERIFY(jeu->etat().cible.forme == Forme::Triangle);
+        jeu->annoncer(0, 4, t_++);
+        t_ += 61000;
+        jeu->actualiser();
+        jeu->abandonnerDemonstration();
+        jeu->mancheSuivante();
+        QVERIFY(jeu->etat().cible.forme == Forme::Carre);
+    }
+
+    void demonstrationRapideExpire()
+    {
+        auto jeu = creerJeu();
+        jeu->nouvellePartie(deuxJoueurs(Prereglage::Rapide));
+        jeu->annoncer(0, 2, 0);
+        jeu->annoncer(1, 3, 1);
+        t_ = 30000;
+        jeu->actualiser();
+        QCOMPARE(jeu->manche().demonstrateur.value_or(-1), 0);
+        t_ += 60000;
+        jeu->actualiser();
+        QCOMPARE(jeu->manche().demonstrateur.value_or(-1), 1);
+    }
+
+    void robotsRestentEntreDeuxManches()
+    {
+        auto jeu = creerJeu();
+        jusquALaDemonstration(*jeu, {{0, 3}});
+        solution(*jeu);
+        jeu->mancheSuivante();
+        QCOMPARE(jeu->manche().numero, 2);
+        QVERIFY(jeu->manche().phase == Phase::Reflexion);
+        QVERIFY(positionDe(*jeu, Couleur::Rouge) == (Case{3, 5}));
+        QVERIFY(jeu->etat().cible.forme == Forme::Triangle);
+        QVERIFY(jeu->etat().cible.position == (Case{12, 6}));
+    }
+
+    void finQuandUnJoueurAtteintLeNombre()
+    {
+        auto jeu = creerJeu();
+        jusquALaDemonstration(*jeu, {{0, 3}}, Prereglage::Classique, 1);
+        solution(*jeu);
+        jeu->mancheSuivante();
+        QVERIFY(jeu->manche().phase == Phase::FinDePartie);
+        QCOMPARE(jeu->manche().gagnant.value_or(-1), 0);
+    }
+
+    void finQuandLaPileEstVide()
+    {
+        auto jeu = creerJeu({pileDeTest()[0]});
+        jusquALaDemonstration(*jeu, {{0, 3}});
+        solution(*jeu);
+        jeu->mancheSuivante();
+        QVERIFY(jeu->manche().phase == Phase::FinDePartie);
+        QCOMPARE(jeu->manche().gagnant.value_or(-1), 0);
+    }
 
     void nouvellePartieCommenceEnReflexion()
     {

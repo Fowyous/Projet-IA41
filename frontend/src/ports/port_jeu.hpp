@@ -37,6 +37,9 @@ public:
     virtual RefusAnnonce annoncer(int joueur, int coups, std::int64_t instantMs) = 0;
     // À appeler régulièrement : fait expirer les phases limitées dans le temps.
     virtual void actualiser() = 0;
+    virtual void abandonnerDemonstration() = 0;
+    // Depuis Resultat : nouvelle cible et phase Reflexion, ou FinDePartie.
+    virtual void mancheSuivante() = 0;
 };
 
 } // namespace rr

@@ -25,10 +25,13 @@ public:
     std::int64_t maintenantMs() const override { return horloge_(); }
     RefusAnnonce annoncer(int joueur, int coups, std::int64_t instantMs) override;
     void actualiser() override;
+    void abandonnerDemonstration() override;
+    void mancheSuivante() override;
 
 private:
     std::optional<Deplacement> deplacerEnPartie(Coup coup);
     void commencerDemonstration(std::size_t rang);
+    void echouerDemonstration();
     void terminerSansGagnant();
     std::optional<std::int64_t> echeance(Phase phase) const;
 

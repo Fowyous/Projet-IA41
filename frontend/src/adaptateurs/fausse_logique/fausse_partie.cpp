@@ -78,6 +78,7 @@ void FausseLogique::actualiser()
     switch (manche_.phase) {
     case Phase::Reflexion: terminerSansGagnant(); break;
     case Phase::Sablier: commencerDemonstration(0); break;
+    case Phase::Demonstration: echouerDemonstration(); break;
     default: break;
     }
 }
@@ -102,9 +103,64 @@ void FausseLogique::terminerSansGagnant()
     manche_.echeanceMs.reset();
 }
 
-std::optional<Deplacement> FausseLogique::deplacerEnPartie(Coup)
+void FausseLogique::echouerDemonstration()
 {
-    return std::nullopt; // la démonstration arrive avec la tâche 2
+    if (rangDemonstration_ + 1 < manche_.annonces.size())
+        commencerDemonstration(rangDemonstration_ + 1); // les robots reviennent au début de la manche
+    else
+        terminerSansGagnant();
+}
+
+void FausseLogique::abandonnerDemonstration()
+{
+    if (enPartie_ && !manche_.enPause && manche_.phase == Phase::Demonstration)
+        echouerDemonstration();
+}
+
+std::optional<Deplacement> FausseLogique::deplacerEnPartie(Coup coup)
+{
+    if (manche_.enPause || manche_.phase != Phase::Demonstration)
+        return std::nullopt;
+    auto dep = glisser(etat_, coup);
+    if (!dep)
+        return std::nullopt;
+    ++manche_.coupsJoues;
+    const int joueur = *manche_.demonstrateur;
+    if (dep->robot == etat_.cible.couleur && dep->arrivee == etat_.cible.position) {
+        atteinte_ = true;
+        manche_.phase = Phase::Resultat;  // les robots restent où ils sont
+        manche_.gagnant = joueur;
+        ++manche_.ciblesGagnees[static_cast<std::size_t>(joueur)];
+        manche_.echeanceMs.reset();
+    } else if (manche_.coupsJoues >= manche_.annonces[rangDemonstration_].coups) {
+        echouerDemonstration();
+    }
+    return dep;
+}
+
+void FausseLogique::mancheSuivante()
+{
+    if (!enPartie_ || manche_.enPause || manche_.phase != Phase::Resultat)
+        return;
+    const auto& gagnees = manche_.ciblesGagnees;
+    const bool objectifAtteint = reglages_.ciblesPourGagner > 0 &&
+                                 std::ranges::any_of(gagnees, [&](int n) { return n >= reglages_.ciblesPourGagner; });
+    if (objectifAtteint || pile_.empty()) {
+        manche_.phase = Phase::FinDePartie;
+        manche_.gagnant = static_cast<int>(std::ranges::max_element(gagnees) - gagnees.begin());
+        return;
+    }
+    etat_.cible = pile_.front();
+    pile_.pop_front();
+    depart_ = etat_;
+    atteinte_ = false;
+    manche_.phase = Phase::Reflexion;
+    ++manche_.numero;
+    manche_.annonces.clear();
+    manche_.demonstrateur.reset();
+    manche_.gagnant.reset();
+    manche_.coupsJoues = 0;
+    manche_.echeanceMs = echeance(Phase::Reflexion);
 }
 
 } // namespace rr
