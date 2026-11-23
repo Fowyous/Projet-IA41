@@ -8,6 +8,22 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2 Test)
 qt_standard_project_setup(REQUIRES 6.8)
 enable_testing()
 
+# Couche 3 : ports (C++ pur, sans Qt)
+add_library(rr_ports STATIC src/ports/types.cpp)
+target_include_directories(rr_ports PUBLIC src)
+
+# Couche 4a : adaptateurs de développement (C++ pur, sans Qt)
+add_library(rr_fausse_logique STATIC
+    src/adaptateurs/fausse_logique/position_de_test.cpp
+    src/adaptateurs/fausse_logique/fausse_logique.cpp
+)
+target_link_libraries(rr_fausse_logique PUBLIC rr_ports)
+
+# Tests de contrat
+qt_add_executable(tst_port_jeu tests/contrat/tst_port_jeu.cpp)
+target_link_libraries(tst_port_jeu PRIVATE rr_fausse_logique Qt6::Test)
+add_test(NAME tst_port_jeu COMMAND tst_port_jeu)
+
 # Couche 2 et 1 : modèles de vue (C++) et écrans (QML), dans le module QML RasendeRoboter
 qt_add_library(rr_presentation STATIC)
 qt_add_qml_module(rr_presentation
