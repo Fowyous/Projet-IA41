@@ -3,6 +3,10 @@
 #include <QQuickStyle>
 #include <QtQml/qqmlextensionplugin.h>
 
+#include "adaptateurs/fausse_logique/fausse_logique.hpp"
+#include "adaptateurs/fausse_logique/faux_solveur.hpp"
+#include "presentation/modele_partie.hpp"
+
 Q_IMPORT_QML_PLUGIN(RasendeRoboterPlugin)
 
 int main(int argc, char* argv[])
@@ -10,9 +14,15 @@ int main(int argc, char* argv[])
     QGuiApplication app(argc, argv);
     QQuickStyle::setStyle("Basic");
 
+    // Adaptateurs de développement (décision 32) ; la jonction réelle les remplacera.
+    rr::FausseLogique jeu;
+    rr::FauxSolveur solveur;
+    ModelePartie partie(jeu, solveur);
+
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
+    engine.setInitialProperties({{"partie", QVariant::fromValue(&partie)}});
     engine.loadFromModule("RasendeRoboter", "Main");
     return app.exec();
 }

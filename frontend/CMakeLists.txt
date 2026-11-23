@@ -38,11 +38,18 @@ rr_ajouter_test(tst_port_solveur)
 
 # Couche 2 et 1 : modèles de vue (C++) et écrans (QML), dans le module QML RasendeRoboter
 qt_add_library(rr_presentation STATIC)
+set_source_files_properties(qml/commun/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 qt_add_qml_module(rr_presentation
     URI RasendeRoboter
     VERSION 1.0
     QML_FILES
         qml/Main.qml
+        qml/commun/Theme.qml
+        qml/plan/Planche.qml
+        qml/plan/Murs.qml
+        qml/plan/Cible.qml
+        qml/plan/Robot.qml
+        qml/ecrans/EcranPartie.qml
     SOURCES
         src/presentation/modele_robots.hpp src/presentation/modele_robots.cpp
         src/presentation/modele_partie.hpp src/presentation/modele_partie.cpp
