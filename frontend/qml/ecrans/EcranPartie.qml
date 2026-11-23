@@ -66,6 +66,13 @@ Item {
                 couleur: Theme.couleurRobot(ecran.partie.cible.lettre)
             }
 
+            // La solution de l'IA, au-dessus des cibles et sous les robots.
+            Trace {
+                anchors.fill: parent
+                solution: ecran.partie.solution
+                tailleCase: planche.tailleCase
+            }
+
             Repeater {
                 model: ecran.partie.robots
                 delegate: Robot {
