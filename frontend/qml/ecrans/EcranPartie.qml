@@ -21,7 +21,7 @@ Item {
     }
 
     Keys.onPressed: (event) => {
-        const lettres = { [Qt.Key_R]: "R", [Qt.Key_V]: "V", [Qt.Key_B]: "B", [Qt.Key_J]: "J" }
+        const lettres = { [Qt.Key_R]: "R", [Qt.Key_V]: "V", [Qt.Key_B]: "B", [Qt.Key_J]: "J", [Qt.Key_N]: "N" }
         const directions = { [Qt.Key_Up]: "N", [Qt.Key_Right]: "E", [Qt.Key_Down]: "S", [Qt.Key_Left]: "O" }
         if (lettres[event.key] !== undefined)
             partie.robotSelectionne = lettres[event.key]
@@ -34,7 +34,7 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        anchors.margins: Math.min(width, height) * 0.03
+        anchors.margins: Math.min(ecran.width, ecran.height) * 0.03
         spacing: anchors.margins
 
         Planche {
@@ -127,15 +127,16 @@ Item {
 
                 Button {
                     text: qsTr("Solution de l'IA")
-                    focusPolicy: Qt.NoFocus
+                    // Atteignable par Tab, puis le focus revient au plateau (tout au clavier, décision 33).
+                    focusPolicy: Qt.TabFocus
                     Layout.fillWidth: true
-                    onClicked: ecran.partie.demanderSolution()
+                    onClicked: { ecran.partie.demanderSolution(); ecran.forceActiveFocus() }
                 }
                 Button {
                     text: qsTr("Recommencer")
-                    focusPolicy: Qt.NoFocus
+                    focusPolicy: Qt.TabFocus
                     Layout.fillWidth: true
-                    onClicked: ecran.partie.recommencer()
+                    onClicked: { ecran.partie.recommencer(); ecran.forceActiveFocus() }
                 }
             }
         }

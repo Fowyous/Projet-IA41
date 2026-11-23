@@ -1,5 +1,7 @@
 #include "presentation/modele_partie.hpp"
 
+#include <QPointer>
+
 #include <algorithm>
 
 namespace {
@@ -60,7 +62,10 @@ void ModelePartie::deplacer(const QString& direction)
 
 void ModelePartie::demanderSolution()
 {
-    solveur_.resoudre(depart_, [this](std::optional<rr::Solution> s) {
+    // Le vrai solveur répond plus tard : on ignore une réponse périmée ou arrivée après notre destruction.
+    solveur_.resoudre(depart_, [this, ticket = ++demande_, garde = QPointer<ModelePartie>(this)](std::optional<rr::Solution> s) {
+        if (!garde || ticket != demande_)
+            return;
         solution_.clear();
         if (s) {
             int numero = 0;
@@ -77,6 +82,7 @@ void ModelePartie::demanderSolution()
 
 void ModelePartie::recommencer()
 {
+    ++demande_; // une solution demandée avant de recommencer n'est plus valable
     jeu_.recommencer();
     nombreCoups_ = 0;
     lireDepart();

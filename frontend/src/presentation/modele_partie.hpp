@@ -58,4 +58,5 @@ private:
     QString selection_;
     int nombreCoups_ = 0;
     QVariantList solution_;
+    int demande_ = 0;   // numéro de la dernière demande au solveur ; une réponse plus ancienne est ignorée
 };

@@ -28,6 +28,14 @@ QPair<int, int> caseDe(const QVariant& c)
     return {m.value("colonne").toInt(), m.value("ligne").toInt()};
 }
 
+// Solveur qui répond plus tard, comme le vrai (asynchrone) : on déclenche les réponses à la main.
+class SolveurDiffere final : public PortSolveur {
+public:
+    void resoudre(const EtatPartie&, Rappel rappel) override { rappels.push_back(std::move(rappel)); }
+    void repondre(std::size_t i) { rappels[i](Solution{{{Couleur::Rouge, Direction::Est}}}); }
+    std::vector<Rappel> rappels;
+};
+
 } // namespace
 
 class TestModelePartie : public QObject {
@@ -133,6 +141,39 @@ private slots:
         QCOMPARE(caseDe(p.robots(), "R"), qMakePair(2, 1));
         QVERIFY(!p.cibleAtteinte());
         QVERIFY(p.solution().isEmpty());
+    }
+
+    void reponseTardiveApresRecommencerEstIgnoree()
+    {
+        SolveurDiffere differe;
+        ModelePartie p(jeu_, differe);
+        p.demanderSolution();
+        p.recommencer();
+        differe.repondre(0);
+        QVERIFY(p.solution().isEmpty());
+    }
+
+    void seuleLaDerniereDemandeCompte()
+    {
+        SolveurDiffere differe;
+        ModelePartie p(jeu_, differe);
+        p.demanderSolution();
+        p.demanderSolution();
+        differe.repondre(0); // réponse à la première demande, arrivée en retard
+        QVERIFY(p.solution().isEmpty());
+        differe.repondre(1);
+        QCOMPARE(p.solution().size(), 1);
+    }
+
+    void reponseApresDestructionSansPlantage()
+    {
+        SolveurDiffere differe;
+        {
+            ModelePartie p(jeu_, differe);
+            p.demanderSolution();
+        }
+        differe.repondre(0); // ne doit pas toucher un modèle détruit
+        QVERIFY(true);
     }
 
     void murEtCibleExposes()
