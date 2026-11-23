@@ -8,6 +8,14 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2 Test)
 qt_standard_project_setup(REQUIRES 6.8)
 enable_testing()
 
+# Les tests trouvent les DLL de Qt et de MinGW même lancés sans le préréglage CMake.
+get_filename_component(RR_DOSSIER_COMPILATEUR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+function(rr_ajouter_test nom)
+    add_test(NAME ${nom} COMMAND ${nom})
+    set_tests_properties(${nom} PROPERTIES ENVIRONMENT_MODIFICATION
+        "PATH=path_list_prepend:${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS};PATH=path_list_prepend:${RR_DOSSIER_COMPILATEUR};QT_QPA_PLATFORM=set:offscreen")
+endfunction()
+
 # Couche 3 : ports (C++ pur, sans Qt)
 add_library(rr_ports STATIC src/ports/types.cpp)
 target_include_directories(rr_ports PUBLIC src)
@@ -22,7 +30,7 @@ target_link_libraries(rr_fausse_logique PUBLIC rr_ports)
 # Tests de contrat
 qt_add_executable(tst_port_jeu tests/contrat/tst_port_jeu.cpp)
 target_link_libraries(tst_port_jeu PRIVATE rr_fausse_logique Qt6::Test)
-add_test(NAME tst_port_jeu COMMAND tst_port_jeu)
+rr_ajouter_test(tst_port_jeu)
 
 # Couche 2 et 1 : modèles de vue (C++) et écrans (QML), dans le module QML RasendeRoboter
 qt_add_library(rr_presentation STATIC)
