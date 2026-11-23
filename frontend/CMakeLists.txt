@@ -59,6 +59,7 @@ qt_add_qml_module(rr_presentation
         src/presentation/modele_robots.hpp src/presentation/modele_robots.cpp
         src/presentation/modele_partie.hpp src/presentation/modele_partie.cpp
         src/presentation/modele_joueurs.hpp src/presentation/modele_joueurs.cpp
+        src/presentation/modele_preparation.hpp src/presentation/modele_preparation.cpp
 )
 target_link_libraries(rr_presentation PUBLIC Qt6::Quick Qt6::QuickControls2 rr_ports)
 # Le code d'enregistrement QML généré par Qt inclut les en-têtes par leur seul nom.
@@ -70,6 +71,9 @@ rr_ajouter_test(tst_modele_partie)
 qt_add_executable(tst_modele_manche tests/presentation/tst_modele_manche.cpp)
 target_link_libraries(tst_modele_manche PRIVATE rr_presentation rr_fausse_logique Qt6::Test)
 rr_ajouter_test(tst_modele_manche)
+qt_add_executable(tst_modele_preparation tests/presentation/tst_modele_preparation.cpp)
+target_link_libraries(tst_modele_preparation PRIVATE rr_presentation Qt6::Test)
+rr_ajouter_test(tst_modele_preparation)
 
 qt_add_executable(rasende_roboter src/app/main.cpp)
 target_link_libraries(rasende_roboter PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique)

@@ -1,0 +1,125 @@
+// Tests du modèle de vue de la préparation (décision 22).
+#include <QSettings>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "presentation/modele_preparation.hpp"
+
+class TestModelePreparation : public QObject {
+    Q_OBJECT
+
+    QTemporaryDir dossier_;
+
+    static QString erreur(ModelePreparation& m, int ligne)
+    {
+        return m.data(m.index(ligne), m.roleNames().key("erreur")).toString();
+    }
+
+private slots:
+    void initTestCase()
+    {
+        QVERIFY(dossier_.isValid());
+        // Les réglages des tests vont dans un dossier temporaire, jamais dans ceux de l'utilisateur.
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, dossier_.path());
+    }
+
+    void init() { QSettings(QSettings::IniFormat, QSettings::UserScope, "RasendeRoboter", "Frontend").clear(); }
+
+    void defautDeuxJoueursClassique()
+    {
+        ModelePreparation m;
+        QCOMPARE(m.rowCount(), 2);
+        QCOMPARE(m.chrono(), QString("classique"));
+        QCOMPARE(m.ciblesPourGagner(), 8);
+        QVERIFY(!m.valide());
+    }
+
+    void ciblesSuiventLeNombreDeJoueurs()
+    {
+        ModelePreparation m;
+        m.ajouterJoueur();
+        QCOMPARE(m.ciblesPourGagner(), 6);
+        m.ajouterJoueur();
+        QCOMPARE(m.ciblesPourGagner(), 5);
+        m.ajouterJoueur();
+        QCOMPARE(m.ciblesPourGagner(), 0);
+    }
+
+    void ciblesModifieesNeSuiventPlus()
+    {
+        ModelePreparation m;
+        m.setCiblesPourGagner(3);
+        m.ajouterJoueur();
+        QCOMPARE(m.ciblesPourGagner(), 3);
+    }
+
+    void huitJoueursAuPlus()
+    {
+        ModelePreparation m;
+        for (int i = 0; i < 7; ++i)
+            m.ajouterJoueur();
+        QCOMPARE(m.rowCount(), 8);
+        m.retirerJoueur(0);
+        m.retirerJoueur(0);
+        for (int i = 0; i < 6; ++i)
+            m.retirerJoueur(0);
+        QCOMPARE(m.rowCount(), 1); // jamais moins d'un joueur
+    }
+
+    void toucheEnDoubleRefusee()
+    {
+        ModelePreparation m;
+        m.setPrenom(0, "Alice");
+        QCOMPARE(m.attribuerTouche(0, Qt::Key_S, "s"), QString());
+        const QString raison = m.attribuerTouche(1, Qt::Key_S, "s");
+        QVERIFY2(raison.startsWith(QString::fromUtf8("Touche déjà prise")), qPrintable(raison));
+        QCOMPARE(erreur(m, 1), raison);
+        QCOMPARE(m.touches().at(1), QString());
+    }
+
+    void toucheReserveeRefusee()
+    {
+        ModelePreparation m;
+        const QString reservee = QString::fromUtf8("Touche réservée au jeu.");
+        QCOMPARE(m.attribuerTouche(0, Qt::Key_Return, "\r"), reservee);
+        QCOMPARE(m.attribuerTouche(0, Qt::Key_Escape, ""), reservee);
+        QCOMPARE(m.attribuerTouche(0, Qt::Key_Up, ""), reservee);
+        QCOMPARE(m.attribuerTouche(0, Qt::Key_5, "5"), reservee);
+        QCOMPARE(m.attribuerTouche(0, Qt::Key_Eacute, QString::fromUtf8("é")), reservee); // « 2 » en AZERTY
+    }
+
+    void valideQuandToutEstRempli()
+    {
+        ModelePreparation m;
+        m.setPrenom(0, "Alice");
+        m.setPrenom(1, "Bruno");
+        m.attribuerTouche(0, Qt::Key_S, "s");
+        QVERIFY(!m.valide());
+        QVERIFY(!m.raisonInvalide().isEmpty());
+        m.attribuerTouche(1, Qt::Key_L, "l");
+        QVERIFY(m.valide());
+        QCOMPARE(m.raisonInvalide(), QString());
+        QCOMPARE(m.touches(), (QStringList{"S", "L"}));
+    }
+
+    void memoriseEtRelit()
+    {
+        {
+            ModelePreparation m;
+            m.setPrenom(0, "Alice");
+            m.setPrenom(1, "Bruno");
+            m.attribuerTouche(0, Qt::Key_S, "s");
+            m.attribuerTouche(1, Qt::Key_L, "l");
+            m.setChrono("rapide");
+            m.memoriser();
+        }
+        ModelePreparation relu;
+        QCOMPARE(relu.prenoms(), (QStringList{"Alice", "Bruno"}));
+        QCOMPARE(relu.touches(), (QStringList{"S", "L"}));
+        QCOMPARE(relu.chrono(), QString("rapide"));
+        QVERIFY(relu.valide());
+    }
+};
+
+QTEST_GUILESS_MAIN(TestModelePreparation)
+#include "tst_modele_preparation.moc"

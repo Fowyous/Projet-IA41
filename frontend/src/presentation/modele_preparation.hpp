@@ -1,0 +1,60 @@
+#pragma once
+// Modèle de vue de la préparation (décision 22) : équipage, touches buzzer, chrono, cibles pour gagner.
+
+#include <QAbstractListModel>
+#include <QStringList>
+#include <QtQml/qqmlregistration.h>
+
+class ModelePreparation : public QAbstractListModel {
+    Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("fourni par l'application")
+
+    Q_PROPERTY(QString chrono READ chrono WRITE setChrono NOTIFY changed)               // "classique" | "rapide"
+    Q_PROPERTY(int ciblesPourGagner READ ciblesPourGagner WRITE setCiblesPourGagner NOTIFY changed)
+    Q_PROPERTY(bool valide READ valide NOTIFY changed)
+    Q_PROPERTY(QString raisonInvalide READ raisonInvalide NOTIFY changed)
+
+public:
+    enum Role { Prenom = Qt::UserRole + 1, Touche, Erreur };
+    static constexpr int maximumJoueurs = 8;
+
+    explicit ModelePreparation(QObject* parent = nullptr); // relit l'équipage mémorisé
+
+    int rowCount(const QModelIndex& parent = {}) const override;
+    QVariant data(const QModelIndex& index, int role) const override;
+    QHash<int, QByteArray> roleNames() const override;
+
+    QString chrono() const { return chrono_; }
+    void setChrono(const QString& chrono);
+    int ciblesPourGagner() const { return cibles_; }
+    void setCiblesPourGagner(int n);
+    bool valide() const { return raisonInvalide().isEmpty(); }
+    QString raisonInvalide() const;
+
+    Q_INVOKABLE void ajouterJoueur();
+    Q_INVOKABLE void retirerJoueur(int ligne);
+    Q_INVOKABLE void setPrenom(int ligne, const QString& prenom);
+    // "" si la touche est acceptée, sinon la raison du refus (aussi affichée sur la ligne).
+    Q_INVOKABLE QString attribuerTouche(int ligne, int codeTouche, const QString& texte);
+    Q_INVOKABLE QStringList prenoms() const;
+    Q_INVOKABLE QStringList touches() const;
+    Q_INVOKABLE void memoriser();
+
+signals:
+    void changed();
+
+private:
+    struct Ligne {
+        QString prenom;
+        QString touche;
+        QString erreur;
+    };
+    void ajusterCibles();
+    void signalerLigne(int ligne);
+
+    QList<Ligne> lignes_;
+    QString chrono_ = "classique";
+    int cibles_ = 8;
+    bool ciblesModifiees_ = false;
+};
