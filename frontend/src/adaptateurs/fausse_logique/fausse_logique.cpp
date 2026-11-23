@@ -1,12 +1,10 @@
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
+#include "adaptateurs/fausse_logique/glissade.hpp"
 
 #include <algorithm>
 
 namespace rr {
 
-namespace {
-
-// Fait glisser le robot dans etat ; nullopt si le robot est absent ou ne bouge pas.
 std::optional<Deplacement> glisser(EtatPartie& etat, Coup coup)
 {
     static constexpr int dc[] = {0, 1, 0, -1};
@@ -21,6 +19,8 @@ std::optional<Deplacement> glisser(EtatPartie& etat, Coup coup)
     Case p = robot->position;
     while (!(etat.plateau.murs[p.ligne * 16 + p.colonne] & bit[d])) {
         const Case suivante{p.colonne + dc[d], p.ligne + dl[d]};
+        if (suivante.colonne < 0 || suivante.colonne > 15 || suivante.ligne < 0 || suivante.ligne > 15)
+            break;
         if (std::ranges::find(etat.robots, suivante, &Robot::position) != etat.robots.end())
             break;
         p = suivante;
@@ -33,12 +33,16 @@ std::optional<Deplacement> glisser(EtatPartie& etat, Coup coup)
     return dep;
 }
 
-} // namespace
-
-FausseLogique::FausseLogique(EtatPartie depart) : depart_(std::move(depart)), etat_(depart_) {}
+FausseLogique::FausseLogique(EtatPartie depart, std::vector<Cible> pile, Horloge horloge)
+    : initial_(std::move(depart)), pileInitiale_(std::move(pile)), horloge_(std::move(horloge)), depart_(initial_),
+      etat_(initial_)
+{
+}
 
 std::optional<Deplacement> FausseLogique::deplacer(Coup coup)
 {
+    if (enPartie_)
+        return deplacerEnPartie(coup);
     if (atteinte_)
         return std::nullopt;
     auto dep = glisser(etat_, coup);

@@ -4,6 +4,7 @@
 #include <optional>
 #include <vector>
 
+#include "ports/partie.hpp"
 #include "ports/types.hpp"
 
 namespace rr {
@@ -14,8 +15,8 @@ public:
 
     virtual EtatPartie etat() const = 0;
 
-    // Joue le coup. nullopt si le coup est nul (le robot ne bouge pas),
-    // si le robot n'existe pas, ou si la cible est déjà atteinte.
+    // Joue le coup. nullopt si le coup est nul (le robot ne bouge pas), si le robot n'existe pas,
+    // ou si la cible est déjà atteinte. En partie : seulement pendant la démonstration.
     virtual std::optional<Deplacement> deplacer(Coup coup) = 0;
 
     virtual bool cibleAtteinte() const = 0;
@@ -24,8 +25,18 @@ public:
     // S'arrête au premier coup nul.
     virtual std::vector<Deplacement> simuler(const std::vector<Coup>& coups) const = 0;
 
-    // Revient à la position de départ.
+    // Revient à la position de départ de la manche.
     virtual void recommencer() = 0;
+
+    // --- Déroulement d'une partie (tranche 1) ---
+
+    // Manche 1, phase Reflexion, première cible de la pile.
+    virtual void nouvellePartie(const Reglages& reglages) = 0;
+    virtual EtatManche manche() const = 0;
+    virtual std::int64_t maintenantMs() const = 0;
+    virtual RefusAnnonce annoncer(int joueur, int coups, std::int64_t instantMs) = 0;
+    // À appeler régulièrement : fait expirer les phases limitées dans le temps.
+    virtual void actualiser() = 0;
 };
 
 } // namespace rr

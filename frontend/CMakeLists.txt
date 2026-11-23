@@ -17,7 +17,7 @@ function(rr_ajouter_test nom)
 endfunction()
 
 # Couche 3 : ports (C++ pur, sans Qt)
-add_library(rr_ports STATIC src/ports/types.cpp)
+add_library(rr_ports STATIC src/ports/types.cpp src/ports/partie.cpp)
 target_include_directories(rr_ports PUBLIC src)
 
 # Couche 4a : adaptateurs de développement (C++ pur, sans Qt)
@@ -25,6 +25,7 @@ add_library(rr_fausse_logique STATIC
     src/adaptateurs/fausse_logique/position_de_test.cpp
     src/adaptateurs/fausse_logique/fausse_logique.cpp
     src/adaptateurs/fausse_logique/faux_solveur.cpp
+    src/adaptateurs/fausse_logique/fausse_partie.cpp
 )
 target_link_libraries(rr_fausse_logique PUBLIC rr_ports)
 
@@ -35,6 +36,9 @@ rr_ajouter_test(tst_port_jeu)
 qt_add_executable(tst_port_solveur tests/contrat/tst_port_solveur.cpp)
 target_link_libraries(tst_port_solveur PRIVATE rr_fausse_logique Qt6::Test)
 rr_ajouter_test(tst_port_solveur)
+qt_add_executable(tst_port_partie tests/contrat/tst_port_partie.cpp)
+target_link_libraries(tst_port_partie PRIVATE rr_fausse_logique Qt6::Test)
+rr_ajouter_test(tst_port_partie)
 
 # Couche 2 et 1 : modèles de vue (C++) et écrans (QML), dans le module QML RasendeRoboter
 qt_add_library(rr_presentation STATIC)

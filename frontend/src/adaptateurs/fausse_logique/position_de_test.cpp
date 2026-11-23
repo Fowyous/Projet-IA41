@@ -52,4 +52,12 @@ EtatPartie positionDeTest()
     };
 }
 
+std::vector<Cible> pileDeTest()
+{
+    return {{Couleur::Rouge, Forme::Carre, {3, 5}},
+            {Couleur::Jaune, Forme::Triangle, {12, 6}},
+            {Couleur::Vert, Forme::Cercle, {11, 12}},
+            {Couleur::Bleu, Forme::Hexagone, {9, 3}}};
+}
+
 } // namespace rr

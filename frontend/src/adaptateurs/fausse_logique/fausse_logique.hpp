@@ -1,6 +1,8 @@
 #pragma once
-// Fausse logique : un « fake » qui fonctionne vraiment (glissades, cible), avec le raccourci
-// de règles simplifiées (pas d'obligation de ricochet, pas de barrières diagonales).
+// Fausse logique : un « fake » qui fonctionne vraiment (glissades, cible, déroulement d'une partie),
+// avec le raccourci de règles simplifiées (pas d'obligation de ricochet, pas de barrières diagonales).
+
+#include <deque>
 
 #include "adaptateurs/fausse_logique/position_de_test.hpp"
 #include "ports/port_jeu.hpp"
@@ -9,7 +11,8 @@ namespace rr {
 
 class FausseLogique final : public PortJeu {
 public:
-    explicit FausseLogique(EtatPartie depart = positionDeTest());
+    explicit FausseLogique(EtatPartie depart = positionDeTest(), std::vector<Cible> pile = pileDeTest(),
+                           Horloge horloge = horlogeSysteme());
 
     EtatPartie etat() const override { return etat_; }
     std::optional<Deplacement> deplacer(Coup coup) override;
@@ -17,10 +20,30 @@ public:
     std::vector<Deplacement> simuler(const std::vector<Coup>& coups) const override;
     void recommencer() override;
 
+    void nouvellePartie(const Reglages& reglages) override;
+    EtatManche manche() const override { return manche_; }
+    std::int64_t maintenantMs() const override { return horloge_(); }
+    RefusAnnonce annoncer(int joueur, int coups, std::int64_t instantMs) override;
+    void actualiser() override;
+
 private:
-    EtatPartie depart_;
+    std::optional<Deplacement> deplacerEnPartie(Coup coup);
+    void commencerDemonstration(std::size_t rang);
+    void terminerSansGagnant();
+    std::optional<std::int64_t> echeance(Phase phase) const;
+
+    EtatPartie initial_;          // position donnée au constructeur
+    std::vector<Cible> pileInitiale_;
+    Horloge horloge_;
+    EtatPartie depart_;           // position de départ de la manche
     EtatPartie etat_;
     bool atteinte_ = false;
+
+    bool enPartie_ = false;
+    Reglages reglages_;
+    std::deque<Cible> pile_;
+    EtatManche manche_;
+    std::size_t rangDemonstration_ = 0;
 };
 
 } // namespace rr
