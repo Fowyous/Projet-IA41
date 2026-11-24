@@ -9,6 +9,7 @@ Item {
     required property ModelePartie partie
     signal entreJoueurs()
     signal contreIA()
+    signal ouvrirAtelier()
     signal quitter()
 
     StackView.onActivated: premier.forceActiveFocus(Qt.TabFocusReason)
@@ -42,7 +43,7 @@ Item {
             }
             Bouton { text: qsTr("Contre l'IA"); Layout.fillWidth: true; onClicked: accueil.contreIA() }
             Bouton { text: qsTr("Défis · bientôt"); enabled: false; Layout.fillWidth: true }
-            Bouton { text: qsTr("Atelier · bientôt"); enabled: false; Layout.fillWidth: true }
+            Bouton { text: qsTr("Atelier"); Layout.fillWidth: true; onClicked: accueil.ouvrirAtelier() }
             Bouton { text: qsTr("L'équipe et les règles · bientôt"); enabled: false; Layout.fillWidth: true }
             Bouton { text: qsTr("Paramètres · bientôt"); enabled: false; Layout.fillWidth: true }
             Bouton { text: qsTr("Quitter"); Layout.fillWidth: true; onClicked: accueil.quitter() }

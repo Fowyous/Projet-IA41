@@ -4,6 +4,7 @@
 #include <QQmlComponent>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QStandardPaths>
 #include <QStyleHints>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -13,6 +14,7 @@
 #include "../commun/planificateur_manuel.hpp"
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
+#include "presentation/modele_atelier.hpp"
 #include "presentation/modele_partie.hpp"
 #include "presentation/modele_preparation.hpp"
 
@@ -72,6 +74,7 @@ class TestEcrans : public QObject {
     rr::FauxSolveur solveur_{temps_.planificateur()};
     std::unique_ptr<ModelePartie> partie_;
     std::unique_ptr<ModelePreparation> preparation_;
+    std::unique_ptr<ModeleAtelier> atelier_;
     std::unique_ptr<QQmlEngine> moteur_;
     std::unique_ptr<QQuickWindow> fenetre_;
     QQuickItem* ecran_ = nullptr;
@@ -130,6 +133,7 @@ class TestEcrans : public QObject {
 private slots:
     void initTestCase()
     {
+        QStandardPaths::setTestModeEnabled(true); // la bibliothèque de planches des tests, pas celle de l'utilisateur
         QVERIFY(dossier_.isValid());
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, dossier_.path());
         qInstallMessageHandler(collecter);
@@ -143,6 +147,9 @@ private slots:
         jeu_ = std::make_unique<rr::FausseLogique>(rr::positionDeTest(), rr::pileDeTest(), [this] { return t_; });
         partie_ = std::make_unique<ModelePartie>(*jeu_, solveur_, false);
         preparation_ = std::make_unique<ModelePreparation>();
+        atelier_.reset();
+        QFile::remove(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/planches.json");
+        atelier_ = std::make_unique<ModeleAtelier>(*jeu_, solveur_);
         moteur_ = std::make_unique<QQmlEngine>();
         fenetre_ = std::make_unique<QQuickWindow>();
         fenetre_->resize(1280, 800);
@@ -327,6 +334,7 @@ private slots:
     {
         QQmlApplicationEngine moteur;
         moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"atelier", QVariant::fromValue(atelier_.get())},
                                      {"preparation", QVariant::fromValue(preparation_.get())}});
         moteur.loadFromModule("RasendeRoboter", "Main");
         auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
@@ -434,6 +442,156 @@ private slots:
         QTRY_COMPARE(trace->property("dessines").toInt(), 3); // une cote toutes les 300 ms
     }
 
+    // --- Atelier (décisions 24 et 37) ---
+
+    QQuickItem* chargerAtelier()
+    {
+        QQuickItem* e = charger("EcranAtelier", {{"atelier", QVariant::fromValue(atelier_.get())}});
+        QTest::qWait(400); // les robots finissent de glisser à leur place (animation de 200 ms)
+        return e;
+    }
+
+    // Centre de la case (colonne, ligne) dans la scène, à partir d'un robot connu.
+    QPointF centreCase(int colonne, int ligne)
+    {
+        QQuickItem* r = trouver(ecran_, "robotR");
+        const rr::Case c = caseRobot('R');
+        const qreal t = r->width();
+        return r->mapToScene({(colonne - c.colonne + 0.5) * t, (ligne - c.ligne + 0.5) * t});
+    }
+
+    rr::Case caseRobot(char l)
+    {
+        for (const rr::Robot& r : atelier_->position().robots)
+            if (rr::lettre(r.couleur) == l)
+                return r.position;
+        return {-1, -1};
+    }
+
+    void glisser(QQuickItem* depuis, QPointF vers)
+    {
+        const QPoint a = depuis->mapToScene({depuis->width() / 2, depuis->height() / 2}).toPoint();
+        QTest::mousePress(fenetre_.get(), Qt::LeftButton, Qt::NoModifier, a);
+        for (int i = 1; i <= 10; ++i)
+            QTest::mouseMove(fenetre_.get(), a + (vers.toPoint() - a) * i / 10);
+        QTest::mouseRelease(fenetre_.get(), Qt::LeftButton, Qt::NoModifier, vers.toPoint());
+    }
+
+    void atelierDepuisLAccueil()
+    {
+        QQmlApplicationEngine moteur;
+        moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"atelier", QVariant::fromValue(atelier_.get())},
+                                     {"preparation", QVariant::fromValue(preparation_.get())}});
+        moteur.loadFromModule("RasendeRoboter", "Main");
+        auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
+        QVERIFY(fenetre);
+        fenetre->requestActivate();
+        QVERIFY(QTest::qWaitForWindowExposed(fenetre));
+        QTest::keyClick(fenetre, Qt::Key_Tab);
+        QTest::keyClick(fenetre, Qt::Key_Tab);
+        QTest::keyClick(fenetre, Qt::Key_Return);
+        QTRY_VERIFY(trouver(fenetre->contentItem(), "ecranAtelier"));
+    }
+
+    void cliquerRobotPuisCase()
+    {
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        QQuickItem* r = trouver(ecran_, "robotR");
+        QVERIFY(r);
+        const QPointF caseCible = centreCase(0, 0);
+        QTest::mouseClick(fenetre_.get(), Qt::LeftButton, Qt::NoModifier,
+                          r->mapToScene({r->width() / 2, r->height() / 2}).toPoint());
+        QCOMPARE(atelier_->robotSelectionne(), QString("R"));
+        QTest::mouseClick(fenetre_.get(), Qt::LeftButton, Qt::NoModifier, caseCible.toPoint());
+        QVERIFY(caseRobot('R') == (rr::Case{0, 0}));
+    }
+
+    void glisserUnRobot()
+    {
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        glisser(trouver(ecran_, "robotV"), centreCase(0, 15));
+        QTRY_VERIFY(caseRobot('V') == (rr::Case{0, 15}));
+    }
+
+    void refusAfficheSurLaCase()
+    {
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        glisser(trouver(ecran_, "robotV"), centreCase(2, 1));
+        QTRY_COMPARE(atelier_->refus(), QString::fromUtf8("Case déjà occupée."));
+        QVERIFY(caseRobot('V') == (rr::Case{5, 10}));
+        QQuickItem* refus = trouver(ecran_, "refus");
+        QVERIFY(refus);
+        QVERIFY(refus->isVisible());
+        const QRectF r = refus->mapRectToScene(QRectF(0, 0, refus->width(), refus->height()));
+        const QPointF c = centreCase(2, 1);
+        const qreal t = trouver(ecran_, "robotR")->width();
+        QVERIFY2(r.intersects(QRectF(c.x() - t / 2, c.y() - t / 2, t, 2 * t)), "étiquette loin de la case en cause");
+    }
+
+    void saisieDansUnChampNeDeplacePas()
+    {
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        QQuickItem* champ = trouver(ecran_, "nomPlanche");
+        QVERIFY(champ);
+        champ->forceActiveFocus();
+        const std::vector<rr::Robot> avant = atelier_->position().robots;
+        texte("rvbj");
+        touche(Qt::Key_Left); // (Entrée enregistrerait la planche et viderait le champ : c'est voulu)
+        QVERIFY(atelier_->position().robots == avant);
+        QCOMPARE(atelier_->robotSelectionne(), QString());
+        QCOMPARE(champ->property("text").toString(), QString("rvbj"));
+    }
+
+    void resoudreAffiche()
+    {
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        QQuickItem* trace = trouver(ecran_, "traceIA");
+        QVERIFY(trace);
+        QVERIFY(!trace->isVisible());
+        QQuickItem* bouton = trouver(ecran_, "resoudre");
+        QVERIFY(bouton);
+        QTest::mouseClick(fenetre_.get(), Qt::LeftButton, Qt::NoModifier,
+                          bouton->mapToScene({bouton->width() / 2, bouton->height() / 2}).toPoint());
+        QVERIFY(atelier_->enRecherche());
+        temps_.avancerA(1000);
+        QTRY_VERIFY(marchesVisibles() >= 1); // en direct
+        temps_.avancerA(3000);
+        QTRY_COMPARE(marchesVisibles(), 3);
+        QVERIFY(trace->isVisible());
+        QQuickItem* preuve = trouver(ecran_, "preuveAtelier");
+        QVERIFY(preuve && preuve->isVisible());
+    }
+
+    void atelierDansLaFenetre_data()
+    {
+        QTest::addColumn<QSize>("taille");
+        QTest::newRow("800x600") << QSize(800, 600);
+        QTest::newRow("1280x800") << QSize(1280, 800);
+    }
+
+    void atelierDansLaFenetre()
+    {
+        QFETCH(QSize, taille);
+        for (int i = 0; i < 6; ++i)
+            QVERIFY(atelier_->enregistrer(QString("Planche %1").arg(i)));
+        fenetre_->resize(taille);
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        atelier_->resoudre();
+        temps_.avancerA(3000);
+        QTRY_VERIFY(!atelier_->solution().isEmpty());
+        QTest::qWait(100); // la preuve vient d'apparaître : on laisse passer la mise en page de l'image suivante
+        QStringList fautes;
+        horsCadre(ecran_, QRectF(0, 0, taille.width(), taille.height()), true, fautes);
+        QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
+    }
+
     void pauseBloqueLesClics()
     {
         partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
@@ -451,6 +609,7 @@ private slots:
     {
         QQmlApplicationEngine moteur;
         moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"atelier", QVariant::fromValue(atelier_.get())},
                                      {"preparation", QVariant::fromValue(preparation_.get())}});
         moteur.loadFromModule("RasendeRoboter", "Main");
         QCOMPARE(moteur.rootObjects().size(), 1);
@@ -468,6 +627,7 @@ private slots:
         QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
         QQmlApplicationEngine moteur;
         moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"atelier", QVariant::fromValue(atelier_.get())},
                                      {"preparation", QVariant::fromValue(preparation_.get())}});
         moteur.loadFromModule("RasendeRoboter", "Main");
         auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());

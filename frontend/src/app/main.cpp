@@ -6,6 +6,7 @@
 
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
+#include "presentation/modele_atelier.hpp"
 #include "presentation/modele_partie.hpp"
 #include "presentation/modele_preparation.hpp"
 
@@ -23,12 +24,14 @@ int main(int argc, char* argv[])
     });
     ModelePartie partie(jeu, solveur);
     ModelePreparation preparation;
+    ModeleAtelier atelier(jeu, solveur);
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                      [] { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
     engine.setInitialProperties({{"partie", QVariant::fromValue(&partie)},
-                                 {"preparation", QVariant::fromValue(&preparation)}});
+                                 {"preparation", QVariant::fromValue(&preparation)},
+                                 {"atelier", QVariant::fromValue(&atelier)}});
     engine.loadFromModule("RasendeRoboter", "Main");
     return app.exec();
 }

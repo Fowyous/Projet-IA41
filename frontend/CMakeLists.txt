@@ -67,7 +67,9 @@ qt_add_qml_module(rr_presentation
         qml/cartouche/PaveChiffres.qml
         qml/cartouche/Nomenclature.qml
         qml/cartouche/PanneauIA.qml
+        qml/cartouche/Escalier.qml
         qml/ecrans/EcranFinPartie.qml
+        qml/ecrans/EcranAtelier.qml
         qml/ecrans/Pause.qml
     SOURCES
         src/presentation/modele_robots.hpp src/presentation/modele_robots.cpp

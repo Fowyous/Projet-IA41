@@ -11,7 +11,10 @@ Item {
     required property int ligne
     required property real tailleCase
     property bool selectionne: false
+    property bool deplacable: false               // Atelier : glisser-déposer (décision 37)
+    property point decalage: Qt.point(0, 0)       // pendant le glisser
     signal choisi(string lettre)
+    signal depose(int colonne, int ligne)         // au lâcher : la case sous le centre du robot
 
     // Robot sélectionné : cadre en pointillés autour de sa case (décision 16).
     Shape {
@@ -59,5 +62,23 @@ Item {
         }
     }
 
-    TapHandler { onTapped: robot.choisi(robot.lettre) }
+    // Prise exclusive : le clic sur un robot ne descend pas jusqu'à la case en dessous (Atelier).
+    TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: robot.choisi(robot.lettre) }
+
+    transform: Translate { x: robot.decalage.x; y: robot.decalage.y }
+    z: glisser.active ? 1 : 0
+    DragHandler {
+        id: glisser
+        enabled: robot.deplacable
+        target: null
+        onActiveTranslationChanged: if (active) robot.decalage = Qt.point(activeTranslation.x, activeTranslation.y)
+        onActiveChanged: {
+            if (active)
+                return
+            const c = Math.floor((robot.x + robot.decalage.x + robot.width / 2) / robot.tailleCase)
+            const l = Math.floor((robot.y + robot.decalage.y + robot.height / 2) / robot.tailleCase)
+            robot.decalage = Qt.point(0, 0)
+            robot.depose(c, l)
+        }
+    }
 }

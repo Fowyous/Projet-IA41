@@ -7,6 +7,7 @@ ApplicationWindow {
 
     required property ModelePartie partie
     required property ModelePreparation preparation
+    required property ModeleAtelier atelier
 
     visible: true
     title: qsTr("Rasende Roboter")
@@ -52,6 +53,7 @@ ApplicationWindow {
                 fenetre.preparation.preparerPour(false)
                 pile.push(preparationEcran)
             }
+            onOuvrirAtelier: pile.push(atelierEcran)
             onContreIA: {
                 fenetre.preparation.preparerPour(true)
                 pile.push(preparationEcran)
@@ -82,6 +84,17 @@ ApplicationWindow {
             onQuitter: {
                 fenetre.partie.quitterPartie()
                 pile.pop(null)
+            }
+        }
+    }
+
+    Component {
+        id: atelierEcran
+        EcranAtelier {
+            atelier: fenetre.atelier
+            onRetour: {
+                fenetre.atelier.arreter()
+                pile.pop()
             }
         }
     }
