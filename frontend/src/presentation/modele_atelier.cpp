@@ -1,5 +1,9 @@
 #include "presentation/modele_atelier.hpp"
 
+#include <QPointer>
+
+#include "presentation/modele_ia.hpp"
+
 #include <QPoint>
 
 #include <algorithm>
@@ -20,6 +24,16 @@ QVariantMap versCible(const rr::Cible& c)
     m.insert("forme", nomForme(c.forme));
     m.insert("lettre", QString(QChar(rr::lettre(c.couleur))));
     return m;
+}
+
+QVariantList versEscalier(const std::vector<rr::Marche>& marches)
+{
+    QVariantList l;
+    for (const rr::Marche& m : marches)
+        l.append(QVariantMap{{"profondeur", m.profondeur},
+                             {"explorees", static_cast<qlonglong>(m.explorees)},
+                             {"terminee", m.terminee}});
+    return l;
 }
 
 } // namespace
@@ -54,6 +68,7 @@ QString ModeleAtelier::reference() const { return QString::fromStdString(jeu_.re
 
 void ModeleAtelier::appliquer(const rr::EtatPartie& p)
 {
+    arreter(); // toute modification rend le résultat périmé
     position_ = p;
     robots_.mettreAJour(p.robots);
     emit positionChanged();
@@ -182,4 +197,57 @@ bool ModeleAtelier::toucheAppuyee(int code, const QString& texte)
         return true;
     }
     return false;
+}
+
+void ModeleAtelier::arreter()
+{
+    ++generation_;
+    if (recherche_)
+        solveur_.arreter(recherche_);
+    const bool vide = !recherche_ && escalier_.isEmpty() && solution_.isEmpty() && preuve_.isEmpty() &&
+                      !sansSolution_ && explorees_ == 0;
+    recherche_ = 0;
+    explorees_ = 0;
+    escalier_.clear();
+    solution_.clear();
+    preuve_.clear();
+    sansSolution_ = false;
+    if (!vide)
+        emit resolutionChanged();
+}
+
+void ModeleAtelier::resoudre()
+{
+    arreter();
+    const int generation = generation_;
+    const QPointer<ModeleAtelier> garde(this);
+    auto valable = [this, garde, generation] { return garde && generation == generation_; };
+    recherche_ = solveur_.chercher(
+        position_, std::nullopt, // sans handicap (Atelier)
+        {[this, valable](const rr::Progres& p) {
+             if (!valable())
+                 return;
+             explorees_ = p.explorees;
+             escalier_ = versEscalier(p.marches);
+             emit resolutionChanged();
+         },
+         [this, valable](const rr::FinRecherche& f) {
+             if (!valable())
+                 return;
+             recherche_ = 0;
+             escalier_ = versEscalier(f.marches);
+             sansSolution_ = !f.solution;
+             if (f.solution) {
+                 int numero = 0;
+                 for (const rr::Deplacement& d : jeu_.simulerDepuis(position_, f.solution->coups))
+                     solution_.append(QVariantMap{{"numero", ++numero},
+                                                  {"lettre", QString(QChar(rr::lettre(d.robot)))},
+                                                  {"direction", QString(QChar(rr::lettre(d.direction)))},
+                                                  {"depart", versCarte(d.depart)},
+                                                  {"arrivee", versCarte(d.arrivee)}});
+             }
+             preuve_ = ModeleIA::textePreuve(f);
+             emit resolutionChanged();
+         }});
+    emit resolutionChanged();
 }

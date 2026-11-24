@@ -133,6 +133,61 @@ private slots:
         QCOMPARE(a_->curseur(), carte(2, 0));
     }
 
+    void resoudreMontreLEscalierEnDirect()
+    {
+        QVERIFY(a_->collerReference(QString::fromStdString(jeu_->reference(recherchesDeTest()[2].depart))));
+        a_->resoudre();
+        QVERIFY(a_->enRecherche());
+        temps_.avancerA(1000);
+        QCOMPARE(a_->escalier().size(), 3);
+        QVERIFY(a_->explorees() > 0);
+        QVERIFY(a_->solution().isEmpty());          // la solution n'apparaît qu'à la fin
+        temps_.avancerA(3000);
+        QVERIFY(!a_->enRecherche());
+        QCOMPARE(a_->escalier().size(), 7);
+        QCOMPARE(a_->solution().size(), 7);
+        QCOMPARE(a_->solution().last().toMap().value("lettre").toString(), QString("V")); // … V Sud
+        QVERIFY2(a_->preuve().startsWith(QString::fromUtf8("Aucune solution en moins de 7 coups")),
+                 qPrintable(a_->preuve()));
+        QVERIFY(!a_->sansSolution());
+    }
+
+    void modifierArreteLaRecherche()
+    {
+        a_->resoudre();
+        temps_.avancerA(1000);
+        QVERIFY(a_->enRecherche());
+        QVERIFY(a_->placerRobot("V", 0, 15));
+        QVERIFY(!a_->enRecherche());
+        QVERIFY(a_->escalier().isEmpty());
+        temps_.avancerA(3000);
+        QVERIFY(a_->solution().isEmpty());           // jamais la solution d'une autre position
+        QVERIFY(a_->escalier().isEmpty());
+        QCOMPARE(a_->preuve(), QString());
+    }
+
+    void positionInconnue()
+    {
+        QVERIFY(a_->placerRobot("V", 0, 15));
+        a_->resoudre();
+        temps_.avancerA(3000);
+        QVERIFY(!a_->enRecherche());
+        QVERIFY(a_->sansSolution());
+        QVERIFY(a_->solution().isEmpty());
+    }
+
+    void relancerRemplace()
+    {
+        a_->resoudre();
+        temps_.avancerA(1000);
+        a_->resoudre();                               // la première recherche est abandonnée
+        temps_.avancerA(3000);
+        QVERIFY(a_->enRecherche());
+        temps_.avancerA(4000);
+        QVERIFY(!a_->enRecherche());
+        QCOMPARE(a_->solution().size(), 3);
+    }
+
     void toucheIgnoreeSansRobot()
     {
         QVERIFY(!a_->toucheAppuyee(Qt::Key_Left, ""));

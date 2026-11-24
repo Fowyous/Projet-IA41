@@ -225,15 +225,22 @@ QVariantList ModeleIA::escalier() const
 QString ModeleIA::preuve() const
 {
     const IA* ia = meilleure();
-    if (!ia || manche_.phase != rr::Phase::Resultat || !ia->fin->solution->optimale)
+    if (!ia || manche_.phase != rr::Phase::Resultat)
+        return {};
+    return textePreuve(*ia->fin);
+}
+
+QString ModeleIA::textePreuve(const rr::FinRecherche& fin)
+{
+    if (!fin.solution || !fin.solution->optimale)
         return {};
     std::int64_t total = 0;
-    for (const rr::Marche& m : ia->fin->marches)
+    for (const rr::Marche& m : fin.marches)
         total += m.explorees;
     const QLocale fr(QLocale::French);
     return tr("Aucune solution en moins de %1 coups · %2 positions · %3 s · %4")
-        .arg(ia->fin->solution->coups.size())
+        .arg(fin.solution->coups.size())
         .arg(fr.toString(static_cast<qlonglong>(total)))
-        .arg(fr.toString(ia->fin->dureeMs / 1000.0, 'f', 1))
-        .arg(QString::fromStdString(ia->fin->solveur));
+        .arg(fr.toString(fin.dureeMs / 1000.0, 'f', 1))
+        .arg(QString::fromStdString(fin.solveur));
 }

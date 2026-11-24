@@ -25,6 +25,13 @@ class ModeleAtelier : public QObject {
     Q_PROPERTY(QVariantMap curseur READ curseur NOTIFY selectionChanged)     // {colonne, ligne} ou vide
     Q_PROPERTY(QString refus READ refus NOTIFY refusChanged)
     Q_PROPERTY(QVariantMap caseRefus READ caseRefus NOTIFY refusChanged)     // {colonne, ligne} ou vide
+    // « Faire résoudre par l'IA » : escalier en direct, puis la solution et la preuve.
+    Q_PROPERTY(bool enRecherche READ enRecherche NOTIFY resolutionChanged)
+    Q_PROPERTY(qlonglong explorees READ explorees NOTIFY resolutionChanged)
+    Q_PROPERTY(QVariantList escalier READ escalier NOTIFY resolutionChanged)  // [{profondeur, explorees, terminee}]
+    Q_PROPERTY(QVariantList solution READ solution NOTIFY resolutionChanged)  // comme ModelePartie::solution
+    Q_PROPERTY(QString preuve READ preuve NOTIFY resolutionChanged)
+    Q_PROPERTY(bool sansSolution READ sansSolution NOTIFY resolutionChanged)
 
 public:
     ModeleAtelier(rr::PortJeu& jeu, rr::PortSolveur& solveur, QObject* parent = nullptr);
@@ -39,6 +46,12 @@ public:
     QString refus() const { return refus_; }
     QVariantMap caseRefus() const { return caseRefus_; }
     const rr::EtatPartie& position() const { return position_; }
+    bool enRecherche() const { return recherche_ != 0; }
+    qlonglong explorees() const { return explorees_; }
+    QVariantList escalier() const { return escalier_; }
+    QVariantList solution() const { return solution_; }
+    QString preuve() const { return preuve_; }
+    bool sansSolution() const { return sansSolution_; }
 
     Q_INVOKABLE void tirer();
     Q_INVOKABLE bool collerReference(const QString& texte);    // faux : raison dans refus, position inchangée
@@ -48,11 +61,14 @@ public:
     Q_INVOKABLE void choisirCible(int index);
     // Clavier sur le plan (décision 37) : R V B J N, flèches (curseur), Entrée (placer), Échap (annuler).
     Q_INVOKABLE bool toucheAppuyee(int codeTouche, const QString& texte);
+    Q_INVOKABLE void resoudre();
+    Q_INVOKABLE void arreter();                                // arrête la recherche et efface son résultat
 
 signals:
     void positionChanged();
     void selectionChanged();
     void refusChanged();
+    void resolutionChanged();
 
 protected:
     rr::PortJeu& jeu_;
@@ -70,4 +86,11 @@ private:
     QVariantMap curseur_;
     QString refus_;
     QVariantMap caseRefus_;
+    int recherche_ = 0;
+    int generation_ = 0;                // change à chaque arrêt : une réponse d'avant est ignorée
+    qlonglong explorees_ = 0;
+    QVariantList escalier_;
+    QVariantList solution_;
+    QString preuve_;
+    bool sansSolution_ = false;
 };

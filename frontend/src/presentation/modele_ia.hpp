@@ -43,6 +43,8 @@ public:
     bool escalierVisible() const;
     QVariantList escalier() const;
     QString preuve() const;
+    // « Aucune solution en moins de N coups · X positions · Y s · solveur » ; vide si la solution n'est pas optimale.
+    static QString textePreuve(const rr::FinRecherche& fin);
     bool horsTemps() const;                                             // décision 20 : pas fini à temps
 
 signals:
