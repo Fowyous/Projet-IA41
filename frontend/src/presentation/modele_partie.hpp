@@ -10,6 +10,7 @@
 
 #include "ports/port_jeu.hpp"
 #include "ports/port_solveur.hpp"
+#include "presentation/modele_ia.hpp"
 #include "presentation/modele_joueurs.hpp"
 #include "presentation/modele_robots.hpp"
 
@@ -20,6 +21,7 @@ class ModelePartie : public QObject {
 
     Q_PROPERTY(ModeleRobots* robots READ robots CONSTANT)
     Q_PROPERTY(ModeleJoueurs* joueurs READ joueurs CONSTANT)
+    Q_PROPERTY(ModeleIA* ia READ ia CONSTANT)
     Q_PROPERTY(QList<int> murs READ murs CONSTANT)
     Q_PROPERTY(QVariantMap cible READ cible NOTIFY etatChanged)
     Q_PROPERTY(QString robotSelectionne READ robotSelectionne WRITE setRobotSelectionne NOTIFY robotSelectionneChanged)
@@ -43,6 +45,7 @@ public:
 
     ModeleRobots* robots() { return &robots_; }
     ModeleJoueurs* joueurs() { return &joueurs_; }
+    ModeleIA* ia() { return &ia_; }
     QList<int> murs() const { return murs_; }
     QVariantMap cible() const { return cible_; }        // {colonne, ligne, forme, lettre}
     QString robotSelectionne() const { return selection_; }
@@ -78,6 +81,7 @@ public:
     Q_INVOKABLE void mettreEnPause();
     Q_INVOKABLE void reprendre(bool memeManche);
     Q_INVOKABLE void actualiser();
+    Q_INVOKABLE void quitterPartie();                     // l'écran de partie est quitté : tout s'arrête
     // Procès-verbal : [{rang, prenom, cibles}], par cibles gagnées décroissantes ; les égalités partagent le rang.
     Q_INVOKABLE QVariantList classement() const;
 
@@ -102,6 +106,7 @@ private:
     rr::EtatPartie depart_;
     ModeleRobots robots_{this};
     ModeleJoueurs joueurs_{this};
+    ModeleIA ia_{jeu_, solveur_, this};
     QList<int> murs_;
     QVariantMap cible_;
     QString selection_;

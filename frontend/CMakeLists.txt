@@ -67,6 +67,7 @@ qt_add_qml_module(rr_presentation
     SOURCES
         src/presentation/modele_robots.hpp src/presentation/modele_robots.cpp
         src/presentation/modele_partie.hpp src/presentation/modele_partie.cpp
+        src/presentation/modele_ia.hpp src/presentation/modele_ia.cpp
         src/presentation/modele_joueurs.hpp src/presentation/modele_joueurs.cpp
         src/presentation/modele_preparation.hpp src/presentation/modele_preparation.cpp
 )
@@ -77,6 +78,9 @@ target_include_directories(rr_presentation PRIVATE src/presentation)
 qt_add_executable(tst_modele_partie tests/presentation/tst_modele_partie.cpp)
 target_link_libraries(tst_modele_partie PRIVATE rr_presentation rr_fausse_logique Qt6::Test)
 rr_ajouter_test(tst_modele_partie)
+qt_add_executable(tst_modele_ia tests/presentation/tst_modele_ia.cpp)
+target_link_libraries(tst_modele_ia PRIVATE rr_presentation rr_fausse_logique Qt6::Test)
+rr_ajouter_test(tst_modele_ia)
 qt_add_executable(tst_modele_manche tests/presentation/tst_modele_manche.cpp)
 target_link_libraries(tst_modele_manche PRIVATE rr_presentation rr_fausse_logique Qt6::Test)
 rr_ajouter_test(tst_modele_manche)

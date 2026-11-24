@@ -37,6 +37,7 @@ ModelePartie::ModelePartie(rr::PortJeu& jeu, rr::PortSolveur& solveur, bool horl
 {
     minuterie_.setInterval(100);
     connect(&minuterie_, &QTimer::timeout, this, &ModelePartie::actualiser);
+    connect(&ia_, &ModeleIA::aAnnonce, this, &ModelePartie::synchroniser);
     lireDepart();
 }
 
@@ -162,6 +163,7 @@ void ModelePartie::nouvellePartie(const QStringList& prenoms, const QStringList&
     emit robotSelectionneChanged();
     ecrireMessage({});
     joueurs_.definir(prenoms, touches, niveaux);
+    ia_.definir(r.niveauxIA, static_cast<int>(prenoms.size()));
     manche_ = {};
     lireDepart();
     synchroniser();
@@ -176,6 +178,14 @@ void ModelePartie::actualiser()
         return;
     jeu_.actualiser();
     synchroniser();
+}
+
+void ModelePartie::quitterPartie()
+{
+    enPartie_ = false;
+    minuterie_.stop();
+    ia_.arreterTout();
+    emit etatChanged();
 }
 
 QVariantList ModelePartie::classement() const
@@ -219,6 +229,7 @@ void ModelePartie::synchroniser()
 
     robots_.mettreAJour(etat.robots);
     joueurs_.mettreAJour(manche_, saisies_);
+    ia_.surEtat(manche_, depart_, enPartie_);
 
     int temps = -1;
     if (manche_.echeanceMs)

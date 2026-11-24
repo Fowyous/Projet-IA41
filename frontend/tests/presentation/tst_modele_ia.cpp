@@ -1,0 +1,197 @@
+// Tests du modèle de l'IA (tranche 2) : relais des recherches vers les annonces, escalier, preuve.
+#include <QtTest>
+
+#include "../commun/planificateur_manuel.hpp"
+#include "adaptateurs/fausse_logique/fausse_logique.hpp"
+#include "adaptateurs/fausse_logique/faux_solveur.hpp"
+#include "adaptateurs/fausse_logique/position_de_test.hpp"
+#include "presentation/modele_ia.hpp"
+#include "presentation/modele_joueurs.hpp"
+#include "presentation/modele_partie.hpp"
+
+using namespace rr;
+
+namespace {
+
+// Solveur dont on déclenche la fin à la main (pour une IA qui trouve trop tard).
+class SolveurManuel final : public PortSolveur {
+public:
+    void resoudre(const EtatPartie&, Rappel rappel) override { rappel(std::nullopt); }
+    int chercher(const EtatPartie&, NiveauIA, Ecouteur e) override
+    {
+        ecouteurs.push_back(std::move(e));
+        return static_cast<int>(ecouteurs.size());
+    }
+    void suspendre(int) override {}
+    void reprendre(int) override {}
+    void arreter(int) override {}
+    void terminer(std::size_t i, Solution s) { ecouteurs.at(i).fin(FinRecherche{s, {}, 1000, "manuel"}); }
+    std::vector<Ecouteur> ecouteurs;
+};
+
+} // namespace
+
+class TestModeleIA : public QObject {
+    Q_OBJECT
+
+    std::int64_t t_ = 0;
+    PlanificateurManuel temps_;
+    std::unique_ptr<FauxSolveur> solveur_;
+    std::unique_ptr<FausseLogique> jeu_;
+    std::unique_ptr<ModelePartie> p_;
+
+    void demarrer(EtatPartie depart = positionDeTest(), PortSolveur* solveur = nullptr)
+    {
+        jeu_ = std::make_unique<FausseLogique>(depart, pileDeTest(), [this] { return t_; });
+        p_ = std::make_unique<ModelePartie>(*jeu_, solveur ? *solveur : *solveur_, false);
+        p_->nouvellePartie({"Alice", QString::fromUtf8("IA · moyen")}, {"S", ""}, "classique", 0, {"", "moyen"});
+    }
+    void avancerA(std::int64_t ms)
+    {
+        t_ = ms;
+        temps_.avancerA(ms);
+        p_->actualiser();
+    }
+    void annonce(const QString& chiffres)
+    {
+        p_->toucheAppuyee(Qt::Key_S, "s");
+        for (QChar c : chiffres)
+            p_->toucheAppuyee(Qt::Key_0 + c.digitValue(), QString(c));
+        p_->toucheAppuyee(Qt::Key_Return, "\r");
+    }
+    QVariantMap etatIA() { return p_->ia()->etats().at(1).toMap(); }
+    const std::vector<Annonce>& annonces() { return annoncesCopie_ = jeu_->manche().annonces; }
+    std::vector<Annonce> annoncesCopie_;
+
+private slots:
+    void init()
+    {
+        t_ = 0;
+        temps_ = PlanificateurManuel{};
+        p_.reset();
+        solveur_ = std::make_unique<FauxSolveur>(temps_.planificateur());
+    }
+
+    void iaAnnonceApresSonDelai()
+    {
+        demarrer();
+        QVERIFY(p_->ia()->actif());
+        avancerA(9900);
+        QVERIFY(annonces().empty());
+        avancerA(10000);
+        QCOMPARE(annonces().size(), std::size_t{1});
+        QCOMPARE(annonces()[0].joueur, 1);
+        QCOMPARE(annonces()[0].coups, 3);
+        QCOMPARE(p_->phase(), QString("sablier"));
+        QCOMPARE(p_->joueurs()->data(p_->joueurs()->index(1), ModeleJoueurs::Annonce).toInt(), 3);
+    }
+
+    void escalierCacheAvantLAnnonce()
+    {
+        demarrer();
+        avancerA(5000);
+        QVERIFY(!p_->ia()->escalierVisible());
+        QVERIFY(p_->ia()->escalier().isEmpty());
+        QVERIFY(etatIA().value("estIA").toBool());
+        QVERIFY(etatIA().value("cherche").toBool());
+        QVERIFY(etatIA().value("explorees").toLongLong() > 0);
+        QVERIFY(!p_->ia()->etats().at(0).toMap().value("estIA").toBool());
+        avancerA(10000);
+        QVERIFY(p_->ia()->escalierVisible());
+        const QVariantList escalier = p_->ia()->escalier();
+        QCOMPARE(escalier.size(), 3);
+        QCOMPARE(escalier[0].toMap().value("profondeur").toInt(), 1);
+        QCOMPARE(escalier[0].toMap().value("explorees").toLongLong(), 16);
+        QVERIFY(escalier[0].toMap().value("terminee").toBool());
+        QVERIFY(!escalier[2].toMap().value("terminee").toBool());
+        QVERIFY(!etatIA().value("cherche").toBool());
+    }
+
+    void pauseSuspendLaRecherche()
+    {
+        demarrer();
+        avancerA(5000);
+        p_->mettreEnPause();
+        avancerA(65000);
+        QVERIFY(annonces().empty());
+        p_->reprendre(true);
+        avancerA(69999);
+        QVERIFY(annonces().empty());
+        avancerA(70000);
+        QCOMPARE(annonces().size(), std::size_t{1});
+    }
+
+    void reponsePerimeeIgnoree()
+    {
+        demarrer();
+        avancerA(5000);
+        p_->mettreEnPause();
+        p_->reprendre(false); // autre cible : la recherche du carré rouge ne vaut plus
+        QCOMPARE(p_->cible().value("forme").toString(), QString("triangle"));
+        avancerA(10000);
+        QVERIFY(annonces().empty());
+        QVERIFY(etatIA().value("cherche").toBool()); // nouvelle recherche, pour le triangle
+        avancerA(15000);
+        QVERIFY(annonces().empty());                 // position inconnue du faux solveur
+        QVERIFY(etatIA().value("sansSolution").toBool());
+    }
+
+    void annonceTardiveIgnoree()
+    {
+        SolveurManuel manuel;
+        demarrer(positionDeTest(), &manuel);
+        QCOMPARE(manuel.ecouteurs.size(), std::size_t{1});
+        annonce("9");
+        avancerA(60000);
+        QCOMPARE(p_->phase(), QString("demonstration"));
+        manuel.terminer(0, Solution{recherchesDeTest()[0].solution.coups, true});
+        QCOMPARE(annonces().size(), std::size_t{1});
+        QCOMPARE(annonces()[0].joueur, 0);
+        QCOMPARE(p_->message(), QString());
+        QCOMPARE(p_->demonstrateur(), 0);
+    }
+
+    void iaSansSolution()
+    {
+        EtatPartie depart = positionDeTest();
+        depart.robots[3].position = Case{14, 13}; // inconnue du faux solveur
+        demarrer(depart);
+        avancerA(10000);
+        QVERIFY(etatIA().value("sansSolution").toBool());
+        QVERIFY(!etatIA().value("cherche").toBool());
+        QVERIFY(annonces().empty());
+        annonce("7");
+        QCOMPARE(annonces().size(), std::size_t{1});
+        QCOMPARE(p_->phase(), QString("sablier"));
+    }
+
+    void preuveAuResultat()
+    {
+        demarrer();
+        annonce("3");
+        avancerA(10000);                             // l'IA annonce 3 aussi, après Alice
+        QCOMPARE(annonces().size(), std::size_t{2});
+        QCOMPARE(p_->ia()->preuve(), QString());     // pas avant le résultat
+        avancerA(60000);
+        QCOMPARE(p_->demonstrateur(), 0);
+        p_->setRobotSelectionne("R");
+        p_->deplacer("E");
+        p_->deplacer("S");
+        p_->deplacer("O");
+        QCOMPARE(p_->phase(), QString("resultat"));
+        QCOMPARE(p_->ia()->preuve(),
+                 QString::fromUtf8("Aucune solution en moins de 3 coups · 245 positions · 10,0 s · faux solveur"));
+    }
+
+    void quitterArreteLesRecherches()
+    {
+        demarrer();
+        avancerA(5000);
+        p_->quitterPartie();
+        avancerA(30000);
+        QVERIFY(annonces().empty());
+    }
+};
+
+QTEST_GUILESS_MAIN(TestModeleIA)
+#include "tst_modele_ia.moc"
