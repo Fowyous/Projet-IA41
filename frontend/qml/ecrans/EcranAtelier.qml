@@ -246,7 +246,7 @@ Item {
                             }
                             Bouton {
                                 text: qsTr("Enregistrer")
-                                implicitWidth: 110
+                                implicitWidth: 136
                                 font.pixelSize: 13
                                 onClicked: if (ecran.atelier.enregistrer(nomPlanche.text)) nomPlanche.text = ""
                             }
