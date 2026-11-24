@@ -2,6 +2,7 @@
 #include <QSignalSpy>
 #include <QtTest>
 
+#include "../commun/planificateur_manuel.hpp"
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
 #include "presentation/modele_partie.hpp"
@@ -33,6 +34,10 @@ class SolveurDiffere final : public PortSolveur {
 public:
     void resoudre(const EtatPartie&, Rappel rappel) override { rappels.push_back(std::move(rappel)); }
     void repondre(std::size_t i) { rappels[i](Solution{{{Couleur::Rouge, Direction::Est}}}); }
+    int chercher(const EtatPartie&, NiveauIA, Ecouteur) override { return 1; }
+    void suspendre(int) override {}
+    void reprendre(int) override {}
+    void arreter(int) override {}
     std::vector<Rappel> rappels;
 };
 
@@ -42,7 +47,8 @@ class TestModelePartie : public QObject {
     Q_OBJECT
 
     FausseLogique jeu_;
-    FauxSolveur solveur_;
+    PlanificateurManuel temps_;
+    FauxSolveur solveur_{temps_.planificateur()};
 
 private slots:
     void init() { jeu_.recommencer(); }

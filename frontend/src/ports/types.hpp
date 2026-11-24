@@ -11,6 +11,7 @@ namespace rr {
 enum class Direction { Nord, Est, Sud, Ouest };
 enum class Couleur { Rouge, Vert, Bleu, Jaune, Noir };
 enum class Forme { Cercle, Triangle, Carre, Hexagone, Vortex };
+enum class NiveauIA { Facile, Moyen, Difficile }; // sens fixé par les autres équipes (décision 35)
 
 // colonne 0..15 (repères A..P), ligne 0..15 (repères 1..16)
 struct Case {

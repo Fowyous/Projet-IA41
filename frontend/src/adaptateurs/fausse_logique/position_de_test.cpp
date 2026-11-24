@@ -60,4 +60,36 @@ std::vector<Cible> pileDeTest()
             {Couleur::Bleu, Forme::Hexagone, {9, 3}}};
 }
 
+// Produites par une recherche en largeur jetable, hors du dépôt, le 24/11/2026 ; « explorees » est la
+// taille de chaque couche (la dernière s'arrête à la solution). Vérifiées par tst_port_solveur.
+const std::vector<RechercheEnregistree>& recherchesDeTest()
+{
+    using enum Couleur;
+    using enum Direction;
+    static const std::vector<RechercheEnregistree> recherches = [] {
+        const EtatPartie p1 = positionDeTest();
+        const auto pile = pileDeTest();
+        auto position = [&](std::vector<Robot> robots, int cible) { return EtatPartie{p1.plateau, robots, pile[cible]}; };
+        auto marches = [](std::vector<std::int64_t> tailles) {
+            std::vector<Marche> m;
+            for (std::size_t i = 0; i < tailles.size(); ++i)
+                m.push_back({static_cast<int>(i + 1), tailles[i], i + 1 < tailles.size()});
+            return m;
+        };
+        return std::vector<RechercheEnregistree>{
+            {p1, {{{Rouge, Est}, {Rouge, Sud}, {Rouge, Ouest}}, true}, marches({16, 122, 107})},
+            {position({{Rouge, {3, 5}}, {Vert, {5, 10}}, {Bleu, {12, 3}}, {Jaune, {13, 13}}}, 1),
+             {{{Jaune, Ouest}, {Jaune, Nord}, {Jaune, Est}}, true},
+             marches({14, 94, 410})},
+            {position({{Rouge, {3, 5}}, {Vert, {5, 10}}, {Bleu, {12, 3}}, {Jaune, {12, 6}}}, 2),
+             {{{Vert, Ouest}, {Vert, Sud}, {Vert, Est}, {Vert, Nord}, {Bleu, Nord}, {Vert, Est}, {Vert, Sud}}, true},
+             marches({12, 75, 329, 1140, 3354, 8838, 19209})},
+            {position({{Rouge, {3, 5}}, {Vert, {11, 12}}, {Bleu, {12, 0}}, {Jaune, {12, 6}}}, 3),
+             {{{Vert, Nord}, {Vert, Ouest}, {Vert, Sud}, {Jaune, Ouest}, {Bleu, Sud}, {Bleu, Ouest}, {Bleu, Nord}}, true},
+             marches({9, 46, 185, 633, 1970, 5660, 8898})},
+        };
+    }();
+    return recherches;
+}
+
 } // namespace rr

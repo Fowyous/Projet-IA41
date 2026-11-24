@@ -1,6 +1,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
+#include <QTimer>
 #include <QtQml/qqmlextensionplugin.h>
 
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
@@ -17,7 +18,9 @@ int main(int argc, char* argv[])
 
     // Adaptateurs de développement (décision 32) ; la jonction réelle les remplacera.
     rr::FausseLogique jeu;
-    rr::FauxSolveur solveur;
+    rr::FauxSolveur solveur([&app](std::int64_t delaiMs, std::function<void()> action) {
+        QTimer::singleShot(std::chrono::milliseconds(delaiMs), &app, std::move(action));
+    });
     ModelePartie partie(jeu, solveur);
     ModelePreparation preparation;
 

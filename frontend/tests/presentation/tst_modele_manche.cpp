@@ -2,6 +2,7 @@
 #include <QSignalSpy>
 #include <QtTest>
 
+#include "../commun/planificateur_manuel.hpp"
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
 #include "presentation/modele_joueurs.hpp"
@@ -14,7 +15,8 @@ class TestModeleManche : public QObject {
 
     std::int64_t t_ = 0;
     std::unique_ptr<FausseLogique> jeu_;
-    FauxSolveur solveur_;
+    PlanificateurManuel temps_;
+    FauxSolveur solveur_{temps_.planificateur()};
     std::unique_ptr<ModelePartie> p_;
 
     QVariant role(int ligne, const char* nom)

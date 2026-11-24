@@ -10,6 +10,7 @@
 #include <QtQml/qqmlextensionplugin.h>
 #include <QtTest>
 
+#include "../commun/planificateur_manuel.hpp"
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
 #include "presentation/modele_partie.hpp"
@@ -67,7 +68,8 @@ class TestEcrans : public QObject {
     QTemporaryDir dossier_;
     std::int64_t t_ = 0;
     std::unique_ptr<rr::FausseLogique> jeu_;
-    rr::FauxSolveur solveur_;
+    PlanificateurManuel temps_;
+    rr::FauxSolveur solveur_{temps_.planificateur()};
     std::unique_ptr<ModelePartie> partie_;
     std::unique_ptr<ModelePreparation> preparation_;
     std::unique_ptr<QQmlEngine> moteur_;
