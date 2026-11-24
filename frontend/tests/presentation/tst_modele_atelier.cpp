@@ -1,5 +1,8 @@
 // Tests du modèle de l'Atelier (décisions 24 et 37) : position, modifications, référence.
+#include <QDir>
+#include <QFile>
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QtTest>
 
 #include "../commun/planificateur_manuel.hpp"
@@ -26,10 +29,17 @@ class TestModeleAtelier : public QObject {
         return {-1, -1};
     }
     static QVariantMap carte(int c, int l) { return {{"colonne", c}, {"ligne", l}}; }
+    static QString fichier()
+    {
+        return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/planches.json";
+    }
 
 private slots:
+    void initTestCase() { QStandardPaths::setTestModeEnabled(true); } // jamais les fichiers de l'utilisateur
+
     void init()
     {
+        QFile::remove(fichier());
         temps_ = PlanificateurManuel{};
         a_.reset();
         jeu_ = std::make_unique<FausseLogique>();
@@ -186,6 +196,76 @@ private slots:
         temps_.avancerA(4000);
         QVERIFY(!a_->enRecherche());
         QCOMPARE(a_->solution().size(), 3);
+    }
+
+    void enregistrerPuisOuvrir()
+    {
+        QVERIFY(a_->enregistrer(QString::fromUtf8("Démo 1")));
+        QCOMPARE(a_->planches(), QStringList{QString::fromUtf8("Démo 1")});
+        a_->tirer();
+        QVERIFY(a_->position() != recherchesDeTest()[0].depart);
+        QVERIFY(a_->ouvrir(QString::fromUtf8("Démo 1")));
+        QVERIFY(a_->position() == recherchesDeTest()[0].depart);
+        QVERIFY(!a_->ouvrir("inconnue"));
+    }
+
+    void relueParUnNouveauModele()
+    {
+        a_->tirer();
+        QVERIFY(a_->enregistrer("A"));
+        ModeleAtelier autre(*jeu_, *solveur_);
+        QCOMPARE(autre.planches(), QStringList{"A"});
+        QVERIFY(autre.ouvrir("A"));
+        QVERIFY(autre.position() == recherchesDeTest()[1].depart);
+    }
+
+    void memeNomRemplace()
+    {
+        QVERIFY(a_->enregistrer("A"));
+        a_->tirer();
+        QVERIFY(a_->enregistrer("A"));
+        QCOMPARE(a_->planches(), QStringList{"A"});
+        a_->tirer();
+        QVERIFY(a_->ouvrir("A"));
+        QVERIFY(a_->position() == recherchesDeTest()[1].depart);
+    }
+
+    void nomVideRefuse()
+    {
+        QVERIFY(!a_->enregistrer("  "));
+        QCOMPARE(a_->refus(), QString::fromUtf8("Donnez un nom à la planche."));
+        QVERIFY(a_->planches().isEmpty());
+    }
+
+    void supprimer()
+    {
+        QVERIFY(a_->enregistrer("A"));
+        QVERIFY(a_->enregistrer("B"));
+        a_->supprimer("A");
+        QCOMPARE(a_->planches(), QStringList{"B"});
+        ModeleAtelier relu(*jeu_, *solveur_);
+        QCOMPARE(relu.planches(), QStringList{"B"});
+    }
+
+    void bibliothequeAbimee()
+    {
+        QDir().mkpath(QFileInfo(fichier()).path());
+        QFile f(fichier());
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("{pas du json");
+        f.close();
+        ModeleAtelier abime(*jeu_, *solveur_);
+        QVERIFY(abime.planches().isEmpty());
+        QVERIFY(abime.enregistrer("Neuve"));
+        ModeleAtelier relu(*jeu_, *solveur_);
+        QCOMPARE(relu.planches(), QStringList{"Neuve"});
+    }
+
+    void triSansCasse()
+    {
+        for (const char* n : {"b", "A", "c"})
+            QVERIFY(a_->enregistrer(n));
+        QCOMPARE(a_->planches(), (QStringList{"A", "b", "c"}));
     }
 
     void toucheIgnoreeSansRobot()

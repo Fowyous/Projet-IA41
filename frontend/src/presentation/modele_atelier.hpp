@@ -32,6 +32,8 @@ class ModeleAtelier : public QObject {
     Q_PROPERTY(QVariantList solution READ solution NOTIFY resolutionChanged)  // comme ModelePartie::solution
     Q_PROPERTY(QString preuve READ preuve NOTIFY resolutionChanged)
     Q_PROPERTY(bool sansSolution READ sansSolution NOTIFY resolutionChanged)
+    // Bibliothèque de planches (décision 37) : noms triés sans tenir compte de la casse.
+    Q_PROPERTY(QStringList planches READ planches NOTIFY planchesChanged)
 
 public:
     ModeleAtelier(rr::PortJeu& jeu, rr::PortSolveur& solveur, QObject* parent = nullptr);
@@ -52,6 +54,7 @@ public:
     QVariantList solution() const { return solution_; }
     QString preuve() const { return preuve_; }
     bool sansSolution() const { return sansSolution_; }
+    QStringList planches() const;
 
     Q_INVOKABLE void tirer();
     Q_INVOKABLE bool collerReference(const QString& texte);    // faux : raison dans refus, position inchangée
@@ -63,12 +66,16 @@ public:
     Q_INVOKABLE bool toucheAppuyee(int codeTouche, const QString& texte);
     Q_INVOKABLE void resoudre();
     Q_INVOKABLE void arreter();                                // arrête la recherche et efface son résultat
+    Q_INVOKABLE bool enregistrer(const QString& nom);          // nom vide : refusé ; nom existant : remplacé
+    Q_INVOKABLE bool ouvrir(const QString& nom);
+    Q_INVOKABLE void supprimer(const QString& nom);
 
 signals:
     void positionChanged();
     void selectionChanged();
     void refusChanged();
     void resolutionChanged();
+    void planchesChanged();
 
 protected:
     rr::PortJeu& jeu_;
@@ -79,6 +86,8 @@ private:
     void appliquer(const rr::EtatPartie& p);
     void ecrireRefus(const QString& raison, const QVariantMap& c = {});
     void deselectionner();
+    void lireBibliotheque();
+    void ecrireBibliotheque() const;
 
     rr::EtatPartie position_;
     ModeleRobots robots_{this};
@@ -93,4 +102,5 @@ private:
     QVariantList solution_;
     QString preuve_;
     bool sansSolution_ = false;
+    QList<QPair<QString, rr::EtatPartie>> planches_;
 };

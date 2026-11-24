@@ -1,6 +1,14 @@
 #include "presentation/modele_atelier.hpp"
 
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QPointer>
+#include <QSaveFile>
+#include <QStandardPaths>
 
 #include "presentation/modele_ia.hpp"
 
@@ -36,12 +44,63 @@ QVariantList versEscalier(const std::vector<rr::Marche>& marches)
     return l;
 }
 
+QString cheminBibliotheque()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/planches.json");
+}
+
+// Format du fichier (décision 37) : la position complète, indépendante du format de référence de la logique.
+QJsonObject versJson(const rr::EtatPartie& p)
+{
+    QJsonArray murs;
+    for (std::uint8_t m : p.plateau.murs)
+        murs.append(m);
+    QJsonArray robots;
+    for (const rr::Robot& r : p.robots)
+        robots.append(QJsonObject{{"lettre", QString(QChar(rr::lettre(r.couleur)))},
+                                  {"colonne", r.position.colonne},
+                                  {"ligne", r.position.ligne}});
+    return {{"murs", murs},
+            {"robots", robots},
+            {"cible", QJsonObject{{"lettre", QString(QChar(rr::lettre(p.cible.couleur)))},
+                                  {"forme", nomForme(p.cible.forme)},
+                                  {"colonne", p.cible.position.colonne},
+                                  {"ligne", p.cible.position.ligne}}}};
+}
+
+std::optional<rr::EtatPartie> depuisJson(const QJsonObject& o)
+{
+    static const QStringList formes{"cercle", "triangle", "carre", "hexagone", "vortex"};
+    rr::EtatPartie p;
+    const QJsonArray murs = o.value("murs").toArray();
+    if (murs.size() != 256)
+        return std::nullopt;
+    for (int i = 0; i < 256; ++i)
+        p.plateau.murs[i] = static_cast<std::uint8_t>(murs[i].toInt());
+    for (const QJsonValue& v : o.value("robots").toArray()) {
+        const QString l = v.toObject().value("lettre").toString();
+        const auto c = l.size() == 1 ? rr::couleurDepuisLettre(l[0].toLatin1()) : std::nullopt;
+        if (!c)
+            return std::nullopt;
+        p.robots.push_back({*c, {v.toObject().value("colonne").toInt(-1), v.toObject().value("ligne").toInt(-1)}});
+    }
+    const QJsonObject cible = o.value("cible").toObject();
+    const QString l = cible.value("lettre").toString();
+    const auto c = l.size() == 1 ? rr::couleurDepuisLettre(l[0].toLatin1()) : std::nullopt;
+    const qsizetype f = formes.indexOf(cible.value("forme").toString());
+    if (!c || f < 0 || p.robots.empty())
+        return std::nullopt;
+    p.cible = {*c, static_cast<rr::Forme>(f), {cible.value("colonne").toInt(-1), cible.value("ligne").toInt(-1)}};
+    return p;
+}
+
 } // namespace
 
 ModeleAtelier::ModeleAtelier(rr::PortJeu& jeu, rr::PortSolveur& solveur, QObject* parent)
     : QObject(parent), jeu_(jeu), solveur_(solveur)
 {
     appliquer(jeu_.tirerPosition());
+    lireBibliotheque();
 }
 
 QList<int> ModeleAtelier::murs() const
@@ -250,4 +309,82 @@ void ModeleAtelier::resoudre()
              emit resolutionChanged();
          }});
     emit resolutionChanged();
+}
+
+QStringList ModeleAtelier::planches() const
+{
+    QStringList l;
+    for (const auto& [nom, position] : planches_)
+        l.append(nom);
+    return l;
+}
+
+void ModeleAtelier::lireBibliotheque()
+{
+    planches_.clear();
+    QFile f(cheminBibliotheque());
+    if (!f.open(QIODevice::ReadOnly))
+        return; // pas encore de bibliothèque
+    // Un fichier abîmé donne une bibliothèque vide ; le prochain enregistrement le réécrit.
+    for (const QJsonValue& v : QJsonDocument::fromJson(f.readAll()).array()) {
+        const QString nom = v.toObject().value("nom").toString().trimmed();
+        const auto p = depuisJson(v.toObject().value("position").toObject());
+        if (!nom.isEmpty() && p && !jeu_.validerPosition(*p)) // une planche invalide est ignorée
+            planches_.append({nom, *p});
+    }
+    std::ranges::stable_sort(planches_, [](const auto& a, const auto& b) {
+        return a.first.compare(b.first, Qt::CaseInsensitive) < 0;
+    });
+}
+
+void ModeleAtelier::ecrireBibliotheque() const
+{
+    QJsonArray tableau;
+    for (const auto& [nom, position] : planches_)
+        tableau.append(QJsonObject{{"nom", nom}, {"position", versJson(position)}});
+    const QString chemin = cheminBibliotheque();
+    QDir().mkpath(QFileInfo(chemin).path());
+    QSaveFile f(chemin); // écrit à côté puis remplace : jamais de fichier à moitié écrit
+    if (f.open(QIODevice::WriteOnly)) {
+        f.write(QJsonDocument(tableau).toJson());
+        f.commit();
+    }
+}
+
+bool ModeleAtelier::enregistrer(const QString& nom)
+{
+    const QString n = nom.trimmed();
+    if (n.isEmpty()) {
+        ecrireRefus(tr("Donnez un nom à la planche."));
+        return false;
+    }
+    ecrireRefus({});
+    const auto existante = std::ranges::find(planches_, n, &QPair<QString, rr::EtatPartie>::first);
+    if (existante != planches_.end())
+        existante->second = position_;
+    else
+        planches_.append({n, position_});
+    std::ranges::stable_sort(planches_, [](const auto& a, const auto& b) {
+        return a.first.compare(b.first, Qt::CaseInsensitive) < 0;
+    });
+    ecrireBibliotheque();
+    emit planchesChanged();
+    return true;
+}
+
+bool ModeleAtelier::ouvrir(const QString& nom)
+{
+    const auto planche = std::ranges::find(planches_, nom, &QPair<QString, rr::EtatPartie>::first);
+    if (planche == planches_.end())
+        return false;
+    deselectionner();
+    return essayer(planche->second);
+}
+
+void ModeleAtelier::supprimer(const QString& nom)
+{
+    if (planches_.removeIf([&](const auto& p) { return p.first == nom; }) == 0)
+        return;
+    ecrireBibliotheque();
+    emit planchesChanged();
 }
