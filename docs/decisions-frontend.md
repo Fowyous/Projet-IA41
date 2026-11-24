@@ -414,6 +414,10 @@ Ce ne sont pas des exigences imposées (décision 29) : c'est la liste de ce don
 - Une **banque de défis** rangée par édition et par niveau : pour chaque défi, la position, la cible, la longueur optimale et la **solution optimale** (d'où l'interface tire les indices 3 à 5).
 - La **carte des distances** de chaque défi, pour les indices « cases d'approche » et le mode entraînement (ou un moyen de la demander au solveur).
 - Pour l'Atelier (décision 24) : **tirer une position** (plateau, robots, cible) pour une édition, **valider une position** modifiée à la main en donnant la raison d'un refus et la case en cause, et **lire ou produire une référence du plan**.
+- Pour l'IA adversaire (décision 35) : en attendant la jonction, le modèle de vue `ModeleIA` joue un rôle de relais qui prend trois décisions de comportement. **À comparer à leur code**, et à retirer du frontend si la logique s'en charge déjà :
+  1. l'IA annonce dès que le solveur répond, en annonçant la longueur de sa solution ;
+  2. pendant sa démonstration, l'IA joue un coup toutes les 700 ms et les humains ne peuvent ni jouer ni abandonner (« seul le démonstrateur joue ») ;
+  3. une réponse reçue pendant la pause est annoncée à la reprise.
 - Pour la pause (décision 25) : **arrêter le chrono et la réflexion de l'IA** (y compris son temps de réflexion simulé), puis les reprendre exactement où ils en étaient.
 
 ### Les besoins du frontend envers l'IA (à vérifier dans leur code à la jonction)
