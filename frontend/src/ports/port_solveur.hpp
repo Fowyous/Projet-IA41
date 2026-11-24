@@ -55,8 +55,9 @@ public:
     // Le rappel peut être appelé plus tard (vrai solveur, asynchrone) ou tout de suite (faux solveur).
     virtual void resoudre(const EtatPartie& depart, Rappel rappel) = 0;
 
-    // Recherche suivie d'une IA adversaire : progrès, puis une seule fin. Renvoie un identifiant > 0.
-    virtual int chercher(const EtatPartie& depart, NiveauIA niveau, Ecouteur ecouteur) = 0;
+    // Recherche suivie : progrès, puis une seule fin. Renvoie un identifiant > 0. niveau : celui d'une IA
+    // adversaire, ou nullopt sans handicap (Atelier). Les rappels arrivent toujours APRÈS le retour de chercher.
+    virtual int chercher(const EtatPartie& depart, std::optional<NiveauIA> niveau, Ecouteur ecouteur) = 0;
     virtual void suspendre(int recherche) = 0;
     virtual void reprendre(int recherche) = 0;
     virtual void arreter(int recherche) = 0;   // plus aucun rappel ensuite ; sans effet si inconnue

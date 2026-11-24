@@ -19,7 +19,7 @@ class SolveurManuel final : public PortSolveur {
 public:
     void resoudre(const EtatPartie&, Rappel rappel) override { rappels.push_back(std::move(rappel)); }
     std::vector<Rappel> rappels;
-    int chercher(const EtatPartie&, NiveauIA, Ecouteur e) override
+    int chercher(const EtatPartie&, std::optional<NiveauIA>, Ecouteur e) override
     {
         ecouteurs.push_back(std::move(e));
         return static_cast<int>(ecouteurs.size());

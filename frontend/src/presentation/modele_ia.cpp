@@ -134,7 +134,7 @@ void ModeleIA::lancer(std::size_t k, const rr::EtatPartie& depart)
     const int generation = generation_;
     auto valable = [this, garde, generation, k] { return garde && generation == generation_ && ias_[k].recherche; };
     ia.recherche = solveur_.chercher(
-        depart, ia.niveau,
+        depart, std::optional(ia.niveau),
         {[this, valable, k](const rr::Progres& p) {
              if (!valable())
                  return;

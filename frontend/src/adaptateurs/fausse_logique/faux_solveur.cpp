@@ -2,6 +2,8 @@
 
 #include "adaptateurs/fausse_logique/position_de_test.hpp"
 
+#include <algorithm>
+
 namespace rr {
 
 namespace {
@@ -28,9 +30,11 @@ std::int64_t total(const RechercheEnregistree* r)
 
 } // namespace
 
-std::int64_t delaiFauxSolveur(NiveauIA n)
+std::int64_t delaiFauxSolveur(std::optional<NiveauIA> n)
 {
-    switch (n) {
+    if (!n)
+        return 3000;
+    switch (*n) {
     case NiveauIA::Facile: return 20000;
     case NiveauIA::Moyen: return 10000;
     case NiveauIA::Difficile: return 4000;
@@ -46,10 +50,10 @@ void FauxSolveur::resoudre(const EtatPartie& depart, Rappel rappel)
     rappel(r ? std::optional<Solution>(r->solution) : std::nullopt);
 }
 
-int FauxSolveur::chercher(const EtatPartie& depart, NiveauIA niveau, Ecouteur ecouteur)
+int FauxSolveur::chercher(const EtatPartie& depart, std::optional<NiveauIA> niveau, Ecouteur ecouteur)
 {
     const int id = ++dernier_;
-    enCours_.emplace(id, EnCours{depart, delaiFauxSolveur(niveau), 0, false, std::move(ecouteur)});
+    enCours_.emplace(id, EnCours{depart, delaiFauxSolveur(niveau), 0, false, !niveau, std::move(ecouteur)});
     planifier_(pasMs, [this, id] { tic(id); });
     return id;
 }
@@ -72,8 +76,15 @@ void FauxSolveur::tic(int recherche)
             rappel(fin);
         return;
     }
-    if (!e.suspendue && e.ecouteur.progres)
-        e.ecouteur.progres(Progres{total(r) * e.ecouleMs / e.delaiMs, {}});
+    if (!e.suspendue && e.ecouteur.progres) {
+        Progres p{total(r) * e.ecouleMs / e.delaiMs, {}};
+        if (e.enDirect && r) { // ⌈k × n / pas⌉ marches dévoilées
+            const std::int64_t n = static_cast<std::int64_t>(r->marches.size());
+            const std::int64_t k = (n * e.ecouleMs + e.delaiMs - 1) / e.delaiMs;
+            p.marches.assign(r->marches.begin(), r->marches.begin() + std::min(k, n));
+        }
+        e.ecouteur.progres(p);
+    }
     planifier_(pasMs, [this, recherche] { tic(recherche); });
 }
 

@@ -34,7 +34,7 @@ class SolveurDiffere final : public PortSolveur {
 public:
     void resoudre(const EtatPartie&, Rappel rappel) override { rappels.push_back(std::move(rappel)); }
     void repondre(std::size_t i) { rappels[i](Solution{{{Couleur::Rouge, Direction::Est}}}); }
-    int chercher(const EtatPartie&, NiveauIA, Ecouteur) override { return 1; }
+    int chercher(const EtatPartie&, std::optional<NiveauIA>, Ecouteur) override { return 1; }
     void suspendre(int) override {}
     void reprendre(int) override {}
     void arreter(int) override {}

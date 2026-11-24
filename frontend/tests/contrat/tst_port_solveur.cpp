@@ -174,6 +174,33 @@ private slots:
         QVERIFY(suivi.fins.empty());
     }
 
+    void sansNiveauDevoileLEscalierEnDirect()
+    {
+        // Atelier (décision 24) : escalier en direct, réponse en 3 s.
+        FauxSolveur solveur(temps_.planificateur());
+        Suivi suivi;
+        solveur.chercher(recherchesDeTest()[2].depart, std::nullopt, suivi.ecouteur());
+        temps_.avancerA(1000);
+        QCOMPARE(suivi.progres.back().marches.size(), std::size_t{3});
+        temps_.avancerA(2000);
+        QCOMPARE(suivi.progres.back().marches.size(), std::size_t{5});
+        QVERIFY(suivi.fins.empty());
+        temps_.avancerA(3000);
+        QCOMPARE(suivi.fins.size(), std::size_t{1});
+        QCOMPARE(suivi.fins[0].marches.size(), std::size_t{7});
+        QCOMPARE(delaiFauxSolveur(std::nullopt), std::int64_t{3000});
+    }
+
+    void rappelsJamaisDansChercher()
+    {
+        FauxSolveur solveur(temps_.planificateur());
+        Suivi suivi;
+        for (std::optional<NiveauIA> n : {std::optional<NiveauIA>{}, std::optional(NiveauIA::Difficile)})
+            solveur.chercher(positionDeTest(), n, suivi.ecouteur());
+        QVERIFY(suivi.progres.empty());
+        QVERIFY(suivi.fins.empty());
+    }
+
     void positionInconnueSansSolution()
     {
         EtatPartie depart = positionDeTest();
