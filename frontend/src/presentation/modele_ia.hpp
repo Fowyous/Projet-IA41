@@ -6,6 +6,7 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
+#include <algorithm>
 #include <optional>
 #include <vector>
 
@@ -35,6 +36,8 @@ public:
     void arreterTout();
 
     bool actif() const { return !ias_.empty(); }
+    bool estIA(int joueur) const { return std::ranges::find(ias_, joueur, &IA::joueur) != ias_.end(); }
+    static constexpr std::int64_t intervalleDemoMs = 700;
     QVariantList etats() const;
     bool escalierVisible() const;
     QVariantList escalier() const;
@@ -56,6 +59,7 @@ private:
     void lancer(std::size_t k, const rr::EtatPartie& depart);
     void terminer(std::size_t k, const rr::FinRecherche& fin);
     const IA* meilleure() const;                                        // l'IA dont on montre la recherche
+    void demontrer(const rr::EtatManche& manche, bool enPartie);
 
     rr::PortJeu& jeu_;
     rr::PortSolveur& solveur_;
@@ -67,4 +71,8 @@ private:
     rr::Cible cible_{};
     bool pause_ = false;
     rr::EtatManche manche_;
+    int demoJoueur_ = -1;               // IA en train de démontrer
+    int demoNumero_ = 0;
+    std::int64_t prochainMs_ = 0;       // instant du prochain coup (temps de partie)
+    bool demoPause_ = false;
 };

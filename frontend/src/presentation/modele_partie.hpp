@@ -22,6 +22,7 @@ class ModelePartie : public QObject {
     Q_PROPERTY(ModeleRobots* robots READ robots CONSTANT)
     Q_PROPERTY(ModeleJoueurs* joueurs READ joueurs CONSTANT)
     Q_PROPERTY(ModeleIA* ia READ ia CONSTANT)
+    Q_PROPERTY(QString verdict READ verdict NOTIFY etatChanged)            // décision 20 : « Optimal ✓ » ou « Optimum : N coups »
     Q_PROPERTY(QList<int> murs READ murs CONSTANT)
     Q_PROPERTY(QVariantMap cible READ cible NOTIFY etatChanged)
     Q_PROPERTY(QString robotSelectionne READ robotSelectionne WRITE setRobotSelectionne NOTIFY robotSelectionneChanged)
@@ -46,6 +47,7 @@ public:
     ModeleRobots* robots() { return &robots_; }
     ModeleJoueurs* joueurs() { return &joueurs_; }
     ModeleIA* ia() { return &ia_; }
+    QString verdict() const;
     QList<int> murs() const { return murs_; }
     QVariantMap cible() const { return cible_; }        // {colonne, ligne, forme, lettre}
     QString robotSelectionne() const { return selection_; }
@@ -112,6 +114,10 @@ private:
     QString selection_;
     int nombreCoups_ = 0;
     QVariantList solution_;
+    bool solutionOptimale_ = false;
+    bool coupDeLIA_ = false;            // le coup en cours vient de la démonstration de l'IA
+    bool demoParLIA() const;
+    void jouerCoupIA(const QString& robot, const QString& direction);
     int demande_ = 0;   // numéro de la dernière demande au solveur ; une réponse plus ancienne est ignorée
 
     bool enPartie_ = false;

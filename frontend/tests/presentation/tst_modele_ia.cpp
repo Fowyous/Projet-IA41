@@ -183,6 +183,84 @@ private slots:
                  QString::fromUtf8("Aucune solution en moins de 3 coups · 245 positions · 10,0 s · faux solveur"));
     }
 
+    void iaDemontreSaSolution()
+    {
+        demarrer();
+        avancerA(10000);                             // l'IA seule annonce 3
+        avancerA(70000);                             // fin du sablier
+        QCOMPARE(p_->phase(), QString("demonstration"));
+        QCOMPARE(p_->demonstrateur(), 1);
+        avancerA(70699);
+        QCOMPARE(p_->nomenclature().size(), 0);
+        avancerA(70700);
+        QCOMPARE(p_->nomenclature().size(), 1);
+        avancerA(71400);
+        QCOMPARE(p_->nomenclature().size(), 2);
+        avancerA(72100);
+        QCOMPARE(p_->phase(), QString("resultat"));
+        QCOMPARE(p_->gagnant(), 1);
+        QCOMPARE(p_->nomenclature().size(), 3);
+    }
+
+    void clavierInactifPendantDemoIA()
+    {
+        demarrer();
+        avancerA(10000);
+        avancerA(70000);                             // début de la démonstration
+        avancerA(70700);                             // premier coup de l'IA joué
+        QCOMPARE(p_->nomenclature().size(), 1);
+        const QString avant = p_->robotSelectionne();
+        QVERIFY(!p_->toucheAppuyee(Qt::Key_V, "v"));
+        QVERIFY(!p_->toucheAppuyee(Qt::Key_Left, ""));
+        QCOMPARE(p_->robotSelectionne(), avant);
+        p_->setRobotSelectionne("V");                // un clic sur un robot ne joue pas non plus
+        p_->deplacer("N");
+        QCOMPARE(p_->nomenclature().size(), 1);
+        QVERIFY(p_->toucheAppuyee(Qt::Key_Escape, ""));
+        QVERIFY(p_->enPause());
+        avancerA(75700);
+        QCOMPARE(p_->nomenclature().size(), 1);
+        QVERIFY(p_->toucheAppuyee(Qt::Key_Escape, ""));
+        avancerA(76399);
+        QCOMPARE(p_->nomenclature().size(), 1);
+        avancerA(76400);
+        QCOMPARE(p_->nomenclature().size(), 2);
+    }
+
+    void verdictOptimal()
+    {
+        demarrer();
+        annonce("3");
+        avancerA(60000);
+        p_->setRobotSelectionne("R");
+        p_->deplacer("E");
+        p_->deplacer("S");
+        QCOMPARE(p_->verdict(), QString());          // pas avant le résultat
+        p_->deplacer("O");
+        QCOMPARE(p_->phase(), QString("resultat"));
+        QCOMPARE(p_->verdict(), QString::fromUtf8("Optimal ✓"));
+    }
+
+    void verdictPasOptimal()
+    {
+        // Sans IA : sinon elle annoncerait 3 et démontrerait avant Alice.
+        jeu_ = std::make_unique<FausseLogique>(positionDeTest(), pileDeTest(), [this] { return t_; });
+        p_ = std::make_unique<ModelePartie>(*jeu_, *solveur_, false);
+        p_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        annonce("5");
+        avancerA(60000);
+        QCOMPARE(p_->phase(), QString("demonstration"));
+        p_->setRobotSelectionne("V");                // deux coups du vert qui ne gênent pas le rouge
+        p_->deplacer("N");
+        p_->deplacer("S");
+        p_->setRobotSelectionne("R");
+        p_->deplacer("E");
+        p_->deplacer("S");
+        p_->deplacer("O");
+        QCOMPARE(p_->phase(), QString("resultat"));
+        QCOMPARE(p_->verdict(), QString("Optimum : 3 coups"));
+    }
+
     void quitterArreteLesRecherches()
     {
         demarrer();

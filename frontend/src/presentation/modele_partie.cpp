@@ -38,6 +38,7 @@ ModelePartie::ModelePartie(rr::PortJeu& jeu, rr::PortSolveur& solveur, bool horl
     minuterie_.setInterval(100);
     connect(&minuterie_, &QTimer::timeout, this, &ModelePartie::actualiser);
     connect(&ia_, &ModeleIA::aAnnonce, this, &ModelePartie::synchroniser);
+    connect(&ia_, &ModeleIA::coupAJouer, this, &ModelePartie::jouerCoupIA);
     lireDepart();
 }
 
@@ -83,7 +84,7 @@ void ModelePartie::deplacer(const QString& direction)
     if (selection_.isEmpty() || direction.size() != 1)
         return;
     const auto d = rr::directionDepuisLettre(direction[0].toLatin1());
-    if (!d)
+    if (!d || (demoParLIA() && !coupDeLIA_))           // pendant la démonstration de l'IA, elle seule joue
         return;
     const auto dep = jeu_.deplacer({*rr::couleurDepuisLettre(selection_[0].toLatin1()), *d});
     if (!dep)
@@ -108,6 +109,7 @@ void ModelePartie::demanderSolution()
         if (!garde || ticket != demande_)
             return;
         solution_.clear();
+        solutionOptimale_ = s && s->optimale;
         if (s) {
             int numero = 0;
             for (const rr::Deplacement& d : jeu_.simuler(s->coups))
@@ -180,6 +182,30 @@ void ModelePartie::actualiser()
     synchroniser();
 }
 
+bool ModelePartie::demoParLIA() const
+{
+    return enPartie_ && manche_.phase == rr::Phase::Demonstration && manche_.demonstrateur &&
+           ia_.estIA(*manche_.demonstrateur);
+}
+
+void ModelePartie::jouerCoupIA(const QString& robot, const QString& direction)
+{
+    coupDeLIA_ = true;
+    setRobotSelectionne(robot);
+    deplacer(direction);
+    coupDeLIA_ = false;
+}
+
+QString ModelePartie::verdict() const
+{
+    if (!enPartie_ || manche_.phase != rr::Phase::Resultat || !manche_.gagnant || !solutionOptimale_ ||
+        solution_.isEmpty())
+        return {};
+    if (nomenclature_.size() <= solution_.size())
+        return tr("Optimal ✓");
+    return tr("Optimum : %1 coups").arg(solution_.size());
+}
+
 void ModelePartie::quitterPartie()
 {
     enPartie_ = false;
@@ -210,8 +236,10 @@ void ModelePartie::synchroniser()
     const rr::EtatPartie etat = jeu_.etat();
 
     // Nouvelle manche, ou nouvelle cible après une pause (« autre cible ») : nouveau départ.
-    if (manche_.numero != avant.numero || !(etat.cible == depart_.cible))
+    if (manche_.numero != avant.numero || !(etat.cible == depart_.cible)) {
         lireDepart();
+        demanderSolution();                              // pour le verdict et le tracé de l'IA au résultat
+    }
     if (manche_.numero != avant.numero || manche_.phase != avant.phase)
         ecrireMessage({});                               // un refus ne vaut que dans la phase où il a eu lieu
     // Nouveau démonstrateur ou nouvelle manche : la nomenclature repart de zéro.
@@ -381,8 +409,8 @@ bool ModelePartie::toucheAppuyee(int code, const QString& texte)
         return true;
     }
 
-    // Démonstration, ou hors partie : choix du robot et déplacements.
-    if (!enPartie_ || manche_.phase == rr::Phase::Demonstration) {
+    // Démonstration, ou hors partie : choix du robot et déplacements (sauf si l'IA démontre).
+    if (!enPartie_ || (manche_.phase == rr::Phase::Demonstration && !demoParLIA())) {
         static const QHash<int, QString> robots{{Qt::Key_R, "R"}, {Qt::Key_V, "V"}, {Qt::Key_B, "B"},
                                                 {Qt::Key_J, "J"}, {Qt::Key_N, "N"}};
         static const QHash<int, QString> directions{{Qt::Key_Up, "N"}, {Qt::Key_Right, "E"},

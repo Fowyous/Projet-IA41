@@ -68,6 +68,40 @@ void ModeleIA::surEtat(const rr::EtatManche& manche, const rr::EtatPartie& depar
                 pause_ ? solveur_.suspendre(ia.recherche) : solveur_.reprendre(ia.recherche);
     }
     emit changed();
+    demontrer(manche, enPartie); // en dernier : le coup joué ressynchronise tout
+}
+
+void ModeleIA::demontrer(const rr::EtatManche& manche, bool enPartie)
+{
+    const auto d = manche.demonstrateur;
+    const auto ia = d ? std::ranges::find(ias_, *d, &IA::joueur) : ias_.end();
+    if (!enPartie || manche.phase != rr::Phase::Demonstration || ia == ias_.end() || !ia->fin ||
+        !ia->fin->solution) {
+        demoJoueur_ = -1;
+        return;
+    }
+    const std::int64_t maintenant = jeu_.maintenantMs();
+    if (demoJoueur_ != *d || demoNumero_ != manche.numero) {
+        demoJoueur_ = *d;
+        demoNumero_ = manche.numero;
+        demoPause_ = false;
+        prochainMs_ = maintenant + intervalleDemoMs;
+    }
+    if (manche.enPause) {
+        demoPause_ = true;
+        return;
+    }
+    if (demoPause_) { // à la reprise, on laisse le temps de revoir le plan
+        demoPause_ = false;
+        prochainMs_ = maintenant + intervalleDemoMs;
+        return;
+    }
+    const auto& coups = ia->fin->solution->coups;
+    const auto i = static_cast<std::size_t>(manche.coupsJoues);
+    if (maintenant < prochainMs_ || i >= coups.size())
+        return;
+    prochainMs_ = maintenant + intervalleDemoMs;
+    emit coupAJouer(QString(QChar(rr::lettre(coups[i].robot))), QString(QChar(rr::lettre(coups[i].direction))));
 }
 
 void ModeleIA::lancer(std::size_t k, const rr::EtatPartie& depart)
