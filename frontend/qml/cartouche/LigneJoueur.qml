@@ -37,7 +37,7 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 text: ligne.estIA ? "⚙\uFE0E" : ligne.touche
-                color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 16
+                color: Theme.encre; font.family: ligne.estIA ? "Segoe UI Symbol" : Theme.lettrage; font.pixelSize: 16
             }
         }
         ColumnLayout {

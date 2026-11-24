@@ -181,7 +181,7 @@ Item {
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: "⚙\uFE0E"
-                                                color: Theme.encre; font.pixelSize: 18
+                                                color: Theme.encre; font.family: "Segoe UI Symbol"; font.pixelSize: 18
                                             }
                                         }
                                         RowLayout {   // niveau de l'IA (décision 22)
