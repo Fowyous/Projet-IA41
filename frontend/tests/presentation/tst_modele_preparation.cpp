@@ -79,6 +79,18 @@ private slots:
         QVERIFY(spy.count() >= 1);
     }
 
+    void modificateurSeulIgnore()
+    {
+        // Maj, Ctrl, Alt… seuls (constaté au vrai clavier : Maj+Tab affichait une erreur).
+        ModelePreparation m;
+        m.attribuerTouche(0, Qt::Key_S, "s");
+        for (int code : {Qt::Key_Shift, Qt::Key_Control, Qt::Key_Alt, Qt::Key_AltGr, Qt::Key_Meta, Qt::Key_CapsLock}) {
+            QCOMPARE(m.attribuerTouche(0, code, ""), QString());
+            QCOMPARE(erreur(m, 0), QString());
+            QCOMPARE(m.touches().at(0), QString("S"));
+        }
+    }
+
     void toucheEnDoubleRefusee()
     {
         ModelePreparation m;

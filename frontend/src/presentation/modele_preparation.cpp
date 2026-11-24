@@ -146,6 +146,11 @@ QString ModelePreparation::attribuerTouche(int ligne, int codeTouche, const QStr
 {
     if (ligne < 0 || ligne >= lignes_.size())
         return {};
+    // Une touche de modification seule (Maj pour une majuscule ou Maj+Tab…) n'est pas un choix.
+    static const QList<int> modificateurs{Qt::Key_Shift, Qt::Key_Control, Qt::Key_Alt,
+                                          Qt::Key_AltGr, Qt::Key_Meta,    Qt::Key_CapsLock};
+    if (modificateurs.contains(codeTouche))
+        return {};
     QString raison;
     const QString touche = texte.trimmed().toUpper();
     if (estReservee(codeTouche, texte))

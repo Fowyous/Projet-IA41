@@ -4,6 +4,7 @@
 #include <QQmlComponent>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QStyleHints>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QtQml/qqmlextensionplugin.h>
@@ -293,6 +294,28 @@ private slots:
         QVERIFY(QTest::qWaitForWindowExposed(fenetre));
         QTest::keyClick(fenetre, Qt::Key_Return);
         QTRY_VERIFY(trouver(fenetre->contentItem(), "ecranPreparation"));
+    }
+
+    void paletteClaireMemeEnModeSombre()
+    {
+        // Windows en mode sombre : les contrôles doivent garder le thème Calque (constaté sur le vrai écran).
+        QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+        QQmlApplicationEngine moteur;
+        moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"preparation", QVariant::fromValue(preparation_.get())}});
+        moteur.loadFromModule("RasendeRoboter", "Main");
+        auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
+        QVERIFY(fenetre);
+        fenetre->requestActivate();
+        QVERIFY(QTest::qWaitForWindowExposed(fenetre));
+        QTest::keyClick(fenetre, Qt::Key_Return);
+        QQuickItem* champ = nullptr;
+        QTRY_VERIFY((champ = trouver(fenetre->contentItem(), "prenom0")));
+        auto* palette = champ->property("palette").value<QObject*>();
+        QVERIFY(palette);
+        QCOMPARE(palette->property("base").value<QColor>(), QColor("#F4F8FB"));
+        QCOMPARE(palette->property("text").value<QColor>(), QColor("#12355B"));
+        QGuiApplication::styleHints()->unsetColorScheme();
     }
 
     void finDePartieSeCharge()

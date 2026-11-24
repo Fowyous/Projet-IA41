@@ -16,6 +16,27 @@ ApplicationWindow {
     minimumHeight: 600
     color: Theme.fond
 
+    // Palette du thème Calque pour tous les contrôles Qt (champs, boutons radio, compteurs) :
+    // sans elle, ils prennent la palette du système, noire quand Windows est en mode sombre.
+    palette.window: Theme.fond
+    palette.windowText: Theme.encre
+    palette.base: Theme.papier
+    palette.alternateBase: Theme.fond
+    palette.text: Theme.encre
+    palette.placeholderText: Qt.rgba(0.07, 0.21, 0.36, 0.55)
+    palette.button: Theme.papier
+    palette.buttonText: Theme.encre
+    palette.brightText: Theme.papier
+    palette.highlight: Theme.accent
+    palette.highlightedText: Theme.encre
+    palette.light: Theme.papier
+    palette.midlight: Theme.fond
+    palette.mid: Qt.rgba(0.07, 0.21, 0.36, 0.35)
+    palette.dark: Theme.encre
+    palette.shadow: Theme.encre
+    palette.toolTipBase: Theme.papier
+    palette.toolTipText: Theme.encre
+
     // Parcours de la décision 18 : Accueil → Préparation → Partie.
     StackView {
         id: pile
