@@ -26,6 +26,7 @@ add_library(rr_fausse_logique STATIC
     src/adaptateurs/fausse_logique/fausse_logique.cpp
     src/adaptateurs/fausse_logique/faux_solveur.cpp
     src/adaptateurs/fausse_logique/fausse_partie.cpp
+    src/adaptateurs/fausse_logique/faux_atelier.cpp
 )
 target_link_libraries(rr_fausse_logique PUBLIC rr_ports)
 
@@ -36,6 +37,9 @@ rr_ajouter_test(tst_port_jeu)
 qt_add_executable(tst_port_solveur tests/contrat/tst_port_solveur.cpp)
 target_link_libraries(tst_port_solveur PRIVATE rr_fausse_logique Qt6::Test)
 rr_ajouter_test(tst_port_solveur)
+qt_add_executable(tst_port_atelier tests/contrat/tst_port_atelier.cpp)
+target_link_libraries(tst_port_atelier PRIVATE rr_fausse_logique Qt6::Test)
+rr_ajouter_test(tst_port_atelier)
 qt_add_executable(tst_port_partie tests/contrat/tst_port_partie.cpp)
 target_link_libraries(tst_port_partie PRIVATE rr_fausse_logique Qt6::Test)
 rr_ajouter_test(tst_port_partie)

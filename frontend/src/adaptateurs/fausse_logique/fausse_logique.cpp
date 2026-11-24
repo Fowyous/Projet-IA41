@@ -53,7 +53,12 @@ std::optional<Deplacement> FausseLogique::deplacer(Coup coup)
 
 std::vector<Deplacement> FausseLogique::simuler(const std::vector<Coup>& coups) const
 {
-    EtatPartie copie = depart_;
+    return simulerDepuis(depart_, coups);
+}
+
+std::vector<Deplacement> FausseLogique::simulerDepuis(const EtatPartie& depart, const std::vector<Coup>& coups) const
+{
+    EtatPartie copie = depart;
     std::vector<Deplacement> resultat;
     for (const Coup& c : coups) {
         auto dep = glisser(copie, c);

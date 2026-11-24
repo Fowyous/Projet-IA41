@@ -30,6 +30,13 @@ public:
     void mettreEnPause() override;
     void reprendre(bool memeManche) override;
 
+    EtatPartie tirerPosition() override;
+    std::optional<RefusPosition> validerPosition(const EtatPartie& p) const override;
+    std::string reference(const EtatPartie& p) const override;
+    std::optional<EtatPartie> lireReference(const std::string& texte) const override;
+    std::vector<Cible> ciblesDuPlateau(const Plateau& plateau) const override;
+    std::vector<Deplacement> simulerDepuis(const EtatPartie& depart, const std::vector<Coup>& coups) const override;
+
 private:
     std::optional<Deplacement> deplacerEnPartie(Coup coup);
     void commencerDemonstration(std::size_t rang);
@@ -50,6 +57,7 @@ private:
     EtatManche manche_;
     std::size_t rangDemonstration_ = 0;
     std::int64_t debutPause_ = 0;
+    std::size_t tirage_ = 0;      // prochaine position tirée dans recherchesDeTest()
 };
 
 } // namespace rr

@@ -2,12 +2,19 @@
 // Port Jeu : ce que les écrans lisent et font sur la manche (décision 32).
 
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "ports/partie.hpp"
 #include "ports/types.hpp"
 
 namespace rr {
+
+// Refus d'une position par la logique (Atelier) : la raison, et la case en cause s'il y en a une.
+struct RefusPosition {
+    std::string raison;
+    std::optional<Case> caseEnCause;
+};
 
 class PortJeu {
 public:
@@ -44,6 +51,16 @@ public:
     // faux = la cible retourne dans la pile, nouvelle cible, retour en Reflexion.
     virtual void mettreEnPause() = 0;
     virtual void reprendre(bool memeManche) = 0;
+
+    // --- Atelier (décision 24) : sans effet sur la partie en cours ---
+
+    virtual EtatPartie tirerPosition() = 0;
+    virtual std::optional<RefusPosition> validerPosition(const EtatPartie& p) const = 0; // nullopt : valide
+    virtual std::string reference(const EtatPartie& p) const = 0;
+    virtual std::optional<EtatPartie> lireReference(const std::string& texte) const = 0; // nullopt : illisible
+    virtual std::vector<Cible> ciblesDuPlateau(const Plateau& plateau) const = 0;
+    // Rejoue des coups depuis une position donnée, sans changer l'état ; s'arrête au premier coup nul.
+    virtual std::vector<Deplacement> simulerDepuis(const EtatPartie& depart, const std::vector<Coup>& coups) const = 0;
 };
 
 } // namespace rr
