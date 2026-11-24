@@ -31,6 +31,7 @@ Item {
         }
     }
 
+    objectName: "robot" + lettre
     x: colonne * tailleCase
     y: ligne * tailleCase
     width: tailleCase

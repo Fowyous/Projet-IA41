@@ -32,9 +32,29 @@ QQuickItem* trouver(QQuickItem* racine, const QString& nom)
     return nullptr;
 }
 
+// Relève les éléments visibles qui sortent du cadre (coordonnées de la scène). Le contenu d'un élément
+// nommé « defilement » peut dépasser verticalement : il est découpé et on le fait défiler.
+void horsCadre(QQuickItem* item, const QRectF& cadre, bool vertical, QStringList& fautes)
+{
+    if (!item->isVisible() || item->opacity() <= 0)
+        return;
+    const QRectF r = item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+    if (item->width() > 0 && item->height() > 0) {
+        const bool horsX = r.left() < cadre.left() - 1 || r.right() > cadre.right() + 1;
+        const bool horsY = vertical && (r.top() < cadre.top() - 1 || r.bottom() > cadre.bottom() + 1);
+        if (horsX || horsY)
+            fautes.append(QString("%1 \"%2\" (%3,%4 %5x%6)")
+                              .arg(QString::fromLatin1(item->metaObject()->className()), item->objectName())
+                              .arg(r.x()).arg(r.y()).arg(r.width()).arg(r.height()));
+    }
+    const bool encoreVertical = vertical && item->objectName() != QLatin1String("defilement");
+    for (QQuickItem* enfant : item->childItems())
+        horsCadre(enfant, cadre, encoreVertical, fautes);
+}
+
 void collecter(QtMsgType type, const QMessageLogContext&, const QString& message)
 {
-    if (type != QtDebugMsg && type != QtInfoMsg && !message.contains("font", Qt::CaseInsensitive))
+    if (type != QtDebugMsg && type != QtInfoMsg)
         avertissements.append(message);
 }
 
@@ -174,6 +194,105 @@ private slots:
         touche(Qt::Key_Escape);
         QVERIFY(!partie_->enPause());
         QVERIFY(!voile->isVisible());
+    }
+
+    void preparationLignesUtilisables_data()
+    {
+        QTest::addColumn<QSize>("taille");
+        QTest::newRow("800x600") << QSize(800, 600);
+        QTest::newRow("1280x800") << QSize(1280, 800);
+    }
+
+    void preparationLignesUtilisables()
+    {
+        QFETCH(QSize, taille);
+        fenetre_->resize(taille);
+        ecran_ = charger("EcranPreparation", {{"preparation", QVariant::fromValue(preparation_.get())}});
+        QVERIFY(ecran_);
+        QQuickItem* p0 = trouver(ecran_, "prenom0");
+        QQuickItem* p1 = trouver(ecran_, "prenom1");
+        QVERIFY(p0 && p1);
+        QVERIFY2(p0->width() > 100, qPrintable(QString::number(p0->width())));
+        QVERIFY(p1->mapToScene({0, 0}).y() > p0->mapToScene({0, 0}).y());
+        QStringList fautes;
+        horsCadre(ecran_, QRectF(0, 0, taille.width(), taille.height()), true, fautes);
+        QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
+    }
+
+    void cartoucheResteDansLaFenetre_data()
+    {
+        QTest::addColumn<QSize>("taille");
+        QTest::addColumn<int>("joueurs");
+        QTest::addColumn<bool>("demonstration");
+        for (QSize t : {QSize(800, 600), QSize(1280, 800)})
+            for (int n : {2, 8})
+                for (bool d : {false, true})
+                    QTest::addRow("%dx%d, %d joueurs, %s", t.width(), t.height(), n, d ? "demonstration" : "pave")
+                        << t << n << d;
+    }
+
+    void cartoucheResteDansLaFenetre()
+    {
+        QFETCH(QSize, taille);
+        QFETCH(int, joueurs);
+        QFETCH(bool, demonstration);
+        QStringList prenoms, touches;
+        for (int i = 0; i < joueurs; ++i) {
+            prenoms << QString("Joueur %1").arg(i + 1);
+            touches << QString(QChar('A' + i));
+        }
+        partie_->nouvellePartie(prenoms, touches, "classique", 0);
+        fenetre_->resize(taille);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        if (demonstration) {
+            partie_->ouvrirSaisie(0);
+            partie_->saisirChiffre(0, 9);
+            partie_->validerSaisie(0);
+            t_ = 61000;
+            partie_->actualiser();
+            partie_->setRobotSelectionne("R");
+            for (int i = 0; i < 8; ++i)
+                partie_->deplacer(i % 2 == 0 ? "E" : "O");
+            QCOMPARE(partie_->phase(), QString("demonstration"));
+        } else {
+            partie_->ouvrirSaisie(0);
+            ecran_->setProperty("joueurPave", 0);
+        }
+        QQuickItem* cartouche = trouver(ecran_, "cartouche");
+        QVERIFY(cartouche);
+        QStringList fautes;
+        const QRectF cadre = cartouche->mapRectToScene(QRectF(0, 0, cartouche->width(), cartouche->height()));
+        horsCadre(cartouche, cadre.intersected(QRectF(0, 0, taille.width(), taille.height())), true, fautes);
+        QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
+    }
+
+    void pauseBloqueLesClics()
+    {
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        touche(Qt::Key_Escape);
+        QQuickItem* robot = trouver(ecran_, "robotR");
+        QVERIFY(robot);
+        const QPointF centre = robot->mapToScene({robot->width() / 2, robot->height() / 2});
+        QTest::mouseClick(fenetre_.get(), Qt::LeftButton, Qt::NoModifier, centre.toPoint());
+        QCOMPARE(partie_->robotSelectionne(), QString());
+    }
+
+    void entreeSurLAccueilOuvreLaPreparation()
+    {
+        QQmlApplicationEngine moteur;
+        moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"preparation", QVariant::fromValue(preparation_.get())}});
+        moteur.loadFromModule("RasendeRoboter", "Main");
+        QCOMPARE(moteur.rootObjects().size(), 1);
+        auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
+        QVERIFY(fenetre);
+        fenetre->requestActivate();
+        QVERIFY(QTest::qWaitForWindowExposed(fenetre));
+        QTest::keyClick(fenetre, Qt::Key_Return);
+        QTRY_VERIFY(trouver(fenetre->contentItem(), "ecranPreparation"));
     }
 
     void finDePartieSeCharge()

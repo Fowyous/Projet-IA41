@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 // Accueil, version simple (décision 25) : titre et menu à gauche, le plan en décor à droite.
@@ -8,6 +9,8 @@ Item {
     required property ModelePartie partie
     signal entreJoueurs()
     signal quitter()
+
+    StackView.onActivated: premier.forceActiveFocus(Qt.TabFocusReason)
 
     RowLayout {
         anchors.fill: parent
@@ -35,7 +38,6 @@ Item {
                 principal: true
                 Layout.fillWidth: true
                 onClicked: accueil.entreJoueurs()
-                Component.onCompleted: forceActiveFocus()
             }
             Bouton { text: qsTr("Contre l'IA · bientôt"); enabled: false; Layout.fillWidth: true }
             Bouton { text: qsTr("Défis · bientôt"); enabled: false; Layout.fillWidth: true }

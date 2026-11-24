@@ -9,6 +9,8 @@ Button {
     property bool principal: false
 
     focusPolicy: Qt.TabFocus
+    Keys.onReturnPressed: clicked()
+    Keys.onEnterPressed: clicked()
     implicitHeight: 44
     font.family: Theme.lettrage
     font.pixelSize: 16

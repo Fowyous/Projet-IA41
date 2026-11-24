@@ -162,6 +162,50 @@ private slots:
         QCOMPARE(c[1].toMap().value("rang").toInt(), 2);
     }
 
+    void autreCibleChangeLaCibleAffichee()
+    {
+        annonce(Qt::Key_S, "s", "5");
+        QSignalSpy spy(p_.get(), &ModelePartie::etatChanged);
+        p_->mettreEnPause();
+        p_->reprendre(false);
+        QCOMPARE(p_->cible().value("forme").toString(), QString("triangle"));
+        QVERIFY(spy.count() >= 1);
+    }
+
+    void reappuyerNeChangePasLInstant()
+    {
+        t_ = 1000;
+        touche(Qt::Key_S, "s");
+        touche(Qt::Key_5, "5");
+        t_ = 3000;
+        annonce(Qt::Key_L, "l", "5");
+        t_ = 4000;
+        touche(Qt::Key_S, "s");            // nouvel appui (ou répétition de la touche) : rien ne doit changer
+        QCOMPARE(role(0, "saisie").toString(), QString("5"));
+        touche(Qt::Key_Return, "\r");
+        QCOMPARE(role(0, "rang").toInt(), 1);
+    }
+
+    void saisiesOuvertesSuiventLesSaisies()
+    {
+        touche(Qt::Key_S, "s");
+        QCOMPARE(p_->saisiesOuvertes(), (QList<int>{0}));
+        touche(Qt::Key_5, "5");
+        touche(Qt::Key_Return, "\r");
+        QVERIFY(p_->saisiesOuvertes().isEmpty());
+    }
+
+    void messageEffaceAuChangementDePhase()
+    {
+        annonce(Qt::Key_S, "s", "5");
+        annonce(Qt::Key_S, "s", "7");
+        QVERIFY(!p_->message().isEmpty());
+        t_ = 61000;
+        p_->actualiser();
+        QCOMPARE(p_->phase(), QString("demonstration"));
+        QCOMPARE(p_->message(), QString());
+    }
+
     void echapMetEnPause()
     {
         touche(Qt::Key_Escape, "");

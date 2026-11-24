@@ -35,6 +35,7 @@ class ModelePartie : public QObject {
     Q_PROPERTY(int gagnant READ gagnant NOTIFY etatChanged)
     Q_PROPERTY(QVariantList nomenclature READ nomenclature NOTIFY etatChanged)
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
+    Q_PROPERTY(QList<int> saisiesOuvertes READ saisiesOuvertes NOTIFY saisiesChanged) // joueurs en train de taper
 
 public:
     // horlogeAutomatique : un QTimer appelle actualiser() toutes les 100 ms pendant une partie.
@@ -59,6 +60,7 @@ public:
     int gagnant() const { return manche_.gagnant.value_or(-1); }
     QVariantList nomenclature() const { return nomenclature_; } // [{numero, lettre, direction, arrivee: "K3"}]
     QString message() const { return message_; }
+    QList<int> saisiesOuvertes() const { return ordreSaisies_; }
 
     Q_INVOKABLE void deplacer(const QString& direction);  // "N", "E", "S", "O" ; sinon ignoré
     Q_INVOKABLE void demanderSolution();                  // depuis la position de départ de la manche
@@ -85,11 +87,13 @@ signals:
     void solutionChanged();
     void tempsChanged();
     void messageChanged();
+    void saisiesChanged();
 
 private:
     void lireDepart();
     void synchroniser();
     void ecrireMessage(const QString& m);
+    void signalerSaisies();
     bool saisieAutorisee() const;
     int saisieOuverte() const;                           // dernière saisie ouverte, -1 si aucune
 

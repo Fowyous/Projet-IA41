@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 // Bande des phases (décision 19) : RÉFLEXION ▸ SABLIER ▸ DÉMONSTRATION ▸ RÉSULTAT, la phase en cours sur l'aplat d'accent.
-Row {
+Flow {
     id: bande
 
     required property string phase

@@ -18,7 +18,11 @@ Rectangle {
     readonly property bool choixDeCible: partie.phase === "reflexion" || partie.phase === "sablier"
 
     // Les clics ne traversent pas le voile.
-    TapHandler {}
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.AllButtons
+        hoverEnabled: true
+    }
 
     Rectangle {
         anchors.centerIn: parent

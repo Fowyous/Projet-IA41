@@ -13,6 +13,7 @@ class ModelePreparation : public QAbstractListModel {
     Q_PROPERTY(QString chrono READ chrono WRITE setChrono NOTIFY changed)               // "classique" | "rapide"
     Q_PROPERTY(int ciblesPourGagner READ ciblesPourGagner WRITE setCiblesPourGagner NOTIFY changed)
     Q_PROPERTY(bool valide READ valide NOTIFY changed)
+    Q_PROPERTY(bool peutAjouter READ peutAjouter NOTIFY changed)
     Q_PROPERTY(QString raisonInvalide READ raisonInvalide NOTIFY changed)
 
 public:
@@ -30,6 +31,7 @@ public:
     int ciblesPourGagner() const { return cibles_; }
     void setCiblesPourGagner(int n);
     bool valide() const { return raisonInvalide().isEmpty(); }
+    bool peutAjouter() const { return lignes_.size() < maximumJoueurs; }
     QString raisonInvalide() const;
 
     Q_INVOKABLE void ajouterJoueur();

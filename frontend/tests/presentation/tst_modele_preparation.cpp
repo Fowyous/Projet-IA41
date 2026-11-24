@@ -1,5 +1,6 @@
 // Tests du modèle de vue de la préparation (décision 22).
 #include <QSettings>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -64,6 +65,18 @@ private slots:
         for (int i = 0; i < 6; ++i)
             m.retirerJoueur(0);
         QCOMPARE(m.rowCount(), 1); // jamais moins d'un joueur
+    }
+
+    void peutAjouterEstNotifie()
+    {
+        ModelePreparation m;
+        for (int i = 0; i < 6; ++i)
+            m.ajouterJoueur();
+        QVERIFY(!m.peutAjouter());
+        QSignalSpy spy(&m, &ModelePreparation::changed);
+        m.retirerJoueur(0);
+        QVERIFY(m.peutAjouter());
+        QVERIFY(spy.count() >= 1);
     }
 
     void toucheEnDoubleRefusee()

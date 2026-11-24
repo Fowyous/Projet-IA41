@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 // Fin de partie (décision 25) : le classement présenté comme un procès-verbal de résultats.
@@ -9,6 +10,8 @@ Item {
     required property ModelePartie partie
     signal rejouer()
     signal accueil()
+
+    StackView.onActivated: boutonRejouer.forceActiveFocus(Qt.TabFocusReason)
 
     readonly property var classement: partie.classement()
 
@@ -68,10 +71,10 @@ Item {
                 Bouton { text: qsTr("Accueil"); onClicked: ecran.accueil() }
                 Item { Layout.fillWidth: true }
                 Bouton {
+                    id: boutonRejouer
                     text: qsTr("Rejouer")
                     principal: true
                     onClicked: ecran.rejouer()
-                    Component.onCompleted: forceActiveFocus()
                 }
             }
         }

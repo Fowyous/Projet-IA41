@@ -191,18 +191,22 @@ void ModelePartie::synchroniser()
     manche_ = jeu_.manche();
     const rr::EtatPartie etat = jeu_.etat();
 
-    if (manche_.numero != avant.numero)
-        lireDepart();                                    // nouvelle manche : nouvelle cible, nouveau départ
+    // Nouvelle manche, ou nouvelle cible après une pause (« autre cible ») : nouveau départ.
+    if (manche_.numero != avant.numero || !(etat.cible == depart_.cible))
+        lireDepart();
+    if (manche_.numero != avant.numero || manche_.phase != avant.phase)
+        ecrireMessage({});                               // un refus ne vaut que dans la phase où il a eu lieu
     // Nouveau démonstrateur ou nouvelle manche : la nomenclature repart de zéro.
     if (manche_.numero != avant.numero || (manche_.phase == rr::Phase::Demonstration &&
                                            (avant.phase != rr::Phase::Demonstration ||
                                             manche_.demonstrateur != avant.demonstrateur)))
         nomenclature_.clear();
     // Hors réflexion et sablier, les saisies en cours n'ont plus de sens.
-    if (!saisieAutorisee()) {
+    if (!saisieAutorisee() && !ordreSaisies_.isEmpty()) {
         saisies_.fill(QString());
         saisieOuverte_.fill(false);
         ordreSaisies_.clear();
+        emit saisiesChanged();
     }
 
     robots_.mettreAJour(etat.robots);
@@ -239,16 +243,23 @@ bool ModelePartie::saisieAutorisee() const
 
 int ModelePartie::saisieOuverte() const { return ordreSaisies_.isEmpty() ? -1 : ordreSaisies_.last(); }
 
+void ModelePartie::signalerSaisies()
+{
+    joueurs_.mettreAJour(manche_, saisies_);
+    emit saisiesChanged();
+}
+
 void ModelePartie::ouvrirSaisie(int joueur)
 {
     if (!saisieAutorisee() || joueur < 0 || joueur >= saisies_.size())
         return;
+    if (saisieOuverte_[joueur])
+        return;                                          // déjà ouverte : on garde l'heure du premier appui et les chiffres
     instants_[joueur] = jeu_.maintenantMs();             // l'heure de l'appui départage les égalités
     saisies_[joueur].clear();
     saisieOuverte_[joueur] = true;
-    ordreSaisies_.removeAll(joueur);
     ordreSaisies_.append(joueur);
-    joueurs_.mettreAJour(manche_, saisies_);
+    signalerSaisies();
 }
 
 void ModelePartie::saisirChiffre(int joueur, int chiffre)
@@ -277,6 +288,7 @@ void ModelePartie::validerSaisie(int joueur)
     saisies_[joueur].clear();
     saisieOuverte_[joueur] = false;
     ordreSaisies_.removeAll(joueur);
+    emit saisiesChanged();
     switch (jeu_.annoncer(joueur, coups, instants_[joueur])) {
     case rr::RefusAnnonce::Aucun: ecrireMessage({}); break;
     case rr::RefusAnnonce::PlusHaute: ecrireMessage(tr("On ne peut que baisser son annonce.")); break;

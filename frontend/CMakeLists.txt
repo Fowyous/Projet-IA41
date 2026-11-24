@@ -86,6 +86,8 @@ rr_ajouter_test(tst_modele_preparation)
 qt_add_executable(tst_ecrans tests/qml/tst_ecrans.cpp)
 target_link_libraries(tst_ecrans PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique Qt6::Test)
 rr_ajouter_test(tst_ecrans)
+# Polices de Windows pour la plateforme hors écran : les largeurs de texte mesurées sont les vraies.
+set_property(TEST tst_ecrans APPEND PROPERTY ENVIRONMENT_MODIFICATION "QT_QPA_FONTDIR=set:C:/Windows/Fonts")
 
 qt_add_executable(rasende_roboter src/app/main.cpp)
 target_link_libraries(rasende_roboter PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique)

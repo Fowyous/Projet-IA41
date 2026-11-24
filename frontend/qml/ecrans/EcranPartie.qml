@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
 // Écran de partie (décision 19) : le plan à gauche, le cartouche à droite, qui suit les phases.
@@ -36,7 +37,13 @@ Item {
         }
     }
 
-    Keys.onPressed: (event) => { event.accepted = ecran.partie.toucheAppuyee(event.key, event.text) }
+    Keys.onPressed: (event) => {
+        if (event.isAutoRepeat) {   // touche maintenue : pas un nouvel appui
+            event.accepted = true
+            return
+        }
+        event.accepted = ecran.partie.toucheAppuyee(event.key, event.text)
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -92,6 +99,7 @@ Item {
 
         // Le cartouche.
         Rectangle {
+            objectName: "cartouche"
             Layout.preferredWidth: Math.max(300, ecran.width * 0.32)
             Layout.fillHeight: true
             color: Theme.papier
@@ -101,9 +109,10 @@ Item {
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: 16
-                spacing: 12
+                spacing: 10
 
-                BandePhases { phase: ecran.partie.phase }
+                // En-tête fixe : phases, manche et chrono, cible.
+                BandePhases { phase: ecran.partie.phase; Layout.fillWidth: true }
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -121,80 +130,91 @@ Item {
 
                 Text {
                     text: ecran.nomCible()
-                    color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 24
+                    color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 22
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
                 }
 
                 Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.encre; opacity: 0.4 }
 
-                Repeater {
-                    model: ecran.partie.joueurs
-                    delegate: LigneJoueur {
-                        Layout.fillWidth: true
-                        onChoisi: (j) => {
-                            ecran.partie.ouvrirSaisie(j)
-                            ecran.joueurPave = j
-                            ecran.forceActiveFocus()
+                // Milieu qui défile : joueurs, démonstration, résultat, consigne.
+                Flickable {
+                    id: defilement
+                    objectName: "defilement"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    contentHeight: milieu.implicitHeight
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollIndicator.vertical: ScrollIndicator {}
+
+                    function allerEnBas() { contentY = Math.max(0, contentHeight - height) }
+
+                    ColumnLayout {
+                        id: milieu
+                        width: defilement.width
+                        spacing: 10
+
+                        Repeater {
+                            model: ecran.partie.joueurs
+                            delegate: LigneJoueur {
+                                Layout.fillWidth: true
+                                onChoisi: (j) => {
+                                    ecran.partie.ouvrirSaisie(j)
+                                    ecran.joueurPave = j
+                                    ecran.forceActiveFocus()
+                                }
+                            }
+                        }
+
+                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.encre; opacity: 0.4 }
+
+                        Text {
+                            visible: ecran.partie.phase === "demonstration"
+                            text: qsTr("COUP %1 / %2").arg(ecran.partie.nombreCoups).arg(ecran.partie.annonceDemonstrateur)
+                            color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 24
+                        }
+                        Nomenclature {
+                            visible: (ecran.partie.phase === "demonstration" || ecran.partie.phase === "resultat")
+                                     && ecran.partie.nomenclature.length > 0
+                            coups: ecran.partie.nomenclature
+                        }
+
+                        // Résultat de la manche (décision 19) ; le tracé de l'IA viendra avec la tranche 2.
+                        Rectangle {
+                            visible: ecran.partie.phase === "resultat"
+                            Layout.fillWidth: true
+                            implicitHeight: verdict.implicitHeight + 20
+                            color: ecran.partie.gagnant >= 0 ? Theme.accent : "transparent"
+                            border.color: Theme.encre
+                            border.width: ecran.partie.gagnant >= 0 ? 0 : 2
+                            Text {
+                                id: verdict
+                                anchors.fill: parent
+                                anchors.margins: 10
+                                wrapMode: Text.WordWrap
+                                color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 18
+                                text: ecran.partie.gagnant >= 0
+                                      ? qsTr("MANCHE GAGNÉE · %1 · %2 COUPS").arg(ecran.partie.joueurs.prenom(ecran.partie.gagnant))
+                                                                             .arg(ecran.partie.nombreCoups)
+                                      : qsTr("PERSONNE N'A RÉUSSI · la cible retourne dans la pile")
+                            }
+                        }
+
+                        Text {
+                            text: ecran.consigne()
+                            color: Theme.encre; font.pixelSize: 14
+                            Layout.fillWidth: true; wrapMode: Text.WordWrap
+                        }
+                        Text {
+                            visible: ecran.partie.message !== ""
+                            text: ecran.partie.message
+                            color: "#B3261E"; font.pixelSize: 14
+                            Layout.fillWidth: true; wrapMode: Text.WordWrap
                         }
                     }
                 }
 
-                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.encre; opacity: 0.4 }
-
-                Text {
-                    visible: ecran.partie.phase === "demonstration"
-                    text: qsTr("COUP %1 / %2").arg(ecran.partie.nombreCoups).arg(ecran.partie.annonceDemonstrateur)
-                    color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 26
-                }
-                Nomenclature {
-                    visible: (ecran.partie.phase === "demonstration" || ecran.partie.phase === "resultat")
-                             && ecran.partie.nomenclature.length > 0
-                    coups: ecran.partie.nomenclature
-                }
-
-                // Résultat de la manche (décision 19) ; le tracé de l'IA viendra avec la tranche 2.
-                Rectangle {
-                    visible: ecran.partie.phase === "resultat"
-                    Layout.fillWidth: true
-                    implicitHeight: verdict.implicitHeight + 20
-                    color: ecran.partie.gagnant >= 0 ? Theme.accent : "transparent"
-                    border.color: Theme.encre
-                    border.width: ecran.partie.gagnant >= 0 ? 0 : 2
-                    Text {
-                        id: verdict
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        wrapMode: Text.WordWrap
-                        color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 20
-                        text: ecran.partie.gagnant >= 0
-                              ? qsTr("MANCHE GAGNÉE · %1 · %2 COUPS").arg(ecran.partie.joueurs.prenom(ecran.partie.gagnant))
-                                                                     .arg(ecran.partie.nombreCoups)
-                              : qsTr("PERSONNE N'A RÉUSSI · la cible retourne dans la pile")
-                    }
-                }
-
-                Text {
-                    text: ecran.consigne()
-                    color: Theme.encre; font.pixelSize: 15
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap
-                }
-                Text {
-                    visible: ecran.partie.message !== ""
-                    text: ecran.partie.message
-                    color: "#B3261E"; font.pixelSize: 15
-                    Layout.fillWidth: true; wrapMode: Text.WordWrap
-                }
-
-                PaveChiffres {
-                    visible: ecran.joueurPave >= 0 && (ecran.partie.phase === "reflexion" || ecran.partie.phase === "sablier")
-                    partie: ecran.partie
-                    joueur: ecran.joueurPave
-                    Layout.alignment: Qt.AlignHCenter
-                    onFerme: { ecran.joueurPave = -1; ecran.forceActiveFocus() }
-                }
-
-                Item { Layout.fillHeight: true }
-
+                // Boutons toujours visibles, en bas.
                 RowLayout {
                     Layout.fillWidth: true
                     Bouton {
@@ -205,7 +225,7 @@ Item {
                     }
                     Bouton {
                         visible: ecran.partie.phase === "resultat"
-                        text: qsTr("Manche suivante · Entrée")
+                        text: qsTr("Manche suivante")
                         principal: true
                         Layout.fillWidth: true
                         onClicked: { ecran.partie.mancheSuivante(); ecran.forceActiveFocus() }
@@ -217,6 +237,29 @@ Item {
                     }
                 }
             }
+
+            // Pavé de chiffres en surimpression, au-dessus des boutons ; visible tant que la saisie du joueur est ouverte.
+            PaveChiffres {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 76
+                z: 2
+                visible: ecran.joueurPave >= 0 && ecran.partie.saisiesOuvertes.includes(ecran.joueurPave)
+                partie: ecran.partie
+                joueur: ecran.joueurPave
+                onFerme: { ecran.joueurPave = -1; ecran.forceActiveFocus() }
+            }
+        }
+    }
+
+    // Pendant la démonstration et au résultat, on montre le bas du cartouche (dernier coup, verdict).
+    Connections {
+        target: ecran.partie
+        function onEtatChanged() {
+            if (ecran.partie.phase !== "reflexion" && ecran.partie.phase !== "sablier")
+                ecran.joueurPave = -1
+            if (ecran.partie.phase === "demonstration" || ecran.partie.phase === "resultat")
+                Qt.callLater(defilement.allerEnBas)
         }
     }
 
