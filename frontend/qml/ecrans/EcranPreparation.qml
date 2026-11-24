@@ -180,7 +180,7 @@ Item {
                                             color: Theme.papier; border.color: Theme.encre; border.width: 2; radius: 4
                                             Text {
                                                 anchors.centerIn: parent
-                                                text: "⚙"
+                                                text: "⚙\uFE0E"
                                                 color: Theme.encre; font.pixelSize: 18
                                             }
                                         }

@@ -36,7 +36,7 @@ Rectangle {
             color: Theme.papier; border.color: Theme.encre; border.width: 2
             Text {
                 anchors.centerIn: parent
-                text: ligne.estIA ? "⚙" : ligne.touche
+                text: ligne.estIA ? "⚙\uFE0E" : ligne.touche
                 color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 16
             }
         }

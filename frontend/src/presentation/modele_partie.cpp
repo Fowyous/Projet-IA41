@@ -348,6 +348,8 @@ void ModelePartie::validerSaisie(int joueur)
 
 void ModelePartie::abandonner()
 {
+    if (demoParLIA())                                    // seule l'IA joue sa démonstration
+        return;
     jeu_.abandonnerDemonstration();
     synchroniser();
 }

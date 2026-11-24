@@ -377,6 +377,24 @@ private slots:
         QVERIFY(!panneau || !panneau->isVisible());
     }
 
+    void demonstrationDeLIASansAbandon()
+    {
+        partie_->nouvellePartie({"Alice", QString::fromUtf8("IA · difficile")}, {"S", ""}, "classique", 0,
+                                {"", "difficile"});
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        avancerA(4000);
+        avancerA(64000);
+        QCOMPARE(partie_->phase(), QString("demonstration"));
+        QQuickItem* abandon = trouver(ecran_, "abandonner");
+        QVERIFY(abandon);
+        QVERIFY(!abandon->isVisible());
+        QQuickItem* consigne = trouver(ecran_, "consigne");
+        QVERIFY(consigne);
+        QCOMPARE(consigne->property("text").toString(),
+                 QString::fromUtf8("IA · difficile démontre sa solution."));
+    }
+
     void pauseContreIAProposeAutreCible()
     {
         partieContreIA();

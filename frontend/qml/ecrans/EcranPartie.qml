@@ -31,8 +31,10 @@ Item {
         switch (partie.phase) {
         case "reflexion": return qsTr("Appuyez sur votre touche pour annoncer un nombre de coups.")
         case "sablier": return qsTr("Une meilleure annonce ? Touche, nombre, puis Entrée.")
-        case "demonstration": return qsTr("%1 démontre : choisissez un robot (R, V, B, J, N), puis les flèches.")
-                                     .arg(partie.joueurs.prenom(partie.demonstrateur))
+        case "demonstration": return partie.demonstrationParIA
+                                     ? qsTr("%1 démontre sa solution.").arg(partie.joueurs.prenom(partie.demonstrateur))
+                                     : qsTr("%1 démontre : choisissez un robot (R, V, B, J, N), puis les flèches.")
+                                       .arg(partie.joueurs.prenom(partie.demonstrateur))
         default: return ""
         }
     }
@@ -221,6 +223,7 @@ Item {
                         }
 
                         Text {
+                            objectName: "consigne"
                             text: ecran.consigne()
                             color: Theme.encre; font.pixelSize: 14
                             Layout.fillWidth: true; wrapMode: Text.WordWrap
@@ -238,7 +241,8 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     Bouton {
-                        visible: ecran.partie.phase === "demonstration"
+                        objectName: "abandonner"
+                        visible: ecran.partie.phase === "demonstration" && !ecran.partie.demonstrationParIA
                         text: qsTr("Abandonner")
                         Layout.fillWidth: true
                         onClicked: { ecran.partie.abandonner(); ecran.forceActiveFocus() }

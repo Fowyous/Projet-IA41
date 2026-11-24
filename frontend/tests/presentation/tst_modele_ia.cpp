@@ -227,6 +227,18 @@ private slots:
         QCOMPARE(p_->nomenclature().size(), 2);
     }
 
+    void abandonIgnorePendantDemoIA()
+    {
+        // Vu sur les captures : « Abandonner » restait offert aux humains pendant la démonstration de l'IA.
+        demarrer();
+        avancerA(10000);
+        avancerA(70000);
+        QVERIFY(p_->demonstrationParIA());
+        p_->abandonner();
+        QCOMPARE(p_->phase(), QString("demonstration"));
+        QCOMPARE(p_->demonstrateur(), 1);
+    }
+
     void verdictOptimal()
     {
         demarrer();
