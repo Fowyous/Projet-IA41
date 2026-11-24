@@ -9,7 +9,7 @@ Item {
 
     required property ModelePartie partie
     property int joueurPave: -1          // joueur dont le pavé de chiffres est ouvert
-    signal pause()
+    signal quitter()
 
     focus: true
     Component.onCompleted: forceActiveFocus()
@@ -218,5 +218,11 @@ Item {
                 }
             }
         }
+    }
+
+    Pause {
+        anchors.fill: parent
+        partie: ecran.partie
+        onQuitter: ecran.quitter()
     }
 }

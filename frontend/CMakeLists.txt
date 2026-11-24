@@ -63,6 +63,7 @@ qt_add_qml_module(rr_presentation
         qml/cartouche/PaveChiffres.qml
         qml/cartouche/Nomenclature.qml
         qml/ecrans/EcranFinPartie.qml
+        qml/ecrans/Pause.qml
     SOURCES
         src/presentation/modele_robots.hpp src/presentation/modele_robots.cpp
         src/presentation/modele_partie.hpp src/presentation/modele_partie.cpp

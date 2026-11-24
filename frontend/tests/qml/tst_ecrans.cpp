@@ -160,6 +160,22 @@ private slots:
         QCOMPARE(partie_->numeroManche(), 2);
     }
 
+    void pauseVoileLePlanEtEchapReprend()
+    {
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        QQuickItem* voile = trouver(ecran_, "pause");
+        QVERIFY(voile);
+        QVERIFY(!voile->isVisible());
+        touche(Qt::Key_Escape);
+        QVERIFY(partie_->enPause());
+        QVERIFY(voile->isVisible());
+        touche(Qt::Key_Escape);
+        QVERIFY(!partie_->enPause());
+        QVERIFY(!voile->isVisible());
+    }
+
     void finDePartieSeCharge()
     {
         partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 1);

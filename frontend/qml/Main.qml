@@ -48,7 +48,10 @@ ApplicationWindow {
 
     Component {
         id: partieEcran
-        EcranPartie { partie: fenetre.partie }
+        EcranPartie {
+            partie: fenetre.partie
+            onQuitter: pile.pop(null)
+        }
     }
 
     Component {
