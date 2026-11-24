@@ -13,7 +13,11 @@ Rectangle {
     objectName: "pause"
     visible: partie.enPause
     color: Theme.fond                     // opaque : les robots ne se voient plus
-    onVisibleChanged: confirmerQuitter = false
+    onVisibleChanged: {
+        confirmerQuitter = false
+        if (visible)
+            reprendreBouton.forceActiveFocus(Qt.TabFocusReason)   // focus visible : Entrée, Tab, Échap
+    }
 
     readonly property bool choixDeCible: partie.phase === "reflexion" || partie.phase === "sablier"
 
@@ -50,7 +54,8 @@ Rectangle {
                 Layout.fillWidth: true
             }
             Bouton {
-                text: pause.choixDeCible ? qsTr("Reprendre la même manche · Échap") : qsTr("Reprendre · Échap")
+                id: reprendreBouton
+                text: pause.choixDeCible ?qsTr("Reprendre la même manche · Échap") : qsTr("Reprendre · Échap")
                 principal: true
                 Layout.fillWidth: true
                 onClicked: pause.partie.reprendre(true)

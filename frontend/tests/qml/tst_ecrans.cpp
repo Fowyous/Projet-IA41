@@ -268,6 +268,24 @@ private slots:
         QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
     }
 
+    void pauseSeChoisitAuClavier()
+    {
+        // Constaté au vrai écran : Tab partait vers les boutons cachés sous le voile.
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        const QVariantMap avant = partie_->cible();
+        touche(Qt::Key_Escape);
+        QVERIFY(partie_->enPause());
+        touche(Qt::Key_Tab);
+        touche(Qt::Key_Return);
+        QVERIFY(!partie_->enPause());
+        QVERIFY(partie_->cible() != avant);
+        // Le clavier revient au jeu : la touche d'Alice ouvre sa saisie.
+        QTest::keyClick(fenetre_.get(), Qt::Key_S, Qt::NoModifier);
+        QCOMPARE(partie_->saisiesOuvertes(), QList<int>{0});
+    }
+
     void pauseBloqueLesClics()
     {
         partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);

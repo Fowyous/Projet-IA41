@@ -47,6 +47,7 @@ Item {
 
     RowLayout {
         anchors.fill: parent
+        enabled: !ecran.partie.enPause     // sous le voile, rien n'est joignable au clavier (Tab)
         anchors.margins: Math.min(ecran.width, ecran.height) * 0.03
         spacing: anchors.margins
 
@@ -272,5 +273,6 @@ Item {
         anchors.fill: parent
         partie: ecran.partie
         onQuitter: ecran.quitter()
+        onVisibleChanged: if (!visible) ecran.forceActiveFocus()   // à la reprise, le clavier revient au jeu
     }
 }
