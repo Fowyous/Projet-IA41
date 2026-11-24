@@ -148,6 +148,8 @@ Item {
                     ScrollIndicator.vertical: ScrollIndicator {}
 
                     function allerEnBas() { contentY = Math.max(0, contentHeight - height) }
+                    // Le contenu grandit après le changement de phase : on suit jusqu'en bas.
+                    onContentHeightChanged: if (ecran.partie.phase === "demonstration" || ecran.partie.phase === "resultat") allerEnBas()
 
                     ColumnLayout {
                         id: milieu
@@ -227,12 +229,15 @@ Item {
                         visible: ecran.partie.phase === "resultat"
                         text: qsTr("Manche suivante")
                         principal: true
+                        font.pixelSize: 14
+                        font.letterSpacing: 0
                         Layout.fillWidth: true
                         onClicked: { ecran.partie.mancheSuivante(); ecran.forceActiveFocus() }
                     }
                     Bouton {
-                        text: qsTr("Pause · Échap")
-                        Layout.fillWidth: true
+                        text: qsTr("Pause")
+                        Accessible.description: qsTr("Touche Échap")
+                        implicitWidth: 96
                         onClicked: { ecran.partie.mettreEnPause(); ecran.forceActiveFocus() }
                     }
                 }
