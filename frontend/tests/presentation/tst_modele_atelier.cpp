@@ -1,0 +1,145 @@
+// Tests du modèle de l'Atelier (décisions 24 et 37) : position, modifications, référence.
+#include <QSignalSpy>
+#include <QtTest>
+
+#include "../commun/planificateur_manuel.hpp"
+#include "adaptateurs/fausse_logique/fausse_logique.hpp"
+#include "adaptateurs/fausse_logique/faux_solveur.hpp"
+#include "adaptateurs/fausse_logique/position_de_test.hpp"
+#include "presentation/modele_atelier.hpp"
+
+using namespace rr;
+
+class TestModeleAtelier : public QObject {
+    Q_OBJECT
+
+    PlanificateurManuel temps_;
+    std::unique_ptr<FausseLogique> jeu_;
+    std::unique_ptr<FauxSolveur> solveur_;
+    std::unique_ptr<ModeleAtelier> a_;
+
+    Case caseDe(char lettreRobot)
+    {
+        for (const Robot& r : a_->position().robots)
+            if (lettre(r.couleur) == lettreRobot)
+                return r.position;
+        return {-1, -1};
+    }
+    static QVariantMap carte(int c, int l) { return {{"colonne", c}, {"ligne", l}}; }
+
+private slots:
+    void init()
+    {
+        temps_ = PlanificateurManuel{};
+        a_.reset();
+        jeu_ = std::make_unique<FausseLogique>();
+        solveur_ = std::make_unique<FauxSolveur>(temps_.planificateur());
+        a_ = std::make_unique<ModeleAtelier>(*jeu_, *solveur_);
+    }
+
+    void departSurLePremierTirage()
+    {
+        QVERIFY(a_->position() == recherchesDeTest()[0].depart);
+        QCOMPARE(a_->reference(), QString("12A53CDD-RK53"));
+        QCOMPARE(a_->cibles().size(), 4);
+        QCOMPARE(a_->cible().value("forme").toString(), QString("carre"));
+    }
+
+    void tirerChangeDePosition()
+    {
+        QSignalSpy spy(a_.get(), &ModeleAtelier::positionChanged);
+        a_->tirer();
+        QVERIFY(a_->position() == recherchesDeTest()[1].depart);
+        QVERIFY(spy.count() >= 1);
+    }
+
+    void collerReference()
+    {
+        const QString ref = QString::fromStdString(jeu_->reference(recherchesDeTest()[2].depart));
+        QVERIFY(a_->collerReference(ref));
+        QVERIFY(a_->position() == recherchesDeTest()[2].depart);
+        QCOMPARE(a_->refus(), QString());
+    }
+
+    void referenceInvalideRefusee()
+    {
+        QVERIFY(!a_->collerReference("bonjour"));
+        QCOMPARE(a_->refus(), QString::fromUtf8("Référence illisible."));
+        QVERIFY(a_->position() == recherchesDeTest()[0].depart);
+    }
+
+    void placerParClic()
+    {
+        a_->choisirRobot("R");
+        QCOMPARE(a_->robotSelectionne(), QString("R"));
+        QVERIFY(a_->cliquerCase(0, 0));
+        QVERIFY(caseDe('R') == (Case{0, 0}));
+        QVERIFY(a_->reference() != QString("12A53CDD-RK53"));
+        QCOMPARE(a_->robotSelectionne(), QString());
+        QVERIFY(!a_->cliquerCase(4, 4)); // plus de robot choisi
+    }
+
+    void choisirDeuxFoisDeselectionne()
+    {
+        a_->choisirRobot("B");
+        a_->choisirRobot("B");
+        QCOMPARE(a_->robotSelectionne(), QString());
+    }
+
+    void placementRefuseGardeLaPosition()
+    {
+        QVERIFY(!a_->placerRobot("V", 2, 1));
+        QCOMPARE(a_->refus(), QString::fromUtf8("Case déjà occupée."));
+        QCOMPARE(a_->caseRefus(), carte(2, 1));
+        QVERIFY(caseDe('V') == (Case{5, 10}));
+        QVERIFY(a_->placerRobot("V", 0, 15)); // une modification acceptée efface le refus
+        QCOMPARE(a_->refus(), QString());
+        QVERIFY(a_->caseRefus().isEmpty());
+    }
+
+    void choisirCible()
+    {
+        a_->choisirCible(1);
+        QCOMPARE(a_->cible().value("colonne").toInt(), 12);
+        QCOMPARE(a_->cible().value("ligne").toInt(), 6);
+        QCOMPARE(a_->cible().value("forme").toString(), QString("triangle"));
+        a_->choisirCible(9); // hors liste : ignoré
+        QCOMPARE(a_->cible().value("forme").toString(), QString("triangle"));
+    }
+
+    void clavierCurseur()
+    {
+        QVERIFY(a_->toucheAppuyee(Qt::Key_J, "j"));
+        QCOMPARE(a_->curseur(), carte(13, 13));
+        a_->toucheAppuyee(Qt::Key_Left, "");
+        a_->toucheAppuyee(Qt::Key_Left, "");
+        a_->toucheAppuyee(Qt::Key_Up, "");
+        QCOMPARE(a_->curseur(), carte(11, 12));
+        QVERIFY(caseDe('J') == (Case{13, 13})); // rien ne bouge avant Entrée
+        QVERIFY(a_->toucheAppuyee(Qt::Key_Return, "\r"));
+        QVERIFY(caseDe('J') == (Case{11, 12}));
+        QVERIFY(a_->curseur().isEmpty());
+
+        a_->toucheAppuyee(Qt::Key_R, "r");
+        a_->toucheAppuyee(Qt::Key_Down, "");
+        QVERIFY(a_->toucheAppuyee(Qt::Key_Escape, ""));
+        QVERIFY(a_->curseur().isEmpty());
+        QCOMPARE(a_->robotSelectionne(), QString());
+        QVERIFY(caseDe('R') == (Case{2, 1}));
+
+        a_->toucheAppuyee(Qt::Key_R, "r"); // bord du plateau
+        a_->toucheAppuyee(Qt::Key_Up, "");
+        a_->toucheAppuyee(Qt::Key_Up, "");
+        QCOMPARE(a_->curseur(), carte(2, 0));
+    }
+
+    void toucheIgnoreeSansRobot()
+    {
+        QVERIFY(!a_->toucheAppuyee(Qt::Key_Left, ""));
+        QVERIFY(!a_->toucheAppuyee(Qt::Key_Return, "\r"));
+        QVERIFY(!a_->toucheAppuyee(Qt::Key_X, "x"));
+    }
+};
+
+QTEST_GUILESS_MAIN(TestModeleAtelier)
+#include "tst_modele_atelier.moc"
