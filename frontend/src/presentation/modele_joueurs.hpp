@@ -26,6 +26,7 @@ public:
     void mettreAJour(const rr::EtatManche& manche, const QStringList& saisies);
 
     QString touche(int joueur) const { return touches_.value(joueur); }
+    Q_INVOKABLE QString prenom(int joueur) const { return prenoms_.value(joueur); }
 
 private:
     QStringList prenoms_;

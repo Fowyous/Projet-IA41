@@ -137,6 +137,7 @@ Item {
                                 // La touche se choisit en appuyant dessus.
                                 Rectangle {
                                     id: capture
+                                    objectName: "touche" + ligne.index
                                     implicitWidth: 44; implicitHeight: 40
                                     color: activeFocus ? Theme.accent : Theme.papier
                                     border.color: Theme.encre; border.width: 2; radius: 4

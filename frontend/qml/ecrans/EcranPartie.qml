@@ -1,14 +1,15 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-// Écran de partie du squelette : le plan à gauche, un cartouche minimal à droite.
-// Aucune règle du jeu ici : tout passe par le modèle `partie`.
+// Écran de partie (décision 19) : le plan à gauche, le cartouche à droite, qui suit les phases.
+// Aucune règle du jeu ici : tout passe par le modèle `partie`, y compris le clavier.
 Item {
     id: ecran
 
     required property ModelePartie partie
+    property int joueurPave: -1          // joueur dont le pavé de chiffres est ouvert
+    signal pause()
 
     focus: true
     Component.onCompleted: forceActiveFocus()
@@ -20,17 +21,22 @@ Item {
         return qsTr("%1 %2").arg(formes[partie.cible.forme]).arg(couleurs[partie.cible.lettre])
     }
 
-    Keys.onPressed: (event) => {
-        const lettres = { [Qt.Key_R]: "R", [Qt.Key_V]: "V", [Qt.Key_B]: "B", [Qt.Key_J]: "J", [Qt.Key_N]: "N" }
-        const directions = { [Qt.Key_Up]: "N", [Qt.Key_Right]: "E", [Qt.Key_Down]: "S", [Qt.Key_Left]: "O" }
-        if (lettres[event.key] !== undefined)
-            partie.robotSelectionne = lettres[event.key]
-        else if (directions[event.key] !== undefined)
-            partie.deplacer(directions[event.key])
-        else
-            return
-        event.accepted = true
+    function chrono(ms) {
+        const s = Math.ceil(ms / 1000)
+        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
     }
+
+    function consigne() {
+        switch (partie.phase) {
+        case "reflexion": return qsTr("Appuyez sur votre touche pour annoncer un nombre de coups.")
+        case "sablier": return qsTr("Une meilleure annonce ? Touche, nombre, puis Entrée.")
+        case "demonstration": return qsTr("%1 démontre : choisissez un robot (R, V, B, J, N), puis les flèches.")
+                                     .arg(partie.joueurs.prenom(partie.demonstrateur))
+        default: return ""
+        }
+    }
+
+    Keys.onPressed: (event) => { event.accepted = ecran.partie.toucheAppuyee(event.key, event.text) }
 
     RowLayout {
         anchors.fill: parent
@@ -66,7 +72,7 @@ Item {
                 couleur: Theme.couleurRobot(ecran.partie.cible.lettre)
             }
 
-            // La solution de l'IA, au-dessus des cibles et sous les robots.
+            // La solution de l'IA (tranche 2), au-dessus des cibles et sous les robots.
             Trace {
                 anchors.fill: parent
                 solution: ecran.partie.solution
@@ -84,9 +90,9 @@ Item {
             }
         }
 
-        // Cartouche minimal.
+        // Le cartouche.
         Rectangle {
-            Layout.preferredWidth: ecran.width * 0.3
+            Layout.preferredWidth: Math.max(300, ecran.width * 0.32)
             Layout.fillHeight: true
             color: Theme.papier
             border.color: Theme.encre
@@ -94,49 +100,87 @@ Item {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 20
-                spacing: 16
+                anchors.margins: 16
+                spacing: 12
+
+                BandePhases { phase: ecran.partie.phase }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text {
+                        text: qsTr("MANCHE %1").arg(ecran.partie.numeroManche)
+                        color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 16; opacity: 0.7
+                        Layout.fillWidth: true
+                    }
+                    Text {
+                        visible: ecran.partie.tempsRestantMs >= 0
+                        text: ecran.chrono(ecran.partie.tempsRestantMs)
+                        color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 40
+                    }
+                }
 
                 Text {
-                    text: qsTr("CIBLE")
-                    color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 16; opacity: 0.7
+                    text: ecran.nomCible()
+                    color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 24
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap
+                }
+
+                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.encre; opacity: 0.4 }
+
+                Repeater {
+                    model: ecran.partie.joueurs
+                    delegate: LigneJoueur {
+                        Layout.fillWidth: true
+                        onChoisi: (j) => {
+                            ecran.partie.ouvrirSaisie(j)
+                            ecran.joueurPave = j
+                            ecran.forceActiveFocus()
+                        }
+                    }
+                }
+
+                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.encre; opacity: 0.4 }
+
+                Text {
+                    visible: ecran.partie.phase === "demonstration"
+                    text: qsTr("COUP %1 / %2").arg(ecran.partie.nombreCoups).arg(ecran.partie.annonceDemonstrateur)
+                    color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 26
                 }
                 Text {
-                    text: ecran.nomCible()
-                    color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 26
+                    text: ecran.consigne()
+                    color: Theme.encre; font.pixelSize: 15
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
                 }
                 Text {
-                    text: qsTr("COUPS : %1").arg(ecran.partie.nombreCoups)
-                    color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 26
+                    visible: ecran.partie.message !== ""
+                    text: ecran.partie.message
+                    color: "#B3261E"; font.pixelSize: 15
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap
                 }
-                Rectangle {
-                    visible: ecran.partie.cibleAtteinte
-                    Layout.fillWidth: true
-                    implicitHeight: atteinte.implicitHeight + 16
-                    color: Theme.accent
-                    Text {
-                        id: atteinte
-                        anchors.centerIn: parent
-                        text: qsTr("CIBLE ATTEINTE")
-                        color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 22
-                    }
+
+                PaveChiffres {
+                    visible: ecran.joueurPave >= 0 && (ecran.partie.phase === "reflexion" || ecran.partie.phase === "sablier")
+                    partie: ecran.partie
+                    joueur: ecran.joueurPave
+                    Layout.alignment: Qt.AlignHCenter
+                    onFerme: { ecran.joueurPave = -1; ecran.forceActiveFocus() }
                 }
 
                 Item { Layout.fillHeight: true }
 
-                Button {
-                    text: qsTr("Solution de l'IA")
-                    // Atteignable par Tab, puis le focus revient au plateau (tout au clavier, décision 33).
-                    focusPolicy: Qt.TabFocus
+                RowLayout {
                     Layout.fillWidth: true
-                    onClicked: { ecran.partie.demanderSolution(); ecran.forceActiveFocus() }
-                }
-                Button {
-                    text: qsTr("Recommencer")
-                    focusPolicy: Qt.TabFocus
-                    Layout.fillWidth: true
-                    onClicked: { ecran.partie.recommencer(); ecran.forceActiveFocus() }
+                    Bouton {
+                        visible: ecran.partie.phase === "demonstration"
+                        text: qsTr("Abandonner")
+                        Layout.fillWidth: true
+                        onClicked: { ecran.partie.abandonner(); ecran.forceActiveFocus() }
+                    }
+                    Bouton {
+                        text: qsTr("Pause · Échap")
+                        Layout.fillWidth: true
+                        onClicked: { ecran.partie.mettreEnPause(); ecran.forceActiveFocus() }
+                    }
                 }
             }
         }

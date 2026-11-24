@@ -58,6 +58,9 @@ qt_add_qml_module(rr_presentation
         qml/ecrans/EcranAccueil.qml
         qml/ecrans/EcranPreparation.qml
         qml/commun/Bouton.qml
+        qml/cartouche/BandePhases.qml
+        qml/cartouche/LigneJoueur.qml
+        qml/cartouche/PaveChiffres.qml
     SOURCES
         src/presentation/modele_robots.hpp src/presentation/modele_robots.cpp
         src/presentation/modele_partie.hpp src/presentation/modele_partie.cpp
@@ -77,6 +80,9 @@ rr_ajouter_test(tst_modele_manche)
 qt_add_executable(tst_modele_preparation tests/presentation/tst_modele_preparation.cpp)
 target_link_libraries(tst_modele_preparation PRIVATE rr_presentation Qt6::Test)
 rr_ajouter_test(tst_modele_preparation)
+qt_add_executable(tst_ecrans tests/qml/tst_ecrans.cpp)
+target_link_libraries(tst_ecrans PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique Qt6::Test)
+rr_ajouter_test(tst_ecrans)
 
 qt_add_executable(rasende_roboter src/app/main.cpp)
 target_link_libraries(rasende_roboter PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique)
