@@ -15,6 +15,8 @@ Q_IMPORT_QML_PLUGIN(RasendeRoboterPlugin)
 int main(int argc, char* argv[])
 {
     QGuiApplication app(argc, argv);
+    QCoreApplication::setOrganizationName("RasendeRoboter"); // dossier de données (bibliothèque de planches)
+    QCoreApplication::setApplicationName("Frontend");
     QQuickStyle::setStyle("Basic");
 
     // Adaptateurs de développement (décision 32) ; la jonction réelle les remplacera.

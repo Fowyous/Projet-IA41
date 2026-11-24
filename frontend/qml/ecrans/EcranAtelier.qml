@@ -37,6 +37,16 @@ Item {
 
             Murs { valeurs: ecran.atelier.murs; tailleCase: planche.tailleCase }
 
+            // Focus clavier visible sur le plan (WCAG 2.4.7) : contour d'accent, comme les boutons.
+            Rectangle {
+                visible: planche.activeFocus
+                anchors.fill: parent
+                anchors.margins: -Math.max(6, planche.tailleCase * 0.2)
+                color: "transparent"
+                border.color: Theme.accent
+                border.width: 3
+            }
+
             // Un clic sur une case vide : y placer le robot choisi.
             Item {
                 anchors.fill: parent
@@ -118,8 +128,8 @@ Item {
                 visible: ecran.atelier.refus !== "" && ecran.atelier.caseRefus.colonne !== undefined
                 width: Math.min(texteRefus.implicitWidth + 12, planche.tailleCase * 16)
                 height: texteRefus.implicitHeight + 8
-                x: Math.min((ecran.atelier.caseRefus.colonne ?? 0) * planche.tailleCase, planche.tailleCase * 16 - width)
-                y: Math.min(((ecran.atelier.caseRefus.ligne ?? 0) + 1) * planche.tailleCase, planche.tailleCase * 16 - height)
+                x: Math.max(0, Math.min((ecran.atelier.caseRefus.colonne ?? 0) * planche.tailleCase, planche.tailleCase * 16 - width))
+                y: Math.max(0, Math.min(((ecran.atelier.caseRefus.ligne ?? 0) + 1) * planche.tailleCase, planche.tailleCase * 16 - height))
                 color: Theme.papier
                 border.color: "#B3261E"
                 border.width: 2
@@ -254,7 +264,7 @@ Item {
 
                         Titre { text: qsTr("② MODIFIER") }
                         Text {
-                            text: qsTr("Cliquez un robot puis une case, ou glissez-le. Au clavier : sa lettre, les flèches, Entrée. Un clic sur une cible la choisit.")
+                            text: qsTr("Cliquez un robot puis une case, ou glissez-le. Au clavier : sa lettre, les flèches, Entrée. Un clic sur une cible, ou la touche C, la choisit.")
                             color: Theme.encre; font.pixelSize: 13
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true

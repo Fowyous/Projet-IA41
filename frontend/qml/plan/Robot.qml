@@ -40,8 +40,9 @@ Item {
     width: tailleCase
     height: tailleCase
 
-    Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-    Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    property bool deposeEnCours: false
+    Behavior on x { enabled: !robot.deposeEnCours; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Behavior on y { enabled: !robot.deposeEnCours; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
     Rectangle {
         anchors.centerIn: parent
@@ -77,8 +78,11 @@ Item {
                 return
             const c = Math.floor((robot.x + robot.decalage.x + robot.width / 2) / robot.tailleCase)
             const l = Math.floor((robot.y + robot.decalage.y + robot.height / 2) / robot.tailleCase)
-            robot.decalage = Qt.point(0, 0)
+            // Sans animation : le robot reste où on l'a lâché (ou revient d'un coup si la logique refuse).
+            robot.deposeEnCours = true
             robot.depose(c, l)
+            robot.decalage = Qt.point(0, 0)
+            robot.deposeEnCours = false
         }
     }
 }

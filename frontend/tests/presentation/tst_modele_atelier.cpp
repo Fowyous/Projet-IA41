@@ -1,6 +1,9 @@
 // Tests du modèle de l'Atelier (décisions 24 et 37) : position, modifications, référence.
 #include <QDir>
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QtTest>
@@ -40,6 +43,8 @@ private slots:
     void init()
     {
         QFile::remove(fichier());
+        QFile::remove(fichier() + ".abime");
+        QDir(fichier()).removeRecursively();
         temps_ = PlanificateurManuel{};
         a_.reset();
         jeu_ = std::make_unique<FausseLogique>();
@@ -257,6 +262,10 @@ private slots:
         ModeleAtelier abime(*jeu_, *solveur_);
         QVERIFY(abime.planches().isEmpty());
         QVERIFY(abime.enregistrer("Neuve"));
+        // Revue : le fichier abîmé est gardé à côté avant d'être réécrit.
+        QFile copie(fichier() + ".abime");
+        QVERIFY(copie.open(QIODevice::ReadOnly));
+        QCOMPARE(copie.readAll(), QByteArray("{pas du json"));
         ModeleAtelier relu(*jeu_, *solveur_);
         QCOMPARE(relu.planches(), QStringList{"Neuve"});
     }
@@ -266,6 +275,76 @@ private slots:
         for (const char* n : {"b", "A", "c"})
             QVERIFY(a_->enregistrer(n));
         QCOMPARE(a_->planches(), (QStringList{"A", "b", "c"}));
+    }
+
+    void modificationSansChangementGardeLeResultat()
+    {
+        // Revue : reposer un robot sur sa case, ou recliquer la cible choisie, n'efface pas le résultat de l'IA.
+        a_->resoudre();
+        temps_.avancerA(3000);
+        QCOMPARE(a_->solution().size(), 3);
+        QVERIFY(a_->placerRobot("R", 2, 1));
+        a_->choisirCible(0);
+        a_->toucheAppuyee(Qt::Key_J, "j");
+        a_->toucheAppuyee(Qt::Key_Return, "\r");
+        QCOMPARE(a_->solution().size(), 3);
+        QVERIFY(!a_->preuve().isEmpty());
+    }
+
+    void cibleAuClavier()
+    {
+        // Décision 33 : tout au clavier. La touche C passe à la cible suivante du plateau.
+        QVERIFY(a_->toucheAppuyee(Qt::Key_C, "c"));
+        QCOMPARE(a_->cible().value("forme").toString(), QString("triangle"));
+        a_->toucheAppuyee(Qt::Key_C, "c");
+        a_->toucheAppuyee(Qt::Key_C, "c");
+        QCOMPARE(a_->cible().value("forme").toString(), QString("hexagone"));
+        a_->toucheAppuyee(Qt::Key_C, "c");
+        QCOMPARE(a_->cible().value("forme").toString(), QString("carre")); // on revient à la première
+    }
+
+    void planchesRefuseesConservees()
+    {
+        // Revue : une planche refusée par la logique (par exemple après la jonction) n'est jamais effacée.
+        QVERIFY(a_->enregistrer("Valide"));
+        QFile f(fichier());
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QJsonArray tableau = QJsonDocument::fromJson(f.readAll()).array();
+        f.close();
+        QJsonObject refusee = tableau.at(0).toObject();
+        refusee["nom"] = "Refusee";
+        QJsonObject position = refusee["position"].toObject();
+        QJsonArray robots = position["robots"].toArray();
+        QJsonObject r = robots.at(0).toObject();
+        r["colonne"] = 7;
+        r["ligne"] = 7; // bloc central
+        robots.replace(0, r);
+        position["robots"] = robots;
+        refusee["position"] = position;
+        tableau.append(refusee);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QJsonDocument(tableau).toJson());
+        f.close();
+
+        ModeleAtelier relu(*jeu_, *solveur_);
+        QCOMPARE(relu.planches(), QStringList{"Valide"});
+        QVERIFY(relu.enregistrer("Autre"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        const QJsonArray apres = QJsonDocument::fromJson(f.readAll()).array();
+        QCOMPARE(apres.size(), 3);
+        bool trouvee = false;
+        for (const QJsonValue& v : apres)
+            trouvee = trouvee || v.toObject().value("nom").toString() == "Refusee";
+        QVERIFY(trouvee);
+    }
+
+    void ecritureImpossibleSignalee()
+    {
+        // Revue : si le fichier ne peut pas être écrit, on le dit au lieu de faire comme si c'était enregistré.
+        QVERIFY(QDir().mkpath(fichier())); // un dossier à la place du fichier
+        QVERIFY(!a_->enregistrer("A"));
+        QCOMPARE(a_->refus(), QString::fromUtf8("Impossible d'enregistrer la bibliothèque."));
+        QDir(fichier()).removeRecursively();
     }
 
     void toucheIgnoreeSansRobot()

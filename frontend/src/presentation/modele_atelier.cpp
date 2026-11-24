@@ -144,6 +144,10 @@ void ModeleAtelier::ecrireRefus(const QString& raison, const QVariantMap& c)
 
 bool ModeleAtelier::essayer(const rr::EtatPartie& p)
 {
+    if (p == position_) { // rien ne change : le résultat de l'IA reste valable
+        ecrireRefus({});
+        return true;
+    }
     if (const auto refus = jeu_.validerPosition(p)) {
         ecrireRefus(QString::fromStdString(refus->raison),
                     refus->caseEnCause ? versCarte(*refus->caseEnCause) : QVariantMap{});
@@ -251,6 +255,15 @@ bool ModeleAtelier::toucheAppuyee(int code, const QString& texte)
         placerRobot(selection_, curseur_.value("colonne").toInt(), curseur_.value("ligne").toInt());
         return true;
     }
+    if (code == Qt::Key_C) {
+        const auto cibles = jeu_.ciblesDuPlateau(position_.plateau);
+        if (cibles.empty())
+            return false;
+        const auto actuelle = std::ranges::find(cibles, position_.cible);
+        const auto i = actuelle == cibles.end() ? 0 : (actuelle - cibles.begin() + 1) % cibles.size();
+        choisirCible(static_cast<int>(i));
+        return true;
+    }
     if (code == Qt::Key_Escape && !selection_.isEmpty()) {
         deselectionner();
         return true;
@@ -322,33 +335,47 @@ QStringList ModeleAtelier::planches() const
 void ModeleAtelier::lireBibliotheque()
 {
     planches_.clear();
+    refusees_ = {};
+    fichierAbime_ = false;
     QFile f(cheminBibliotheque());
     if (!f.open(QIODevice::ReadOnly))
         return; // pas encore de bibliothèque
-    // Un fichier abîmé donne une bibliothèque vide ; le prochain enregistrement le réécrit.
-    for (const QJsonValue& v : QJsonDocument::fromJson(f.readAll()).array()) {
+    // Un fichier abîmé donne une bibliothèque vide ; il est copié à côté avant d'être réécrit.
+    QJsonParseError erreur;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll(), &erreur);
+    fichierAbime_ = erreur.error != QJsonParseError::NoError || !doc.isArray();
+    for (const QJsonValue& v : doc.array()) {
         const QString nom = v.toObject().value("nom").toString().trimmed();
         const auto p = depuisJson(v.toObject().value("position").toObject());
-        if (!nom.isEmpty() && p && !jeu_.validerPosition(*p)) // une planche invalide est ignorée
+        if (!nom.isEmpty() && p && !jeu_.validerPosition(*p))
             planches_.append({nom, *p});
+        else
+            refusees_.append(v); // refusée par la logique (par ex. après la jonction) : cachée, jamais effacée
     }
     std::ranges::stable_sort(planches_, [](const auto& a, const auto& b) {
         return a.first.compare(b.first, Qt::CaseInsensitive) < 0;
     });
 }
 
-void ModeleAtelier::ecrireBibliotheque() const
+bool ModeleAtelier::ecrireBibliotheque()
 {
     QJsonArray tableau;
     for (const auto& [nom, position] : planches_)
         tableau.append(QJsonObject{{"nom", nom}, {"position", versJson(position)}});
+    for (const QJsonValue& v : refusees_)
+        tableau.append(v);
     const QString chemin = cheminBibliotheque();
     QDir().mkpath(QFileInfo(chemin).path());
-    QSaveFile f(chemin); // écrit à côté puis remplace : jamais de fichier à moitié écrit
-    if (f.open(QIODevice::WriteOnly)) {
-        f.write(QJsonDocument(tableau).toJson());
-        f.commit();
+    if (fichierAbime_) {
+        QFile::remove(chemin + ".abime");
+        QFile::copy(chemin, chemin + ".abime");
+        fichierAbime_ = false;
     }
+    QSaveFile f(chemin); // écrit à côté puis remplace : jamais de fichier à moitié écrit
+    const bool ecrit = f.open(QIODevice::WriteOnly) && f.write(QJsonDocument(tableau).toJson()) >= 0 && f.commit();
+    if (!ecrit)
+        ecrireRefus(tr("Impossible d'enregistrer la bibliothèque."));
+    return ecrit;
 }
 
 bool ModeleAtelier::enregistrer(const QString& nom)
@@ -367,9 +394,8 @@ bool ModeleAtelier::enregistrer(const QString& nom)
     std::ranges::stable_sort(planches_, [](const auto& a, const auto& b) {
         return a.first.compare(b.first, Qt::CaseInsensitive) < 0;
     });
-    ecrireBibliotheque();
     emit planchesChanged();
-    return true;
+    return ecrireBibliotheque();
 }
 
 bool ModeleAtelier::ouvrir(const QString& nom)
@@ -385,6 +411,6 @@ void ModeleAtelier::supprimer(const QString& nom)
 {
     if (planches_.removeIf([&](const auto& p) { return p.first == nom; }) == 0)
         return;
-    ecrireBibliotheque();
     emit planchesChanged();
+    ecrireBibliotheque();
 }

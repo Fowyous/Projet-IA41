@@ -2,6 +2,7 @@
 // Modèle de vue de l'Atelier (décisions 24 et 37) : la position en cours, ses modifications (validées par la
 // logique), sa référence. Aucune règle ici : tirage, validation et référence viennent du port Jeu.
 
+#include <QJsonArray>
 #include <QObject>
 #include <QVariantList>
 #include <QVariantMap>
@@ -62,7 +63,8 @@ public:
     Q_INVOKABLE bool placerRobot(const QString& lettre, int colonne, int ligne);
     Q_INVOKABLE bool cliquerCase(int colonne, int ligne);      // robot choisi : le place ; sinon sans effet
     Q_INVOKABLE void choisirCible(int index);
-    // Clavier sur le plan (décision 37) : R V B J N, flèches (curseur), Entrée (placer), Échap (annuler).
+    // Clavier sur le plan (décision 37) : R V B J N, flèches (curseur), Entrée (placer), Échap (annuler) ;
+    // C passe à la cible suivante du plateau (décision 33 : tout au clavier).
     Q_INVOKABLE bool toucheAppuyee(int codeTouche, const QString& texte);
     Q_INVOKABLE void resoudre();
     Q_INVOKABLE void arreter();                                // arrête la recherche et efface son résultat
@@ -87,7 +89,7 @@ private:
     void ecrireRefus(const QString& raison, const QVariantMap& c = {});
     void deselectionner();
     void lireBibliotheque();
-    void ecrireBibliotheque() const;
+    bool ecrireBibliotheque();                                  // faux : fichier impossible à écrire
 
     rr::EtatPartie position_;
     ModeleRobots robots_{this};
@@ -103,4 +105,6 @@ private:
     QString preuve_;
     bool sansSolution_ = false;
     QList<QPair<QString, rr::EtatPartie>> planches_;
+    QJsonArray refusees_;               // planches refusées par la logique à la lecture : gardées telles quelles
+    bool fichierAbime_ = false;         // à copier à côté avant la première réécriture
 };
