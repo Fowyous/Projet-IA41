@@ -22,6 +22,8 @@ class ModeleAtelier : public QObject {
     Q_PROPERTY(QVariantMap cible READ cible NOTIFY positionChanged)          // {colonne, ligne, forme, lettre}
     Q_PROPERTY(QVariantList cibles READ cibles NOTIFY positionChanged)       // cibles du plateau, avec {index}
     Q_PROPERTY(QString reference READ reference NOTIFY positionChanged)
+    Q_PROPERTY(QString edition READ edition NOTIFY positionChanged)          // "1999" ou "2013"
+    Q_PROPERTY(QVariantList diagonales READ diagonales NOTIFY positionChanged)
     Q_PROPERTY(QString robotSelectionne READ robotSelectionne NOTIFY selectionChanged)
     Q_PROPERTY(QVariantMap curseur READ curseur NOTIFY selectionChanged)     // {colonne, ligne} ou vide
     Q_PROPERTY(QString refus READ refus NOTIFY refusChanged)
@@ -44,6 +46,8 @@ public:
     QVariantMap cible() const;
     QVariantList cibles() const;
     QString reference() const;
+    QString edition() const;
+    QVariantList diagonales() const;
     QString robotSelectionne() const { return selection_; }
     QVariantMap curseur() const { return curseur_; }
     QString refus() const { return refus_; }
@@ -57,7 +61,7 @@ public:
     bool sansSolution() const { return sansSolution_; }
     QStringList planches() const;
 
-    Q_INVOKABLE void tirer();
+    Q_INVOKABLE void tirer(const QString& edition = {});     // vide : garde l'édition courante
     Q_INVOKABLE bool collerReference(const QString& texte);    // faux : raison dans refus, position inchangée
     Q_INVOKABLE void choisirRobot(const QString& lettre);      // même lettre : désélectionne
     Q_INVOKABLE bool placerRobot(const QString& lettre, int colonne, int ligne);

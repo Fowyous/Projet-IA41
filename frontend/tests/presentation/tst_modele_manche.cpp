@@ -53,6 +53,30 @@ private slots:
         QCOMPARE(p_->phase(), QString("reflexion"));
     }
 
+    void ciblesDuPlateauEnPartie()
+    {
+        const QVariantList cibles = p_->cibles();
+        QCOMPARE(cibles.size(), 17);
+        int choisies = 0;
+        for (const QVariant& v : cibles)
+            if (v.toMap().value("choisie").toBool()) {
+                ++choisies;
+                QCOMPARE(v.toMap().value("colonne").toInt(), 3);
+                QCOMPARE(v.toMap().value("ligne").toInt(), 5);
+            }
+        QCOMPARE(choisies, 1);
+        QVERIFY(p_->diagonales().isEmpty());
+    }
+
+    void cibleChoisieSuitLaManche()
+    {
+        p_->mettreEnPause();
+        p_->reprendre(false); // autre cible : le triangle jaune
+        for (const QVariant& v : p_->cibles())
+            if (v.toMap().value("choisie").toBool())
+                QCOMPARE(v.toMap().value("forme").toString(), QString("triangle"));
+    }
+
     void nouvellePartieAvecIA()
     {
         p_->nouvellePartie({"Alice", QString::fromUtf8("IA · moyen")}, {"S", ""}, "classique", 0, {"", "moyen"});

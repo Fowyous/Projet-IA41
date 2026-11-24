@@ -26,6 +26,8 @@ class ModelePartie : public QObject {
     Q_PROPERTY(QString verdict READ verdict NOTIFY etatChanged)            // décision 20 : « Optimal ✓ » ou « Optimum : N coups »
     Q_PROPERTY(QList<int> murs READ murs CONSTANT)
     Q_PROPERTY(QVariantMap cible READ cible NOTIFY etatChanged)
+    Q_PROPERTY(QVariantList cibles READ cibles NOTIFY etatChanged)          // les 17 du plateau ; choisie : celle de la manche
+    Q_PROPERTY(QVariantList diagonales READ diagonales NOTIFY etatChanged)  // [{colonne, ligne, lettre, montante}]
     Q_PROPERTY(QString robotSelectionne READ robotSelectionne WRITE setRobotSelectionne NOTIFY robotSelectionneChanged)
     Q_PROPERTY(int nombreCoups READ nombreCoups NOTIFY etatChanged)
     Q_PROPERTY(bool cibleAtteinte READ cibleAtteinte NOTIFY etatChanged)
@@ -48,6 +50,8 @@ public:
     ModeleRobots* robots() { return &robots_; }
     ModeleJoueurs* joueurs() { return &joueurs_; }
     ModeleIA* ia() { return &ia_; }
+    QVariantList cibles() const;
+    QVariantList diagonales() const;
     QString verdict() const;
     bool demonstrationParIA() const { return demoParLIA(); }
     QList<int> murs() const { return murs_; }

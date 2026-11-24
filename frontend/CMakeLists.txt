@@ -76,6 +76,7 @@ qt_add_qml_module(rr_presentation
         src/presentation/modele_partie.hpp src/presentation/modele_partie.cpp
         src/presentation/modele_ia.hpp src/presentation/modele_ia.cpp
         src/presentation/modele_atelier.hpp src/presentation/modele_atelier.cpp
+        src/presentation/conversions.hpp
         src/presentation/modele_joueurs.hpp src/presentation/modele_joueurs.cpp
         src/presentation/modele_preparation.hpp src/presentation/modele_preparation.cpp
 )

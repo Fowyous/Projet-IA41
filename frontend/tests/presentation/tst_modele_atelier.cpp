@@ -349,6 +349,43 @@ private slots:
         QDir(fichier()).removeRecursively();
     }
 
+    void atelierTire2013()
+    {
+        QCOMPARE(a_->edition(), QString("1999"));
+        a_->tirer("2013");
+        QCOMPARE(a_->edition(), QString("2013"));
+        QCOMPARE(a_->robots()->rowCount(), 5);
+        QCOMPARE(a_->diagonales().size(), 4);
+        const QVariantMap d = a_->diagonales().first().toMap();
+        QVERIFY(d.contains("colonne") && d.contains("ligne") && d.contains("lettre") && d.contains("montante"));
+        a_->tirer();
+        QCOMPARE(a_->edition(), QString("2013")); // l'édition courante est gardée
+        a_->tirer("1999");
+        QCOMPARE(a_->robots()->rowCount(), 4);
+        QVERIFY(a_->diagonales().isEmpty());
+    }
+
+    void planche2013AllerRetour()
+    {
+        a_->tirer("2013");
+        QVERIFY(a_->enregistrer("Deux mille treize"));
+        a_->tirer("1999");
+        QVERIFY(a_->ouvrir("Deux mille treize"));
+        QVERIFY(a_->position() == positionDeTest2013());
+        QCOMPARE(a_->edition(), QString("2013"));
+    }
+
+    void solutionPorteLesCoudes()
+    {
+        a_->resoudre();
+        temps_.avancerA(3000);
+        QVERIFY(!a_->solution().isEmpty());
+        for (const QVariant& c : a_->solution()) {
+            QVERIFY(c.toMap().contains("coudes"));
+            QVERIFY(c.toMap().value("coudes").toList().isEmpty()); // la doublure ne dévie personne
+        }
+    }
+
     void toucheIgnoreeSansRobot()
     {
         QVERIFY(!a_->toucheAppuyee(Qt::Key_Left, ""));

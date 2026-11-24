@@ -10,6 +10,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 
+#include "presentation/conversions.hpp"
 #include "presentation/modele_ia.hpp"
 
 #include <QPoint>
@@ -60,7 +61,14 @@ QJsonObject versJson(const rr::EtatPartie& p)
         robots.append(QJsonObject{{"lettre", QString(QChar(rr::lettre(r.couleur)))},
                                   {"colonne", r.position.colonne},
                                   {"ligne", r.position.ligne}});
+    QJsonArray diagonales;
+    for (const rr::Diagonale& d : p.plateau.diagonales)
+        diagonales.append(QJsonObject{{"lettre", QString(QChar(rr::lettre(d.couleur)))},
+                                      {"colonne", d.position.colonne},
+                                      {"ligne", d.position.ligne},
+                                      {"montante", d.montante}});
     return {{"murs", murs},
+            {"diagonales", diagonales}, // édition 2013 ; absent ou vide : 1999
             {"robots", robots},
             {"cible", QJsonObject{{"lettre", QString(QChar(rr::lettre(p.cible.couleur)))},
                                   {"forme", nomForme(p.cible.forme)},
@@ -77,6 +85,15 @@ std::optional<rr::EtatPartie> depuisJson(const QJsonObject& o)
         return std::nullopt;
     for (int i = 0; i < 256; ++i)
         p.plateau.murs[i] = static_cast<std::uint8_t>(murs[i].toInt());
+    for (const QJsonValue& v : o.value("diagonales").toArray()) {
+        const QString l = v.toObject().value("lettre").toString();
+        const auto c = l.size() == 1 ? rr::couleurDepuisLettre(l[0].toLatin1()) : std::nullopt;
+        if (!c)
+            return std::nullopt;
+        p.plateau.diagonales.push_back({{v.toObject().value("colonne").toInt(-1), v.toObject().value("ligne").toInt(-1)},
+                                        *c,
+                                        v.toObject().value("montante").toBool()});
+    }
     for (const QJsonValue& v : o.value("robots").toArray()) {
         const QString l = v.toObject().value("lettre").toString();
         const auto c = l.size() == 1 ? rr::couleurDepuisLettre(l[0].toLatin1()) : std::nullopt;
@@ -123,6 +140,13 @@ QVariantList ModeleAtelier::cibles() const
     return l;
 }
 
+QString ModeleAtelier::edition() const
+{
+    return position_.plateau.diagonales.empty() ? QStringLiteral("1999") : QStringLiteral("2013");
+}
+
+QVariantList ModeleAtelier::diagonales() const { return diagonalesVersQml(position_.plateau); }
+
 QString ModeleAtelier::reference() const { return QString::fromStdString(jeu_.reference(position_)); }
 
 void ModeleAtelier::appliquer(const rr::EtatPartie& p)
@@ -167,11 +191,12 @@ void ModeleAtelier::deselectionner()
     emit selectionChanged();
 }
 
-void ModeleAtelier::tirer()
+void ModeleAtelier::tirer(const QString& edition)
 {
+    const QString e = edition.isEmpty() ? this->edition() : edition;
     deselectionner();
     ecrireRefus({});
-    appliquer(jeu_.tirerPosition(rr::Edition::E1999));
+    appliquer(jeu_.tirerPosition(e == QLatin1String("2013") ? rr::Edition::E2013 : rr::Edition::E1999));
 }
 
 bool ModeleAtelier::collerReference(const QString& texte)
@@ -316,7 +341,8 @@ void ModeleAtelier::resoudre()
                                                   {"lettre", QString(QChar(rr::lettre(d.robot)))},
                                                   {"direction", QString(QChar(rr::lettre(d.direction)))},
                                                   {"depart", versCarte(d.depart)},
-                                                  {"arrivee", versCarte(d.arrivee)}});
+                                                  {"arrivee", versCarte(d.arrivee)},
+                                                  {"coudes", coudesVersQml(d.coudes)}});
              }
              preuve_ = ModeleIA::textePreuve(f);
              emit resolutionChanged();

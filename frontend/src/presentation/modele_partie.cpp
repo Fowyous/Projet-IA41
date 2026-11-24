@@ -2,6 +2,8 @@
 
 #include <QPointer>
 
+#include "presentation/conversions.hpp"
+
 #include <algorithm>
 
 namespace {
@@ -117,7 +119,8 @@ void ModelePartie::demanderSolution()
                                              {"lettre", versTexte(rr::lettre(d.robot))},
                                              {"direction", versTexte(rr::lettre(d.direction))},
                                              {"depart", versCarte(d.depart)},
-                                             {"arrivee", versCarte(d.arrivee)}});
+                                             {"arrivee", versCarte(d.arrivee)},
+                                             {"coudes", coudesVersQml(d.coudes)}});
         }
         emit solutionChanged();
         emit etatChanged(); // le verdict en dépend, et la réponse peut arriver après le début du résultat
@@ -182,6 +185,21 @@ void ModelePartie::actualiser()
     jeu_.actualiser();
     synchroniser();
 }
+
+QVariantList ModelePartie::cibles() const
+{
+    QVariantList l;
+    for (const rr::Cible& c : jeu_.ciblesDuPlateau(depart_.plateau)) {
+        QVariantMap m = versCarte(c.position);
+        m.insert("forme", nomForme(c.forme));
+        m.insert("lettre", versTexte(rr::lettre(c.couleur)));
+        m.insert("choisie", c == depart_.cible);
+        l.append(m);
+    }
+    return l;
+}
+
+QVariantList ModelePartie::diagonales() const { return diagonalesVersQml(depart_.plateau); }
 
 bool ModelePartie::demoParLIA() const
 {
