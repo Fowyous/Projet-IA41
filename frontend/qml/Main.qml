@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 
@@ -5,6 +6,7 @@ ApplicationWindow {
     id: fenetre
 
     required property ModelePartie partie
+    required property ModelePreparation preparation
 
     visible: true
     title: qsTr("Rasende Roboter")
@@ -14,8 +16,38 @@ ApplicationWindow {
     minimumHeight: 600
     color: Theme.fond
 
+    // Parcours de la décision 18 : Accueil → Préparation → Partie.
     StackView {
+        id: pile
         anchors.fill: parent
-        initialItem: EcranPartie { partie: fenetre.partie }
+        initialItem: accueil
+    }
+
+    Component {
+        id: accueil
+        EcranAccueil {
+            partie: fenetre.partie
+            onEntreJoueurs: pile.push(preparationEcran)
+            onQuitter: Qt.quit()
+        }
+    }
+
+    Component {
+        id: preparationEcran
+        EcranPreparation {
+            preparation: fenetre.preparation
+            onRetour: pile.pop()
+            onLancer: {
+                fenetre.preparation.memoriser()
+                fenetre.partie.nouvellePartie(fenetre.preparation.prenoms(), fenetre.preparation.touches(),
+                                              fenetre.preparation.chrono, fenetre.preparation.ciblesPourGagner)
+                pile.push(partieEcran)
+            }
+        }
+    }
+
+    Component {
+        id: partieEcran
+        EcranPartie { partie: fenetre.partie }
     }
 }
