@@ -21,6 +21,7 @@ QVariant ModeleJoueurs::data(const QModelIndex& index, int role) const
     case Annonce: return annonce == annonces.end() ? 0 : annonce->coups;
     case Rang: return annonce == annonces.end() ? 0 : static_cast<int>(annonce - annonces.begin()) + 1;
     case Saisie: return saisies_.value(j);
+    case EstIA: return estIA(j);
     case Demontre: return manche_.demonstrateur == j && manche_.phase == rr::Phase::Demonstration;
     default: return {};
     }
@@ -29,14 +30,15 @@ QVariant ModeleJoueurs::data(const QModelIndex& index, int role) const
 QHash<int, QByteArray> ModeleJoueurs::roleNames() const
 {
     return {{Prenom, "prenom"}, {Touche, "touche"}, {Cibles, "cibles"}, {Annonce, "annonce"},
-            {Rang, "rang"},     {Saisie, "saisie"}, {Demontre, "demontre"}};
+            {Rang, "rang"},     {Saisie, "saisie"}, {Demontre, "demontre"}, {EstIA, "estIA"}};
 }
 
-void ModeleJoueurs::definir(const QStringList& prenoms, const QStringList& touches)
+void ModeleJoueurs::definir(const QStringList& prenoms, const QStringList& touches, const QStringList& niveaux)
 {
     beginResetModel();
     prenoms_ = prenoms;
     touches_ = touches;
+    niveaux_ = niveaux;
     saisies_ = QStringList(prenoms.size());
     manche_ = {};
     endResetModel();

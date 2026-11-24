@@ -134,13 +134,21 @@ void ModelePartie::recommencer()
 }
 
 void ModelePartie::nouvellePartie(const QStringList& prenoms, const QStringList& touches, const QString& chrono,
-                                  int ciblesPourGagner)
+                                  int ciblesPourGagner, const QStringList& niveaux)
 {
     rr::Reglages r;
     for (const QString& p : prenoms)
         r.joueurs.push_back(p.toStdString());
     r.chrono = chrono == QLatin1String("rapide") ? rr::Prereglage::Rapide : rr::Prereglage::Classique;
     r.ciblesPourGagner = ciblesPourGagner;
+    if (!niveaux.isEmpty())
+        for (qsizetype i = 0; i < prenoms.size(); ++i) {
+            const QString n = niveaux.value(i);
+            r.niveauxIA.push_back(n == QLatin1String("facile")      ? std::optional(rr::NiveauIA::Facile)
+                                  : n == QLatin1String("moyen")     ? std::optional(rr::NiveauIA::Moyen)
+                                  : n == QLatin1String("difficile") ? std::optional(rr::NiveauIA::Difficile)
+                                                                    : std::nullopt);
+        }
     jeu_.nouvellePartie(r);
 
     enPartie_ = true;
@@ -153,7 +161,7 @@ void ModelePartie::nouvellePartie(const QStringList& prenoms, const QStringList&
     selection_.clear();
     emit robotSelectionneChanged();
     ecrireMessage({});
-    joueurs_.definir(prenoms, touches);
+    joueurs_.definir(prenoms, touches, niveaux);
     manche_ = {};
     lireDepart();
     synchroniser();
@@ -251,8 +259,8 @@ void ModelePartie::signalerSaisies()
 
 void ModelePartie::ouvrirSaisie(int joueur)
 {
-    if (!saisieAutorisee() || joueur < 0 || joueur >= saisies_.size())
-        return;
+    if (!saisieAutorisee() || joueur < 0 || joueur >= saisies_.size() || joueurs_.estIA(joueur))
+        return;                                          // une IA annonce par sa recherche, pas au clavier
     if (saisieOuverte_[joueur])
         return;                                          // déjà ouverte : on garde l'heure du premier appui et les chiffres
     instants_[joueur] = jeu_.maintenantMs();             // l'heure de l'appui départage les égalités

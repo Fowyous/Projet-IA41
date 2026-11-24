@@ -2,6 +2,8 @@
 
 #include <QSettings>
 
+#include <algorithm>
+
 namespace {
 
 QSettings reglages() { return {QSettings::IniFormat, QSettings::UserScope, "RasendeRoboter", "Frontend"}; }
@@ -31,6 +33,11 @@ bool estReservee(int code, const QString& texte)
     return texte.size() == 1 && azerty.contains(texte[0]);
 }
 
+bool niveauValide(const QString& n)
+{
+    return n == QLatin1String("facile") || n == QLatin1String("moyen") || n == QLatin1String("difficile");
+}
+
 } // namespace
 
 ModelePreparation::ModelePreparation(QObject* parent) : QAbstractListModel(parent)
@@ -39,8 +46,11 @@ ModelePreparation::ModelePreparation(QObject* parent) : QAbstractListModel(paren
     s.beginGroup("equipage");
     const QStringList prenoms = s.value("prenoms").toStringList();
     const QStringList touches = s.value("touches").toStringList();
-    for (qsizetype i = 0; i < prenoms.size() && i < maximumJoueurs; ++i)
-        lignes_.append({prenoms[i], touches.value(i), {}});
+    const QStringList niveaux = s.value("niveaux").toStringList();
+    for (qsizetype i = 0; i < prenoms.size() && i < maximumJoueurs; ++i) {
+        const QString niveau = niveauValide(niveaux.value(i)) ? niveaux.value(i) : QString();
+        lignes_.append(niveau.isEmpty() ? Ligne{prenoms[i], touches.value(i), {}, {}} : Ligne{{}, {}, {}, niveau});
+    }
     while (lignes_.size() < 2)
         lignes_.append(Ligne{});
     chrono_ = s.value("chrono", "classique").toString();
@@ -62,13 +72,15 @@ QVariant ModelePreparation::data(const QModelIndex& index, int role) const
     case Prenom: return l.prenom;
     case Touche: return l.touche;
     case Erreur: return l.erreur;
+    case EstIA: return l.estIA();
+    case Niveau: return l.niveau;
     default: return {};
     }
 }
 
 QHash<int, QByteArray> ModelePreparation::roleNames() const
 {
-    return {{Prenom, "prenom"}, {Touche, "touche"}, {Erreur, "erreur"}};
+    return {{Prenom, "prenom"}, {Touche, "touche"}, {Erreur, "erreur"}, {EstIA, "estIA"}, {Niveau, "niveau"}};
 }
 
 void ModelePreparation::setChrono(const QString& chrono)
@@ -96,11 +108,13 @@ void ModelePreparation::ajusterCibles()
 
 QString ModelePreparation::raisonInvalide() const
 {
+    if (std::ranges::all_of(lignes_, &Ligne::estIA))
+        return tr("Il faut au moins un joueur humain.");
     for (const Ligne& l : lignes_)
-        if (l.prenom.trimmed().isEmpty())
+        if (!l.estIA() && l.prenom.trimmed().isEmpty())
             return tr("Chaque joueur doit avoir un prénom.");
     for (const Ligne& l : lignes_)
-        if (l.touche.isEmpty())
+        if (!l.estIA() && l.touche.isEmpty())
             return tr("Chaque joueur doit avoir une touche.");
     return {};
 }
@@ -113,6 +127,46 @@ void ModelePreparation::ajouterJoueur()
     beginInsertRows({}, n, n);
     lignes_.append(Ligne{});
     endInsertRows();
+    ajusterCibles();
+    emit changed();
+}
+
+void ModelePreparation::ajouterIA()
+{
+    if (lignes_.size() >= maximumJoueurs)
+        return;
+    const int n = static_cast<int>(lignes_.size());
+    beginInsertRows({}, n, n);
+    lignes_.append(Ligne{{}, {}, {}, QStringLiteral("moyen")});
+    endInsertRows();
+    ajusterCibles();
+    emit changed();
+}
+
+void ModelePreparation::setNiveau(int ligne, const QString& niveau)
+{
+    if (ligne < 0 || ligne >= lignes_.size() || !lignes_[ligne].estIA() || !niveauValide(niveau) ||
+        lignes_[ligne].niveau == niveau)
+        return;
+    lignes_[ligne].niveau = niveau;
+    signalerLigne(ligne);
+}
+
+void ModelePreparation::preparerPour(bool contreIA)
+{
+    if (contreIA) {
+        if (std::ranges::none_of(lignes_, &Ligne::estIA))
+            ajouterIA();
+        return;
+    }
+    for (int i = static_cast<int>(lignes_.size()) - 1; i >= 0; --i)
+        if (lignes_[i].estIA()) {
+            beginRemoveRows({}, i, i);
+            lignes_.removeAt(i);
+            endRemoveRows();
+        }
+    while (lignes_.size() < 2) // « Entre joueurs » arrive avec deux joueurs (décision 22)
+        ajouterJoueur();
     ajusterCibles();
     emit changed();
 }
@@ -144,7 +198,7 @@ void ModelePreparation::setPrenom(int ligne, const QString& prenom)
 
 QString ModelePreparation::attribuerTouche(int ligne, int codeTouche, const QString& texte)
 {
-    if (ligne < 0 || ligne >= lignes_.size())
+    if (ligne < 0 || ligne >= lignes_.size() || lignes_[ligne].estIA())
         return {};
     // Une touche de modification seule (Maj pour une majuscule ou Maj+Tab…) n'est pas un choix.
     static const QList<int> modificateurs{Qt::Key_Shift, Qt::Key_Control, Qt::Key_Alt,
@@ -172,9 +226,18 @@ QString ModelePreparation::attribuerTouche(int ligne, int codeTouche, const QStr
 
 QStringList ModelePreparation::prenoms() const
 {
+    // Une IA s'appelle « IA · moyen », ou « IA 2 · facile » quand il y en a plusieurs.
+    const auto nombreIA = std::ranges::count_if(lignes_, &Ligne::estIA);
     QStringList l;
-    for (const Ligne& x : lignes_)
-        l.append(x.prenom.trimmed());
+    int k = 0;
+    for (const Ligne& x : lignes_) {
+        if (!x.estIA())
+            l.append(x.prenom.trimmed());
+        else if (nombreIA == 1)
+            l.append(tr("IA · %1").arg(x.niveau));
+        else
+            l.append(tr("IA %1 · %2").arg(++k).arg(x.niveau));
+    }
     return l;
 }
 
@@ -186,12 +249,21 @@ QStringList ModelePreparation::touches() const
     return l;
 }
 
+QStringList ModelePreparation::niveaux() const
+{
+    QStringList l;
+    for (const Ligne& x : lignes_)
+        l.append(x.niveau);
+    return l;
+}
+
 void ModelePreparation::memoriser()
 {
     QSettings s = reglages();
     s.beginGroup("equipage");
     s.setValue("prenoms", prenoms());
     s.setValue("touches", touches());
+    s.setValue("niveaux", niveaux());
     s.setValue("chrono", chrono_);
     s.setValue("cibles", cibles_);
     s.setValue("ciblesModifiees", ciblesModifiees_);

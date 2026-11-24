@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "ports/types.hpp"
+
 namespace rr {
 
 enum class Phase { Reflexion, Sablier, Demonstration, Resultat, FinDePartie };
@@ -16,6 +18,8 @@ struct Reglages {
     std::vector<std::string> joueurs;          // prénoms, 1 à 8
     Prereglage chrono = Prereglage::Classique;
     int ciblesPourGagner = 0;                  // 0 : jusqu'à épuisement de la pile
+    // Vide, ou un élément par joueur : nullopt pour un humain, sinon le niveau de l'IA (décision 35).
+    std::vector<std::optional<NiveauIA>> niveauxIA;
 };
 
 struct Annonce {

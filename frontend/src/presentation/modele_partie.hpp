@@ -67,7 +67,7 @@ public:
     Q_INVOKABLE void recommencer();
 
     Q_INVOKABLE void nouvellePartie(const QStringList& prenoms, const QStringList& touches, const QString& chrono,
-                                    int ciblesPourGagner);
+                                    int ciblesPourGagner, const QStringList& niveaux = {});
     Q_INVOKABLE bool toucheAppuyee(int codeTouche, const QString& texte); // true si la touche est prise
     Q_INVOKABLE void ouvrirSaisie(int joueur);
     Q_INVOKABLE void saisirChiffre(int joueur, int chiffre);

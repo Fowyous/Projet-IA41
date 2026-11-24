@@ -53,6 +53,18 @@ private slots:
         QCOMPARE(p_->phase(), QString("reflexion"));
     }
 
+    void nouvellePartieAvecIA()
+    {
+        p_->nouvellePartie({"Alice", QString::fromUtf8("IA · moyen")}, {"S", ""}, "classique", 0, {"", "moyen"});
+        QVERIFY(!role(0, "estIA").toBool());
+        QVERIFY(role(1, "estIA").toBool());
+        p_->ouvrirSaisie(1); // l'IA n'a pas de saisie
+        QCOMPARE(p_->saisiesOuvertes(), QList<int>{});
+        QVERIFY(!p_->toucheAppuyee(Qt::Key_L, "l"));
+        annonce(Qt::Key_S, "s", "7");
+        QCOMPARE(role(0, "annonce").toInt(), 7);
+    }
+
     void buzzerPuisChiffresPuisEntreeAnnonce()
     {
         annonce(Qt::Key_S, "s", "7");

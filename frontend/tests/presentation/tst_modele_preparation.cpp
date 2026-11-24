@@ -91,6 +91,74 @@ private slots:
         }
     }
 
+    void ajouterIASansPrenomNiTouche()
+    {
+        ModelePreparation m;
+        m.retirerJoueur(1);
+        m.setPrenom(0, "Alice");
+        m.attribuerTouche(0, Qt::Key_S, "s");
+        m.ajouterIA();
+        QCOMPARE(m.rowCount(), 2);
+        QVERIFY(m.data(m.index(1), m.roleNames().key("estIA")).toBool());
+        QCOMPARE(m.data(m.index(1), m.roleNames().key("niveau")).toString(), QString("moyen"));
+        QVERIFY2(m.valide(), qPrintable(m.raisonInvalide()));
+        QCOMPARE(m.niveaux(), (QStringList{"", "moyen"}));
+        QCOMPARE(m.touches(), (QStringList{"S", ""}));
+    }
+
+    void auMoinsUnHumain()
+    {
+        ModelePreparation m;
+        m.retirerJoueur(1);
+        m.ajouterIA();
+        m.retirerJoueur(0);
+        QCOMPARE(m.rowCount(), 1);
+        QVERIFY(!m.valide());
+        QCOMPARE(m.raisonInvalide(), QString::fromUtf8("Il faut au moins un joueur humain."));
+    }
+
+    void nomsDesIA()
+    {
+        ModelePreparation m;
+        m.retirerJoueur(1);
+        m.setPrenom(0, "Alice");
+        m.ajouterIA();
+        QCOMPARE(m.prenoms(), (QStringList{"Alice", QString::fromUtf8("IA · moyen")}));
+        m.ajouterIA();
+        m.setNiveau(2, "facile");
+        QCOMPARE(m.prenoms(),
+                 (QStringList{"Alice", QString::fromUtf8("IA 1 · moyen"), QString::fromUtf8("IA 2 · facile")}));
+        m.setNiveau(2, "absurde"); // ignoré
+        QCOMPARE(m.niveaux().at(2), QString("facile"));
+    }
+
+    void preparerPourContreIA()
+    {
+        ModelePreparation m;
+        m.preparerPour(true);
+        QCOMPARE(m.niveaux(), (QStringList{"", "", "moyen"}));
+        m.preparerPour(true); // déjà une IA : rien de plus
+        QCOMPARE(m.rowCount(), 3);
+        m.preparerPour(false);
+        QCOMPARE(m.niveaux(), (QStringList{"", ""}));
+    }
+
+    void niveauxMemorises()
+    {
+        {
+            ModelePreparation m;
+            m.setPrenom(0, "Alice");
+            m.attribuerTouche(0, Qt::Key_S, "s");
+            m.retirerJoueur(1);
+            m.ajouterIA();
+            m.setNiveau(1, "difficile");
+            m.memoriser();
+        }
+        ModelePreparation relu;
+        QCOMPARE(relu.niveaux(), (QStringList{"", "difficile"}));
+        QVERIFY(relu.valide());
+    }
+
     void toucheEnDoubleRefusee()
     {
         ModelePreparation m;

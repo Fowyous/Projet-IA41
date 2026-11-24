@@ -13,7 +13,7 @@ class ModeleJoueurs : public QAbstractListModel {
     QML_UNCREATABLE("fourni par ModelePartie")
 
 public:
-    enum Role { Prenom = Qt::UserRole + 1, Touche, Cibles, Annonce, Rang, Saisie, Demontre };
+    enum Role { Prenom = Qt::UserRole + 1, Touche, Cibles, Annonce, Rang, Saisie, Demontre, EstIA };
 
     using QAbstractListModel::QAbstractListModel;
 
@@ -21,7 +21,9 @@ public:
     QVariant data(const QModelIndex& index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
-    void definir(const QStringList& prenoms, const QStringList& touches);
+    // niveaux : vide, ou un par joueur ("" pour un humain, sinon le niveau de l'IA).
+    void definir(const QStringList& prenoms, const QStringList& touches, const QStringList& niveaux = {});
+    bool estIA(int joueur) const { return !niveaux_.value(joueur).isEmpty(); }
     // saisies : nombre en cours de frappe par joueur (vide si aucune saisie).
     void mettreAJour(const rr::EtatManche& manche, const QStringList& saisies);
 
@@ -31,6 +33,7 @@ public:
 private:
     QStringList prenoms_;
     QStringList touches_;
+    QStringList niveaux_;
     QStringList saisies_;
     rr::EtatManche manche_;
 };

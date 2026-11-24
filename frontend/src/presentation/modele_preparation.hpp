@@ -17,7 +17,7 @@ class ModelePreparation : public QAbstractListModel {
     Q_PROPERTY(QString raisonInvalide READ raisonInvalide NOTIFY changed)
 
 public:
-    enum Role { Prenom = Qt::UserRole + 1, Touche, Erreur };
+    enum Role { Prenom = Qt::UserRole + 1, Touche, Erreur, EstIA, Niveau };
     static constexpr int maximumJoueurs = 8;
 
     explicit ModelePreparation(QObject* parent = nullptr); // relit l'équipage mémorisé
@@ -35,12 +35,17 @@ public:
     QString raisonInvalide() const;
 
     Q_INVOKABLE void ajouterJoueur();
+    Q_INVOKABLE void ajouterIA();                                   // niveau « moyen »
+    Q_INVOKABLE void setNiveau(int ligne, const QString& niveau);   // "facile" | "moyen" | "difficile"
+    // Accueil (décision 18) : « Contre l'IA » garantit une IA, « Entre joueurs » les retire.
+    Q_INVOKABLE void preparerPour(bool contreIA);
     Q_INVOKABLE void retirerJoueur(int ligne);
     Q_INVOKABLE void setPrenom(int ligne, const QString& prenom);
     // "" si la touche est acceptée, sinon la raison du refus (aussi affichée sur la ligne).
     Q_INVOKABLE QString attribuerTouche(int ligne, int codeTouche, const QString& texte);
     Q_INVOKABLE QStringList prenoms() const;
     Q_INVOKABLE QStringList touches() const;
+    Q_INVOKABLE QStringList niveaux() const;                        // "" pour un humain
     Q_INVOKABLE void memoriser();
 
 signals:
@@ -51,6 +56,8 @@ private:
         QString prenom;
         QString touche;
         QString erreur;
+        QString niveau;                                             // vide : humain
+        bool estIA() const { return !niveau.isEmpty(); }
     };
     void ajusterCibles();
     void signalerLigne(int ligne);
