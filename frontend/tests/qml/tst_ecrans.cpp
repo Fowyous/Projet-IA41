@@ -67,7 +67,8 @@ class TestEcrans : public QObject {
         item->setSize(fenetre_->size());
         fenetre_->show();
         fenetre_->requestActivate();
-        QTest::qWaitForWindowExposed(fenetre_.get());
+        if (!QTest::qWaitForWindowExposed(fenetre_.get()))
+            qWarning() << "fenêtre de test non exposée";
         item->forceActiveFocus();
         return item;
     }
@@ -155,6 +156,15 @@ private slots:
         touche(Qt::Key_Left);
         QCOMPARE(partie_->phase(), QString("resultat"));
         QCOMPARE(partie_->gagnant(), 0);
+        touche(Qt::Key_Return);
+        QCOMPARE(partie_->numeroManche(), 2);
+    }
+
+    void finDePartieSeCharge()
+    {
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 1);
+        ecran_ = charger("EcranFinPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
     }
 };
 

@@ -61,6 +61,8 @@ qt_add_qml_module(rr_presentation
         qml/cartouche/BandePhases.qml
         qml/cartouche/LigneJoueur.qml
         qml/cartouche/PaveChiffres.qml
+        qml/cartouche/Nomenclature.qml
+        qml/ecrans/EcranFinPartie.qml
     SOURCES
         src/presentation/modele_robots.hpp src/presentation/modele_robots.cpp
         src/presentation/modele_partie.hpp src/presentation/modele_partie.cpp

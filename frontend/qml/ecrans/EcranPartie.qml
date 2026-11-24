@@ -146,6 +146,33 @@ Item {
                     text: qsTr("COUP %1 / %2").arg(ecran.partie.nombreCoups).arg(ecran.partie.annonceDemonstrateur)
                     color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 26
                 }
+                Nomenclature {
+                    visible: (ecran.partie.phase === "demonstration" || ecran.partie.phase === "resultat")
+                             && ecran.partie.nomenclature.length > 0
+                    coups: ecran.partie.nomenclature
+                }
+
+                // Résultat de la manche (décision 19) ; le tracé de l'IA viendra avec la tranche 2.
+                Rectangle {
+                    visible: ecran.partie.phase === "resultat"
+                    Layout.fillWidth: true
+                    implicitHeight: verdict.implicitHeight + 20
+                    color: ecran.partie.gagnant >= 0 ? Theme.accent : "transparent"
+                    border.color: Theme.encre
+                    border.width: ecran.partie.gagnant >= 0 ? 0 : 2
+                    Text {
+                        id: verdict
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        wrapMode: Text.WordWrap
+                        color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 20
+                        text: ecran.partie.gagnant >= 0
+                              ? qsTr("MANCHE GAGNÉE · %1 · %2 COUPS").arg(ecran.partie.joueurs.prenom(ecran.partie.gagnant))
+                                                                     .arg(ecran.partie.nombreCoups)
+                              : qsTr("PERSONNE N'A RÉUSSI · la cible retourne dans la pile")
+                    }
+                }
+
                 Text {
                     text: ecran.consigne()
                     color: Theme.encre; font.pixelSize: 15
@@ -175,6 +202,13 @@ Item {
                         text: qsTr("Abandonner")
                         Layout.fillWidth: true
                         onClicked: { ecran.partie.abandonner(); ecran.forceActiveFocus() }
+                    }
+                    Bouton {
+                        visible: ecran.partie.phase === "resultat"
+                        text: qsTr("Manche suivante · Entrée")
+                        principal: true
+                        Layout.fillWidth: true
+                        onClicked: { ecran.partie.mancheSuivante(); ecran.forceActiveFocus() }
                     }
                     Bouton {
                         text: qsTr("Pause · Échap")

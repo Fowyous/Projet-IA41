@@ -145,6 +145,23 @@ private slots:
         QCOMPARE(role(0, "cibles").toInt(), 1);
     }
 
+    void classementTrieParCibles()
+    {
+        annonce(Qt::Key_L, "l", "3");      // Bruno gagne la première manche
+        t_ = 61000;
+        p_->actualiser();
+        touche(Qt::Key_R, "r");
+        touche(Qt::Key_Right, "");
+        touche(Qt::Key_Down, "");
+        touche(Qt::Key_Left, "");
+        const QVariantList c = p_->classement();
+        QCOMPARE(c.size(), 2);
+        QCOMPARE(c[0].toMap().value("prenom").toString(), QString("Bruno"));
+        QCOMPARE(c[0].toMap().value("cibles").toInt(), 1);
+        QCOMPARE(c[1].toMap().value("prenom").toString(), QString("Alice"));
+        QCOMPARE(c[1].toMap().value("rang").toInt(), 2);
+    }
+
     void echapMetEnPause()
     {
         touche(Qt::Key_Escape, "");

@@ -76,6 +76,8 @@ public:
     Q_INVOKABLE void mettreEnPause();
     Q_INVOKABLE void reprendre(bool memeManche);
     Q_INVOKABLE void actualiser();
+    // Procès-verbal : [{rang, prenom, cibles}], par cibles gagnées décroissantes ; les égalités partagent le rang.
+    Q_INVOKABLE QVariantList classement() const;
 
 signals:
     void robotSelectionneChanged();

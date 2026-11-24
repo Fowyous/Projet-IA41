@@ -50,4 +50,26 @@ ApplicationWindow {
         id: partieEcran
         EcranPartie { partie: fenetre.partie }
     }
+
+    Component {
+        id: finEcran
+        EcranFinPartie {
+            partie: fenetre.partie
+            onAccueil: pile.pop(null)
+            onRejouer: {
+                pile.pop()
+                fenetre.partie.nouvellePartie(fenetre.preparation.prenoms(), fenetre.preparation.touches(),
+                                              fenetre.preparation.chrono, fenetre.preparation.ciblesPourGagner)
+            }
+        }
+    }
+
+    // Fin de partie : on passe au procès-verbal.
+    Connections {
+        target: fenetre.partie
+        function onEtatChanged() {
+            if (fenetre.partie.phase === "fin" && !(pile.currentItem instanceof EcranFinPartie))
+                pile.push(finEcran)
+        }
+    }
 }

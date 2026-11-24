@@ -170,6 +170,21 @@ void ModelePartie::actualiser()
     synchroniser();
 }
 
+QVariantList ModelePartie::classement() const
+{
+    const std::vector<int>& cibles = manche_.ciblesGagnees;
+    std::vector<int> ordre(cibles.size());
+    for (std::size_t i = 0; i < ordre.size(); ++i)
+        ordre[i] = static_cast<int>(i);
+    std::ranges::stable_sort(ordre, [&](int a, int b) { return cibles[a] > cibles[b]; });
+    QVariantList l;
+    for (int j : ordre) {
+        const int devant = static_cast<int>(std::ranges::count_if(cibles, [&](int n) { return n > cibles[j]; }));
+        l.append(QVariantMap{{"rang", devant + 1}, {"prenom", joueurs_.prenom(j)}, {"cibles", cibles[j]}});
+    }
+    return l;
+}
+
 void ModelePartie::synchroniser()
 {
     const rr::EtatManche avant = manche_;
