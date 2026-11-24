@@ -30,7 +30,7 @@ public:
     void mettreEnPause() override;
     void reprendre(bool memeManche) override;
 
-    EtatPartie tirerPosition() override;
+    EtatPartie tirerPosition(Edition edition) override;
     std::optional<RefusPosition> validerPosition(const EtatPartie& p) const override;
     std::string reference(const EtatPartie& p) const override;
     std::optional<EtatPartie> lireReference(const std::string& texte) const override;

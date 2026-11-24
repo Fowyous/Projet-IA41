@@ -99,7 +99,7 @@ std::optional<rr::EtatPartie> depuisJson(const QJsonObject& o)
 ModeleAtelier::ModeleAtelier(rr::PortJeu& jeu, rr::PortSolveur& solveur, QObject* parent)
     : QObject(parent), jeu_(jeu), solveur_(solveur)
 {
-    appliquer(jeu_.tirerPosition());
+    appliquer(jeu_.tirerPosition(rr::Edition::E1999));
     lireBibliotheque();
 }
 
@@ -171,7 +171,7 @@ void ModeleAtelier::tirer()
 {
     deselectionner();
     ecrireRefus({});
-    appliquer(jeu_.tirerPosition());
+    appliquer(jeu_.tirerPosition(rr::Edition::E1999));
 }
 
 bool ModeleAtelier::collerReference(const QString& texte)

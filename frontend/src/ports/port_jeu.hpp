@@ -54,7 +54,7 @@ public:
 
     // --- Atelier (décision 24) : sans effet sur la partie en cours ---
 
-    virtual EtatPartie tirerPosition() = 0;
+    virtual EtatPartie tirerPosition(Edition edition) = 0;
     virtual std::optional<RefusPosition> validerPosition(const EtatPartie& p) const = 0; // nullopt : valide
     virtual std::string reference(const EtatPartie& p) const = 0;
     virtual std::optional<EtatPartie> lireReference(const std::string& texte) const = 0; // nullopt : illisible

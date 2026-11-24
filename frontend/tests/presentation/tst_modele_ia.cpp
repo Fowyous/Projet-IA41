@@ -104,7 +104,7 @@ private slots:
         const QVariantList escalier = p_->ia()->escalier();
         QCOMPARE(escalier.size(), 3);
         QCOMPARE(escalier[0].toMap().value("profondeur").toInt(), 1);
-        QCOMPARE(escalier[0].toMap().value("explorees").toLongLong(), 16);
+        QCOMPARE(escalier[0].toMap().value("explorees").toLongLong(), 15);
         QVERIFY(escalier[0].toMap().value("terminee").toBool());
         QVERIFY(!escalier[2].toMap().value("terminee").toBool());
         QVERIFY(!etatIA().value("cherche").toBool());
@@ -254,7 +254,7 @@ private slots:
         p_->deplacer("O");
         QCOMPARE(p_->phase(), QString("resultat"));
         QCOMPARE(p_->ia()->preuve(),
-                 QString::fromUtf8("Aucune solution en moins de 3 coups · 245 positions · 10,0 s · faux solveur"));
+                 QString::fromUtf8("Aucune solution en moins de 3 coups · 220 positions · 10,0 s · faux solveur"));
     }
 
     void iaDemontreSaSolution()

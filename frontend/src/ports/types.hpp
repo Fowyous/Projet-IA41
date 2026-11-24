@@ -12,6 +12,7 @@ enum class Direction { Nord, Est, Sud, Ouest };
 enum class Couleur { Rouge, Vert, Bleu, Jaune, Noir };
 enum class Forme { Cercle, Triangle, Carre, Hexagone, Vortex };
 enum class NiveauIA { Facile, Moyen, Difficile }; // sens fixé par les autres équipes (décision 35)
+enum class Edition { E1999, E2013 };
 
 // colonne 0..15 (repères A..P), ligne 0..15 (repères 1..16)
 struct Case {
@@ -24,9 +25,19 @@ namespace mur {
 constexpr std::uint8_t Nord = 1, Est = 2, Sud = 4, Ouest = 8;
 }
 
-// Un octet de murs par case, index = ligne * 16 + colonne.
+// Barrière diagonale (édition 2013) : montante va du coin bas-gauche au coin haut-droite de la case.
+// Le robot de sa couleur la traverse ; les autres sont déviés (règle de la logique, décision 38).
+struct Diagonale {
+    Case position;
+    Couleur couleur;
+    bool montante;
+    bool operator==(const Diagonale&) const = default;
+};
+
+// Un octet de murs par case, index = ligne * 16 + colonne ; diagonales en 2013.
 struct Plateau {
     std::array<std::uint8_t, 256> murs{};
+    std::vector<Diagonale> diagonales;
     bool operator==(const Plateau&) const = default;
 };
 
@@ -54,6 +65,7 @@ struct Deplacement {
     Direction direction;
     Case depart;
     Case arrivee;
+    std::vector<Case> coudes;                  // cases où le robot tourne (diagonales), dans l'ordre ; vide si droit
 };
 
 struct EtatPartie {

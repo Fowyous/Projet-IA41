@@ -20,6 +20,7 @@ struct Reglages {
     int ciblesPourGagner = 0;                  // 0 : jusqu'à épuisement de la pile
     // Vide, ou un élément par joueur : nullopt pour un humain, sinon le niveau de l'IA (décision 35).
     std::vector<std::optional<NiveauIA>> niveauxIA;
+    Edition edition = Edition::E1999;
 };
 
 struct Annonce {

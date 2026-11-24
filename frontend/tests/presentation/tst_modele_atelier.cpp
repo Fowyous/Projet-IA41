@@ -55,8 +55,8 @@ private slots:
     void departSurLePremierTirage()
     {
         QVERIFY(a_->position() == recherchesDeTest()[0].depart);
-        QCOMPARE(a_->reference(), QString("12A53CDD-RK53"));
-        QCOMPARE(a_->cibles().size(), 4);
+        QCOMPARE(a_->reference(), QString("99-12A53CDD-RK53"));
+        QCOMPARE(a_->cibles().size(), 17);
         QCOMPARE(a_->cible().value("forme").toString(), QString("carre"));
     }
 
@@ -89,7 +89,7 @@ private slots:
         QCOMPARE(a_->robotSelectionne(), QString("R"));
         QVERIFY(a_->cliquerCase(0, 0));
         QVERIFY(caseDe('R') == (Case{0, 0}));
-        QVERIFY(a_->reference() != QString("12A53CDD-RK53"));
+        QVERIFY(a_->reference() != QString("99-12A53CDD-RK53"));
         QCOMPARE(a_->robotSelectionne(), QString());
         QVERIFY(!a_->cliquerCase(4, 4)); // plus de robot choisi
     }
@@ -299,8 +299,10 @@ private slots:
         a_->toucheAppuyee(Qt::Key_C, "c");
         a_->toucheAppuyee(Qt::Key_C, "c");
         QCOMPARE(a_->cible().value("forme").toString(), QString("hexagone"));
-        a_->toucheAppuyee(Qt::Key_C, "c");
+        for (int k = 0; k < 14; ++k) // 17 cibles sur le plateau complet
+            a_->toucheAppuyee(Qt::Key_C, "c");
         QCOMPARE(a_->cible().value("forme").toString(), QString("carre")); // on revient à la première
+        QCOMPARE(a_->cible().value("colonne").toInt(), 3);
     }
 
     void planchesRefuseesConservees()

@@ -36,8 +36,10 @@ Case versCase(int index) { return {index % 16, index / 16}; }
 
 } // namespace
 
-EtatPartie FausseLogique::tirerPosition()
+EtatPartie FausseLogique::tirerPosition(Edition edition)
 {
+    if (edition == Edition::E2013)
+        return positionDeTest2013(); // une seule position 2013 dans la doublure
     const auto& r = recherchesDeTest();
     const EtatPartie p = r[tirage_ % r.size()].depart;
     ++tirage_;
@@ -64,7 +66,7 @@ std::optional<RefusPosition> FausseLogique::validerPosition(const EtatPartie& p)
 
 std::string FausseLogique::reference(const EtatPartie& p) const
 {
-    std::string t;
+    std::string t = p.plateau.diagonales.empty() ? "99-" : "13-";
     char tampon[3];
     for (const Robot& r : p.robots) {
         std::snprintf(tampon, sizeof tampon, "%02X", (r.position.ligne * 16 + r.position.colonne) & 0xFF);
@@ -84,19 +86,30 @@ std::optional<EtatPartie> FausseLogique::lireReference(const std::string& texte)
     for (char c : texte)
         if (!std::isspace(static_cast<unsigned char>(c)))
             t += static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
-    if (t.size() != 13 || t[8] != '-')
+    // Préfixe d'édition « 99- » ou « 13- » ; sans préfixe (format de la tranche 3) : 1999.
+    bool e2013 = false;
+    if (t.size() > 3 && t[2] == '-') {
+        if (t.starts_with("13-"))
+            e2013 = true;
+        else if (!t.starts_with("99-"))
+            return std::nullopt;
+        t = t.substr(3);
+    }
+    const std::size_t robots = e2013 ? 5 : 4;
+    const std::size_t tiret = 2 * robots;
+    if (t.size() != tiret + 5 || t[tiret] != '-')
         return std::nullopt;
-    static constexpr Couleur ordre[] = {Couleur::Rouge, Couleur::Vert, Couleur::Bleu, Couleur::Jaune};
-    EtatPartie p{positionDeTest().plateau, {}, {}};
-    for (std::size_t k = 0; k < 4; ++k) {
+    static constexpr Couleur ordre[] = {Couleur::Rouge, Couleur::Vert, Couleur::Bleu, Couleur::Jaune, Couleur::Noir};
+    EtatPartie p{e2013 ? positionDeTest2013().plateau : positionDeTest().plateau, {}, {}};
+    for (std::size_t k = 0; k < robots; ++k) {
         const auto o = octet(t, 2 * k);
         if (!o)
             return std::nullopt;
         p.robots.push_back({ordre[k], versCase(*o)});
     }
-    const auto couleur = couleurDepuisLettre(t[9]);
-    const auto forme = std::ranges::find(formes, t[10]);
-    const auto o = octet(t, 11);
+    const auto couleur = couleurDepuisLettre(t[tiret + 1]);
+    const auto forme = std::ranges::find(formes, t[tiret + 2]);
+    const auto o = octet(t, tiret + 3);
     if (!couleur || forme == std::end(formes) || !o)
         return std::nullopt;
     p.cible = {*couleur, static_cast<Forme>(forme - std::begin(formes)), versCase(*o)};
@@ -105,7 +118,7 @@ std::optional<EtatPartie> FausseLogique::lireReference(const std::string& texte)
 
 std::vector<Cible> FausseLogique::ciblesDuPlateau(const Plateau& plateau) const
 {
-    return plateau == positionDeTest().plateau ? pileDeTest() : std::vector<Cible>{};
+    return plateau.murs == positionDeTest().plateau.murs ? pileDeTest() : std::vector<Cible>{};
 }
 
 } // namespace rr
