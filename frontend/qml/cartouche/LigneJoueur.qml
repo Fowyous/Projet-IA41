@@ -19,7 +19,8 @@ Rectangle {
 
     readonly property string texteIA: !estIA ? ""
         : etatIA.cherche ? qsTr("réfléchit… · %1 positions").arg(Number(etatIA.explorees).toLocaleString(Qt.locale("fr_FR"), 'f', 0))
-        : etatIA.sansSolution ? qsTr("pas de solution trouvée") : ""
+        : etatIA.sansSolution ? qsTr("pas de solution trouvée")
+        : etatIA.horsTemps ? qsTr("pas de solution trouvée à temps") : ""
     signal choisi(int joueur)
 
     implicitHeight: 48

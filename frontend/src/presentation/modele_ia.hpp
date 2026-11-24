@@ -20,10 +20,11 @@ class ModeleIA : public QObject {
     QML_UNCREATABLE("fourni par ModelePartie")
 
     Q_PROPERTY(bool actif READ actif NOTIFY changed)                    // au moins une IA dans la partie
-    Q_PROPERTY(QVariantList etats READ etats NOTIFY changed)            // par joueur : {estIA, cherche, explorees, sansSolution}
+    Q_PROPERTY(QVariantList etats READ etats NOTIFY changed)            // par joueur : {estIA, cherche, explorees, sansSolution, horsTemps}
     Q_PROPERTY(bool escalierVisible READ escalierVisible NOTIFY changed)
     Q_PROPERTY(QVariantList escalier READ escalier NOTIFY changed)      // [{profondeur, explorees, terminee}], vide si caché
     Q_PROPERTY(QString preuve READ preuve NOTIFY changed)               // au résultat, si la solution est optimale
+    Q_PROPERTY(bool horsTemps READ horsTemps NOTIFY changed)            // recherche interrompue avant sa fin
 
 public:
     ModeleIA(rr::PortJeu& jeu, rr::PortSolveur& solveur, QObject* parent = nullptr);
@@ -42,6 +43,7 @@ public:
     bool escalierVisible() const;
     QVariantList escalier() const;
     QString preuve() const;
+    bool horsTemps() const;                                             // décision 20 : pas fini à temps
 
 signals:
     void changed();
@@ -55,6 +57,8 @@ private:
         int recherche = 0;                                              // 0 : pas de recherche en cours
         std::int64_t explorees = 0;
         std::optional<rr::FinRecherche> fin;
+        bool aAnnoncer = false;                                         // solution reçue pendant la pause
+        bool horsTemps = false;                                         // recherche coupée par la fin du sablier
     };
     void lancer(std::size_t k, const rr::EtatPartie& depart);
     void terminer(std::size_t k, const rr::FinRecherche& fin);

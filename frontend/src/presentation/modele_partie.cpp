@@ -120,6 +120,7 @@ void ModelePartie::demanderSolution()
                                              {"arrivee", versCarte(d.arrivee)}});
         }
         emit solutionChanged();
+        emit etatChanged(); // le verdict en dépend, et la réponse peut arriver après le début du résultat
     });
 }
 

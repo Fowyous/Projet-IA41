@@ -44,10 +44,15 @@ void ModeleIA::arreterTout()
 
 void ModeleIA::surEtat(const rr::EtatManche& manche, const rr::EtatPartie& depart, bool enPartie)
 {
+    // Retour en réflexion dans la même manche (« autre cible », qui peut redonner la même cible) :
+    // les annonces sont effacées, il faut chercher de nouveau.
+    const bool retourEnReflexion = cleValide_ && manche.numero == manche_.numero &&
+                                   manche.phase == rr::Phase::Reflexion && manche_.phase != rr::Phase::Reflexion;
     manche_ = manche;
     if (ias_.empty())
         return;
-    const bool nouvelleCle = !cleValide_ || numero_ != manche.numero || !(cible_ == depart.cible);
+    const bool nouvelleCle =
+        !cleValide_ || numero_ != manche.numero || !(cible_ == depart.cible) || retourEnReflexion;
     if (!enPartie || manche.phase == rr::Phase::FinDePartie) {
         arreterTout();
     } else if (nouvelleCle && manche.phase == rr::Phase::Reflexion) {
@@ -59,7 +64,10 @@ void ModeleIA::surEtat(const rr::EtatManche& manche, const rr::EtatPartie& depar
         for (std::size_t k = 0; k < ias_.size(); ++k)
             lancer(k, depart);
     } else if (!phaseDAnnonce(manche.phase)) {
-        arreterTout(); // trop tard pour annoncer : les fins déjà reçues restent affichées
+        for (IA& ia : ias_) // trop tard pour annoncer : les fins déjà reçues restent affichées
+            if (ia.recherche)
+                ia.horsTemps = true;
+        arreterTout();
     }
     if (manche.enPause != pause_) {
         pause_ = manche.enPause;
@@ -67,7 +75,18 @@ void ModeleIA::surEtat(const rr::EtatManche& manche, const rr::EtatPartie& depar
             if (ia.recherche)
                 pause_ ? solveur_.suspendre(ia.recherche) : solveur_.reprendre(ia.recherche);
     }
+    // Une solution arrivée pendant la pause est annoncée à la reprise.
+    bool annonce = false;
+    if (enPartie && !manche.enPause && phaseDAnnonce(manche.phase))
+        for (IA& ia : ias_)
+            if (ia.aAnnoncer) {
+                ia.aAnnoncer = false;
+                jeu_.annoncer(ia.joueur, static_cast<int>(ia.fin->solution->coups.size()), jeu_.maintenantMs());
+                annonce = true;
+            }
     emit changed();
+    if (annonce)
+        emit aAnnonce();
     demontrer(manche, enPartie); // en dernier : le coup joué ressynchronise tout
 }
 
@@ -109,6 +128,8 @@ void ModeleIA::lancer(std::size_t k, const rr::EtatPartie& depart)
     IA& ia = ias_[k];
     ia.explorees = 0;
     ia.fin.reset();
+    ia.aAnnoncer = false;
+    ia.horsTemps = false;
     const QPointer<ModeleIA> garde(this);
     const int generation = generation_;
     auto valable = [this, garde, generation, k] { return garde && generation == generation_ && ias_[k].recherche; };
@@ -131,7 +152,9 @@ void ModeleIA::terminer(std::size_t k, const rr::FinRecherche& fin)
     IA& ia = ias_[k];
     ia.recherche = 0;
     ia.fin = fin;
-    if (fin.solution) // un refus (trop tard, phase passée) est ignoré : l'IA n'a simplement pas annoncé
+    if (fin.solution && manche_.enPause)
+        ia.aAnnoncer = true; // la réponse était déjà en route : on l'annonce à la reprise
+    else if (fin.solution) // un refus (trop tard, phase passée) est ignoré : l'IA n'a simplement pas annoncé
         jeu_.annoncer(ia.joueur, static_cast<int>(fin.solution->coups.size()), jeu_.maintenantMs());
     emit changed();
     emit aAnnonce();
@@ -149,7 +172,8 @@ QVariantList ModeleIA::etats() const
         l.append(QVariantMap{{"estIA", true},
                              {"cherche", ia->recherche != 0},
                              {"explorees", static_cast<qlonglong>(ia->explorees)},
-                             {"sansSolution", ia->fin.has_value() && !ia->fin->solution}});
+                             {"sansSolution", ia->fin.has_value() && !ia->fin->solution},
+                             {"horsTemps", ia->horsTemps}});
     }
     return l;
 }
@@ -170,6 +194,11 @@ const ModeleIA::IA* ModeleIA::meilleure() const
         }
     }
     return choix;
+}
+
+bool ModeleIA::horsTemps() const
+{
+    return !meilleure() && std::ranges::any_of(ias_, &IA::horsTemps);
 }
 
 bool ModeleIA::escalierVisible() const

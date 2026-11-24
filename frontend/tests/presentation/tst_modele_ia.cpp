@@ -1,4 +1,5 @@
 // Tests du modèle de l'IA (tranche 2) : relais des recherches vers les annonces, escalier, preuve.
+#include <QSignalSpy>
 #include <QtTest>
 
 #include "../commun/planificateur_manuel.hpp"
@@ -16,7 +17,8 @@ namespace {
 // Solveur dont on déclenche la fin à la main (pour une IA qui trouve trop tard).
 class SolveurManuel final : public PortSolveur {
 public:
-    void resoudre(const EtatPartie&, Rappel rappel) override { rappel(std::nullopt); }
+    void resoudre(const EtatPartie&, Rappel rappel) override { rappels.push_back(std::move(rappel)); }
+    std::vector<Rappel> rappels;
     int chercher(const EtatPartie&, NiveauIA, Ecouteur e) override
     {
         ecouteurs.push_back(std::move(e));
@@ -40,9 +42,10 @@ class TestModeleIA : public QObject {
     std::unique_ptr<FausseLogique> jeu_;
     std::unique_ptr<ModelePartie> p_;
 
-    void demarrer(EtatPartie depart = positionDeTest(), PortSolveur* solveur = nullptr)
+    void demarrer(EtatPartie depart = positionDeTest(), PortSolveur* solveur = nullptr,
+                  std::vector<Cible> pile = pileDeTest())
     {
-        jeu_ = std::make_unique<FausseLogique>(depart, pileDeTest(), [this] { return t_; });
+        jeu_ = std::make_unique<FausseLogique>(depart, pile, [this] { return t_; });
         p_ = std::make_unique<ModelePartie>(*jeu_, solveur ? *solveur : *solveur_, false);
         p_->nouvellePartie({"Alice", QString::fromUtf8("IA · moyen")}, {"S", ""}, "classique", 0, {"", "moyen"});
     }
@@ -149,6 +152,77 @@ private slots:
         QCOMPARE(annonces()[0].joueur, 0);
         QCOMPARE(p_->message(), QString());
         QCOMPARE(p_->demonstrateur(), 0);
+        p_.reset(); // avant le solveur local
+    }
+
+    void finPendantLaPauseAnnonceeALaReprise()
+    {
+        // Revue : une réponse déjà en route quand la pause commence ne doit pas être perdue.
+        SolveurManuel manuel;
+        demarrer(positionDeTest(), &manuel);
+        avancerA(5000);
+        p_->mettreEnPause();
+        manuel.terminer(0, Solution{recherchesDeTest()[0].solution.coups, true});
+        QVERIFY(annonces().empty());
+        avancerA(8000);
+        p_->reprendre(true);
+        QCOMPARE(annonces().size(), std::size_t{1});
+        QCOMPARE(annonces()[0].joueur, 1);
+        QCOMPARE(annonces()[0].coups, 3);
+        p_.reset();
+    }
+
+    void autreCibleIdentiqueRelanceLaRecherche()
+    {
+        // Revue : pile vide, « autre cible » rend la même cible ; l'IA doit chercher et annoncer de nouveau.
+        demarrer(positionDeTest(), nullptr, {pileDeTest()[0]});
+        avancerA(10000);
+        QCOMPARE(annonces().size(), std::size_t{1});
+        p_->mettreEnPause();
+        p_->reprendre(false);
+        QCOMPARE(p_->phase(), QString("reflexion"));
+        QVERIFY(annonces().empty());
+        avancerA(19999);
+        QVERIFY(annonces().empty());
+        avancerA(20000);
+        QCOMPARE(annonces().size(), std::size_t{1});
+        QCOMPARE(annonces()[0].joueur, 1);
+    }
+
+    void iaPasFinieATemps()
+    {
+        // Décision 20 : « Pas de solution trouvée à temps ».
+        SolveurManuel manuel;
+        demarrer(positionDeTest(), &manuel);
+        QVERIFY(!p_->ia()->horsTemps());
+        annonce("9");
+        avancerA(60000);
+        QCOMPARE(p_->phase(), QString("demonstration"));
+        QVERIFY(etatIA().value("horsTemps").toBool());
+        QVERIFY(p_->ia()->horsTemps());
+        QVERIFY(!etatIA().value("sansSolution").toBool());
+        p_.reset();
+    }
+
+    void verdictApresReponseTardiveDuSolveur()
+    {
+        // Revue : un vrai solveur peut répondre après le début du résultat ; le verdict doit être signalé.
+        SolveurManuel manuel;
+        demarrer(positionDeTest(), &manuel);
+        annonce("3");
+        avancerA(60000);
+        p_->setRobotSelectionne("R");
+        p_->deplacer("E");
+        p_->deplacer("S");
+        p_->deplacer("O");
+        QCOMPARE(p_->phase(), QString("resultat"));
+        QCOMPARE(p_->verdict(), QString());
+        QSignalSpy spy(p_.get(), &ModelePartie::etatChanged);
+        QVERIFY(!manuel.rappels.empty());
+        manuel.rappels.back()(Solution{recherchesDeTest()[0].solution.coups, true});
+        QCOMPARE(p_->verdict(), QString::fromUtf8("Optimal ✓"));
+        QVERIFY(spy.count() >= 1);
+        p_.reset();
     }
 
     void iaSansSolution()

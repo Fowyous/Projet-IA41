@@ -29,7 +29,8 @@ ColumnLayout {
     }
     Text {
         visible: !panneau.ia.escalierVisible
-        text: qsTr("L'escalier de sa recherche s'affichera quand l'IA aura annoncé.")
+        text: panneau.ia.horsTemps ? qsTr("Pas de solution trouvée à temps.")
+                                   : qsTr("L'escalier de sa recherche s'affichera quand l'IA aura annoncé.")
         color: Theme.encre; font.pixelSize: 13
         wrapMode: Text.WordWrap
         Layout.fillWidth: true
