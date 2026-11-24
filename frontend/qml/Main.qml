@@ -48,7 +48,14 @@ ApplicationWindow {
         id: accueil
         EcranAccueil {
             partie: fenetre.partie
-            onEntreJoueurs: pile.push(preparationEcran)
+            onEntreJoueurs: {
+                fenetre.preparation.preparerPour(false)
+                pile.push(preparationEcran)
+            }
+            onContreIA: {
+                fenetre.preparation.preparerPour(true)
+                pile.push(preparationEcran)
+            }
             onQuitter: Qt.quit()
         }
     }
@@ -61,7 +68,8 @@ ApplicationWindow {
             onLancer: {
                 fenetre.preparation.memoriser()
                 fenetre.partie.nouvellePartie(fenetre.preparation.prenoms(), fenetre.preparation.touches(),
-                                              fenetre.preparation.chrono, fenetre.preparation.ciblesPourGagner)
+                                              fenetre.preparation.chrono, fenetre.preparation.ciblesPourGagner,
+                                              fenetre.preparation.niveaux())
                 pile.push(partieEcran)
             }
         }
@@ -71,7 +79,10 @@ ApplicationWindow {
         id: partieEcran
         EcranPartie {
             partie: fenetre.partie
-            onQuitter: pile.pop(null)
+            onQuitter: {
+                fenetre.partie.quitterPartie()
+                pile.pop(null)
+            }
         }
     }
 
@@ -83,7 +94,8 @@ ApplicationWindow {
             onRejouer: {
                 pile.pop()
                 fenetre.partie.nouvellePartie(fenetre.preparation.prenoms(), fenetre.preparation.touches(),
-                                              fenetre.preparation.chrono, fenetre.preparation.ciblesPourGagner)
+                                              fenetre.preparation.chrono, fenetre.preparation.ciblesPourGagner,
+                                              fenetre.preparation.niveaux())
             }
         }
     }

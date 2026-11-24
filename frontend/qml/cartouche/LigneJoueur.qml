@@ -14,6 +14,12 @@ Rectangle {
     required property int rang
     required property string saisie
     required property bool demontre
+    required property bool estIA
+    property var etatIA: ({})                 // {cherche, explorees, sansSolution} (ModeleIA.etats)
+
+    readonly property string texteIA: !estIA ? ""
+        : etatIA.cherche ? qsTr("réfléchit… · %1 positions").arg(Number(etatIA.explorees).toLocaleString(Qt.locale("fr_FR"), 'f', 0))
+        : etatIA.sansSolution ? qsTr("pas de solution trouvée") : ""
     signal choisi(int joueur)
 
     implicitHeight: 48
@@ -30,15 +36,27 @@ Rectangle {
             color: Theme.papier; border.color: Theme.encre; border.width: 2
             Text {
                 anchors.centerIn: parent
-                text: ligne.touche
+                text: ligne.estIA ? "⚙" : ligne.touche
                 color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 16
             }
         }
-        Text {
-            text: ligne.prenom
-            color: Theme.encre; font.pixelSize: 17
-            elide: Text.ElideRight
+        ColumnLayout {
             Layout.fillWidth: true
+            spacing: 0
+            Text {
+                text: ligne.prenom
+                color: Theme.encre; font.pixelSize: 17
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
+            Text {
+                objectName: "etatIA" + ligne.index
+                visible: ligne.texteIA !== ""
+                text: ligne.texteIA
+                color: Theme.encre; font.pixelSize: 12; opacity: 0.75
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
         }
         Text {
             // Cibles gagnées : un carré plein par cible.

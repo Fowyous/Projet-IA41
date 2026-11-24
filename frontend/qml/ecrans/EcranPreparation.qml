@@ -165,6 +165,8 @@ Item {
                                     required property string prenom
                                     required property string touche
                                     required property string erreur
+                                    required property bool estIA
+                                    required property string niveau
                                     Layout.fillWidth: true
                                     spacing: 2
 
@@ -172,8 +174,42 @@ Item {
                                         Layout.fillWidth: true
                                         spacing: 8
                                         // La touche se choisit en appuyant dessus.
+                                        Rectangle {   // une IA n'a pas de touche
+                                            visible: ligne.estIA
+                                            implicitWidth: 40; implicitHeight: 38
+                                            color: Theme.papier; border.color: Theme.encre; border.width: 2; radius: 4
+                                            Text {
+                                                anchors.centerIn: parent
+                                                text: "⚙"
+                                                color: Theme.encre; font.pixelSize: 18
+                                            }
+                                        }
+                                        RowLayout {   // niveau de l'IA (décision 22)
+                                            visible: ligne.estIA
+                                            Layout.fillWidth: true
+                                            Text {
+                                                text: qsTr("IA")
+                                                color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 16
+                                            }
+                                            Choix {
+                                                text: qsTr("Facile")
+                                                checked: ligne.niveau === "facile"
+                                                onClicked: ecran.preparation.setNiveau(ligne.index, "facile")
+                                            }
+                                            Choix {
+                                                text: qsTr("Moyen")
+                                                checked: ligne.niveau === "moyen"
+                                                onClicked: ecran.preparation.setNiveau(ligne.index, "moyen")
+                                            }
+                                            Choix {
+                                                text: qsTr("Difficile")
+                                                checked: ligne.niveau === "difficile"
+                                                onClicked: ecran.preparation.setNiveau(ligne.index, "difficile")
+                                            }
+                                        }
                                         Rectangle {
                                             id: capture
+                                            visible: !ligne.estIA
                                             objectName: "touche" + ligne.index
                                             implicitWidth: 40; implicitHeight: 38
                                             color: activeFocus ? Theme.accent : Theme.papier
@@ -196,6 +232,7 @@ Item {
                                         TextField {
                                             id: champPrenom
                                             objectName: "prenom" + ligne.index
+                                            visible: !ligne.estIA
                                             Layout.fillWidth: true
                                             placeholderText: qsTr("Prénom")
                                             text: ligne.prenom
@@ -221,10 +258,19 @@ Item {
                             }
                         }
                     }
-                    Bouton {
-                        text: qsTr("+ Ajouter un joueur")
-                        enabled: ecran.preparation.peutAjouter
-                        onClicked: ecran.preparation.ajouterJoueur()
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Bouton {
+                            text: qsTr("+ Ajouter un joueur")
+                            enabled: ecran.preparation.peutAjouter
+                            onClicked: ecran.preparation.ajouterJoueur()
+                        }
+                        Bouton {
+                            text: qsTr("+ Ajouter une IA")
+                            enabled: ecran.preparation.peutAjouter
+                            onClicked: ecran.preparation.ajouterIA()
+                        }
                     }
                 }
             }

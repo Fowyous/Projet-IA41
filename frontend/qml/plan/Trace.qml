@@ -4,7 +4,7 @@ import QtQuick.Shapes
 
 // Solution tracée en cotes numérotées (décision 16) : un trait par coup, dans la couleur du robot,
 // doublé d'un liseré d'encre, flèche à l'arrivée ; les numéros sont dessinés après tous les traits.
-// Le tracé progressif « l'IA trace son plan » viendra avec la tranche 2.
+// « L'IA trace son plan » (décision 17.1) : quand le tracé devient actif, les cotes apparaissent une à une.
 Item {
     id: trace
 
@@ -12,6 +12,16 @@ Item {
     required property real tailleCase
 
     readonly property real trait: Math.max(2, tailleCase * 0.08)
+    property bool actif: true
+    property int dessines: 0                    // nombre de cotes déjà tracées
+
+    onActifChanged: dessines = 0
+    Timer {
+        interval: 300
+        repeat: true
+        running: trace.actif && trace.dessines < trace.solution.length
+        onTriggered: trace.dessines++
+    }
 
     function centre(c) {
         return Qt.point((c.colonne + 0.5) * tailleCase, (c.ligne + 0.5) * tailleCase)
@@ -29,6 +39,7 @@ Item {
             readonly property color teinte: Theme.couleurRobot(modelData.lettre)
 
             anchors.fill: parent
+            visible: modelData.numero <= trace.dessines
             preferredRendererType: Shape.CurveRenderer
 
             // Liseré d'encre sous le trait de couleur.
@@ -75,6 +86,7 @@ Item {
             required property var modelData
             readonly property point a: trace.centre(modelData.depart)
             readonly property point b: trace.centre(modelData.arrivee)
+            visible: modelData.numero <= trace.dessines
             width: trace.tailleCase * 0.5
             height: width
             radius: width / 2

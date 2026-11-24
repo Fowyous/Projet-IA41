@@ -15,8 +15,8 @@ Rectangle {
     color: Theme.fond                     // opaque : les robots ne se voient plus
     onVisibleChanged: {
         confirmerQuitter = false
-        if (visible)
-            reprendreBouton.forceActiveFocus(Qt.TabFocusReason)   // focus visible : Entrée, Tab, Échap
+        if (visible)   // focus visible : Entrée, Tab, Échap ; contre l'IA, « autre cible » par défaut (décision 28)
+            (partie.ia.actif && choixDeCible ? autreCibleBouton : reprendreBouton).forceActiveFocus(Qt.TabFocusReason)
     }
 
     readonly property bool choixDeCible: partie.phase === "reflexion" || partie.phase === "sablier"
@@ -61,6 +61,7 @@ Rectangle {
                 onClicked: pause.partie.reprendre(true)
             }
             Bouton {
+                id: autreCibleBouton
                 visible: pause.choixDeCible
                 text: qsTr("Rejouer avec une autre cible")
                 Layout.fillWidth: true

@@ -80,9 +80,13 @@ Item {
                 couleur: Theme.couleurRobot(ecran.partie.cible.lettre)
             }
 
-            // La solution de l'IA (tranche 2), au-dessus des cibles et sous les robots.
+            // La solution de l'IA, au-dessus des cibles et sous les robots ; seulement au résultat,
+            // sinon elle donnerait la réponse.
             Trace {
+                objectName: "traceIA"
                 anchors.fill: parent
+                visible: ecran.partie.phase === "resultat" && ecran.partie.solution.length > 0
+                actif: visible
                 solution: ecran.partie.solution
                 tailleCase: planche.tailleCase
             }
@@ -160,7 +164,9 @@ Item {
                         Repeater {
                             model: ecran.partie.joueurs
                             delegate: LigneJoueur {
+                                id: lj
                                 Layout.fillWidth: true
+                                etatIA: ecran.partie.ia.etats[lj.index] ?? ({})
                                 onChoisi: (j) => {
                                     ecran.partie.ouvrirSaisie(j)
                                     ecran.joueurPave = j
@@ -170,6 +176,11 @@ Item {
                         }
 
                         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.encre; opacity: 0.4 }
+
+                        PanneauIA {
+                            ia: ecran.partie.ia
+                            Layout.fillWidth: true
+                        }
 
                         Text {
                             visible: ecran.partie.phase === "demonstration"
@@ -182,7 +193,7 @@ Item {
                             coups: ecran.partie.nomenclature
                         }
 
-                        // Résultat de la manche (décision 19) ; le tracé de l'IA viendra avec la tranche 2.
+                        // Résultat de la manche (décisions 19 et 20).
                         Rectangle {
                             visible: ecran.partie.phase === "resultat"
                             Layout.fillWidth: true
@@ -201,6 +212,12 @@ Item {
                                                                              .arg(ecran.partie.nombreCoups)
                                       : qsTr("PERSONNE N'A RÉUSSI · la cible retourne dans la pile")
                             }
+                        }
+                        Text {
+                            objectName: "verdict"
+                            visible: ecran.partie.verdict !== ""
+                            text: ecran.partie.verdict
+                            color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 18
                         }
 
                         Text {

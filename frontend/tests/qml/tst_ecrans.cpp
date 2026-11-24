@@ -98,6 +98,29 @@ class TestEcrans : public QObject {
 
     void touche(Qt::Key code) { QTest::keyClick(fenetre_.get(), code); }
 
+    // Fait avancer le temps de partie et celui du faux solveur ensemble.
+    void avancerA(std::int64_t ms)
+    {
+        t_ = ms;
+        temps_.avancerA(ms);
+        partie_->actualiser();
+    }
+
+    void partieContreIA()
+    {
+        partie_->nouvellePartie({"Alice", QString::fromUtf8("IA · moyen")}, {"S", ""}, "classique", 0, {"", "moyen"});
+    }
+
+    // Marches de l'escalier visibles à l'écran.
+    int marchesVisibles()
+    {
+        int n = 0;
+        for (int i = 0; i < 20; ++i)
+            if (QQuickItem* m = trouver(ecran_, QString("marche%1").arg(i)); m && m->isVisible())
+                ++n;
+        return n;
+    }
+
     void texte(const QString& s)
     {
         for (QChar c : s)
@@ -116,6 +139,7 @@ private slots:
     {
         avertissements.clear();
         t_ = 0;
+        temps_ = PlanificateurManuel{};
         jeu_ = std::make_unique<rr::FausseLogique>(rr::positionDeTest(), rr::pileDeTest(), [this] { return t_; });
         partie_ = std::make_unique<ModelePartie>(*jeu_, solveur_, false);
         preparation_ = std::make_unique<ModelePreparation>();
@@ -227,11 +251,16 @@ private slots:
         QTest::addColumn<QSize>("taille");
         QTest::addColumn<int>("joueurs");
         QTest::addColumn<bool>("demonstration");
-        for (QSize t : {QSize(800, 600), QSize(1280, 800)})
+        QTest::addColumn<int>("ia");
+        for (QSize t : {QSize(800, 600), QSize(1280, 800)}) {
             for (int n : {2, 8})
                 for (bool d : {false, true})
                     QTest::addRow("%dx%d, %d joueurs, %s", t.width(), t.height(), n, d ? "demonstration" : "pave")
-                        << t << n << d;
+                        << t << n << d << 0;
+            // Avec des IA : après leur annonce, l'escalier est affiché (le cas le plus haut).
+            QTest::addRow("%dx%d, 1 humain et 1 IA", t.width(), t.height()) << t << 2 << false << 1;
+            QTest::addRow("%dx%d, 2 humains et 6 IA", t.width(), t.height()) << t << 8 << false << 6;
+        }
     }
 
     void cartoucheResteDansLaFenetre()
@@ -239,12 +268,15 @@ private slots:
         QFETCH(QSize, taille);
         QFETCH(int, joueurs);
         QFETCH(bool, demonstration);
-        QStringList prenoms, touches;
+        QFETCH(int, ia);
+        QStringList prenoms, touches, niveaux;
         for (int i = 0; i < joueurs; ++i) {
-            prenoms << QString("Joueur %1").arg(i + 1);
-            touches << QString(QChar('A' + i));
+            const bool estIA = i >= joueurs - ia;
+            prenoms << (estIA ? QString::fromUtf8("IA %1 · difficile").arg(i) : QString("Joueur %1").arg(i + 1));
+            touches << (estIA ? QString() : QString(QChar('A' + i)));
+            niveaux << (estIA ? QString("difficile") : QString());
         }
-        partie_->nouvellePartie(prenoms, touches, "classique", 0);
+        partie_->nouvellePartie(prenoms, touches, "classique", 0, niveaux);
         fenetre_->resize(taille);
         ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
         QVERIFY(ecran_);
@@ -258,6 +290,9 @@ private slots:
             for (int i = 0; i < 8; ++i)
                 partie_->deplacer(i % 2 == 0 ? "E" : "O");
             QCOMPARE(partie_->phase(), QString("demonstration"));
+        } else if (ia > 0) {
+            avancerA(4000);                          // les IA difficiles annoncent : l'escalier s'affiche
+            QTRY_VERIFY(marchesVisibles() > 0);
         } else {
             partie_->ouvrirSaisie(0);
             ecran_->setProperty("joueurPave", 0);
@@ -286,6 +321,99 @@ private slots:
         // Le clavier revient au jeu : la touche d'Alice ouvre sa saisie.
         QTest::keyClick(fenetre_.get(), Qt::Key_S, Qt::NoModifier);
         QCOMPARE(partie_->saisiesOuvertes(), QList<int>{0});
+    }
+
+    void contreIAOuvreLaPreparationAvecUneIA()
+    {
+        QQmlApplicationEngine moteur;
+        moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"preparation", QVariant::fromValue(preparation_.get())}});
+        moteur.loadFromModule("RasendeRoboter", "Main");
+        auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
+        QVERIFY(fenetre);
+        fenetre->requestActivate();
+        QVERIFY(QTest::qWaitForWindowExposed(fenetre));
+        QTest::keyClick(fenetre, Qt::Key_Tab);
+        QTest::keyClick(fenetre, Qt::Key_Return);
+        QTRY_VERIFY(trouver(fenetre->contentItem(), "ecranPreparation"));
+        QVERIFY(preparation_->niveaux().contains("moyen"));
+    }
+
+    void ligneIAReflechit()
+    {
+        partieContreIA();
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        avancerA(5000);
+        QQuickItem* etat = trouver(ecran_, "etatIA1");
+        QVERIFY(etat);
+        QVERIFY(etat->isVisible());
+        QVERIFY2(etat->property("text").toString().startsWith(QString::fromUtf8("réfléchit…")),
+                 qPrintable(etat->property("text").toString()));
+        QQuickItem* humain = trouver(ecran_, "etatIA0");
+        QVERIFY(!humain || !humain->isVisible());
+    }
+
+    void escalierCacheAvantAnnonceALEcran()
+    {
+        partieContreIA();
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        QQuickItem* panneau = trouver(ecran_, "panneauIA");
+        QVERIFY(panneau);
+        QVERIFY(panneau->isVisible());
+        avancerA(5000);
+        QCOMPARE(marchesVisibles(), 0);
+        avancerA(10000);
+        QTRY_COMPARE(marchesVisibles(), 3);
+    }
+
+    void panneauIAAbsentSansIA()
+    {
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        QQuickItem* panneau = trouver(ecran_, "panneauIA");
+        QVERIFY(!panneau || !panneau->isVisible());
+    }
+
+    void pauseContreIAProposeAutreCible()
+    {
+        partieContreIA();
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        const QVariantMap avant = partie_->cible();
+        touche(Qt::Key_Escape);
+        QVERIFY(partie_->enPause());
+        touche(Qt::Key_Return); // focus initial : « Rejouer avec une autre cible » (décision 28)
+        QVERIFY(!partie_->enPause());
+        QVERIFY(partie_->cible() != avant);
+    }
+
+    void verdictEtTraceAuResultat()
+    {
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        QQuickItem* trace = trouver(ecran_, "traceIA");
+        QVERIFY(trace);
+        QVERIFY(!trace->isVisible());               // jamais avant le résultat : ce serait la réponse
+        touche(Qt::Key_S);
+        touche(Qt::Key_3);
+        touche(Qt::Key_Return);
+        avancerA(60000);
+        touche(Qt::Key_R);
+        touche(Qt::Key_Right);
+        touche(Qt::Key_Down);
+        touche(Qt::Key_Left);
+        QCOMPARE(partie_->phase(), QString("resultat"));
+        QQuickItem* verdict = trouver(ecran_, "verdict");
+        QVERIFY(verdict);
+        QVERIFY(verdict->isVisible());
+        QCOMPARE(verdict->property("text").toString(), QString::fromUtf8("Optimal ✓"));
+        QVERIFY(trace->isVisible());
+        QCOMPARE(trace->property("dessines").toInt(), 0);
+        QTRY_COMPARE(trace->property("dessines").toInt(), 3); // une cote toutes les 300 ms
     }
 
     void pauseBloqueLesClics()

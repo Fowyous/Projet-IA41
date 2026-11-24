@@ -62,6 +62,7 @@ qt_add_qml_module(rr_presentation
         qml/cartouche/LigneJoueur.qml
         qml/cartouche/PaveChiffres.qml
         qml/cartouche/Nomenclature.qml
+        qml/cartouche/PanneauIA.qml
         qml/ecrans/EcranFinPartie.qml
         qml/ecrans/Pause.qml
     SOURCES
