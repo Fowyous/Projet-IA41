@@ -7,6 +7,7 @@
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
 #include "presentation/modele_joueurs.hpp"
 #include "presentation/modele_partie.hpp"
+#include "presentation/modele_robots.hpp"
 
 using namespace rr;
 
@@ -42,6 +43,63 @@ private slots:
         jeu_ = std::make_unique<FausseLogique>(positionDeTest(), pileDeTest(), [this] { return t_; });
         p_ = std::make_unique<ModelePartie>(*jeu_, solveur_, false);
         p_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+    }
+
+    // Sens du dernier déplacement d'un robot (décisions 13 et 39), "" si absent.
+    QString sens(const QString& lettre)
+    {
+        ModeleRobots* r = p_->robots();
+        for (int i = 0; i < r->rowCount(); ++i)
+            if (r->data(r->index(i), ModeleRobots::Lettre).toString() == lettre)
+                return r->data(r->index(i), ModeleRobots::Sens).toString();
+        return {};
+    }
+
+    void enDemonstration()
+    {
+        annonce(Qt::Key_S, "s", "5");
+        t_ = 61000;
+        p_->actualiser();
+        QCOMPARE(p_->phase(), QString("demonstration"));
+    }
+
+    void sensParDefautNord()
+    {
+        for (const char* l : {"R", "V", "B", "J"})
+            QCOMPARE(sens(l), QString("N"));
+    }
+
+    void sensSuitLeDernierCoup()
+    {
+        enDemonstration();
+        touche(Qt::Key_R, "r");
+        touche(Qt::Key_Right, "");
+        QCOMPARE(sens("R"), QString("E"));
+        touche(Qt::Key_Down, "");
+        QCOMPARE(sens("R"), QString("S"));
+        QCOMPARE(sens("V"), QString("N"));
+    }
+
+    void sensGardeApresRetour()
+    {
+        enDemonstration();
+        touche(Qt::Key_R, "r");
+        touche(Qt::Key_Right, "");
+        touche(Qt::Key_Down, "");
+        p_->abandonner(); // échec : les robots reviennent à leur place
+        QCOMPARE(sens("R"), QString("S"));
+    }
+
+    void sensGardeEntreLesManches()
+    {
+        enDemonstration();
+        touche(Qt::Key_R, "r");
+        touche(Qt::Key_Right, "");
+        touche(Qt::Key_Down, "");
+        touche(Qt::Key_Left, ""); // réussi en 3
+        QCOMPARE(p_->phase(), QString("resultat"));
+        p_->mancheSuivante();
+        QCOMPARE(sens("R"), QString("O"));
     }
 
     void nouvellePartieRemplitLesJoueurs()

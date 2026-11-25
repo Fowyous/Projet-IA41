@@ -91,6 +91,7 @@ void ModelePartie::deplacer(const QString& direction)
     const auto dep = jeu_.deplacer({*rr::couleurDepuisLettre(selection_[0].toLatin1()), *d});
     if (!dep)
         return;
+    robots_.orienter(dep->robot, dep->direction); // l'œil capteur regarde le sens du dernier coup
     if (!enPartie_) {
         ++nombreCoups_;
         robots_.mettreAJour(jeu_.etat().robots);

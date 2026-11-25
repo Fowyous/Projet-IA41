@@ -9,6 +9,7 @@
 #include "presentation/modele_ia.hpp"
 #include "presentation/modele_joueurs.hpp"
 #include "presentation/modele_partie.hpp"
+#include "presentation/modele_robots.hpp"
 
 using namespace rr;
 
@@ -274,6 +275,17 @@ private slots:
         QCOMPARE(p_->phase(), QString("resultat"));
         QCOMPARE(p_->gagnant(), 1);
         QCOMPARE(p_->nomenclature().size(), 3);
+    }
+
+    void iaOrienteSesRobots()
+    {
+        demarrer();
+        avancerA(10000);
+        avancerA(70000);
+        avancerA(70700); // premier coup de l'IA : R Est
+        ModeleRobots* r = p_->robots();
+        QCOMPARE(r->data(r->index(0), ModeleRobots::Lettre).toString(), QString("R"));
+        QCOMPARE(r->data(r->index(0), ModeleRobots::Sens).toString(), QString("E"));
     }
 
     void clavierInactifPendantDemoIA()

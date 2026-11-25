@@ -14,13 +14,14 @@ QVariant ModeleRobots::data(const QModelIndex& index, int role) const
     case Lettre: return QString(QChar(rr::lettre(r.couleur)));
     case Colonne: return r.position.colonne;
     case Ligne: return r.position.ligne;
+    case Sens: return QString(QChar(sens_[static_cast<std::size_t>(index.row())]));
     default: return {};
     }
 }
 
 QHash<int, QByteArray> ModeleRobots::roleNames() const
 {
-    return {{Lettre, "lettre"}, {Colonne, "colonne"}, {Ligne, "ligne"}};
+    return {{Lettre, "lettre"}, {Colonne, "colonne"}, {Ligne, "ligne"}, {Sens, "sens"}};
 }
 
 void ModeleRobots::mettreAJour(const std::vector<rr::Robot>& robots)
@@ -28,6 +29,7 @@ void ModeleRobots::mettreAJour(const std::vector<rr::Robot>& robots)
     if (robots.size() != robots_.size()) {
         beginResetModel();
         robots_ = robots;
+        sens_.assign(robots.size(), 'N');
         endResetModel();
         return;
     }
@@ -38,4 +40,14 @@ void ModeleRobots::mettreAJour(const std::vector<rr::Robot>& robots)
         const QModelIndex idx = index(static_cast<int>(i));
         emit dataChanged(idx, idx, {Lettre, Colonne, Ligne});
     }
+}
+
+void ModeleRobots::orienter(rr::Couleur robot, rr::Direction sens)
+{
+    for (std::size_t i = 0; i < robots_.size(); ++i)
+        if (robots_[i].couleur == robot && sens_[i] != rr::lettre(sens)) {
+            sens_[i] = rr::lettre(sens);
+            const QModelIndex idx = index(static_cast<int>(i));
+            emit dataChanged(idx, idx, {Sens});
+        }
 }

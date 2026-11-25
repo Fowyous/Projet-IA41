@@ -386,6 +386,18 @@ private slots:
         }
     }
 
+    void atelierPlacementNeChangePasLeSens()
+    {
+        ModeleRobots* r = a_->robots();
+        QVERIFY(a_->placerRobot("V", 0, 15));
+        for (int i = 0; i < r->rowCount(); ++i)
+            QCOMPARE(r->data(r->index(i), ModeleRobots::Sens).toString(), QString("N"));
+        a_->tirer("2013");
+        QCOMPARE(r->rowCount(), 5);
+        for (int i = 0; i < r->rowCount(); ++i)
+            QCOMPARE(r->data(r->index(i), ModeleRobots::Sens).toString(), QString("N"));
+    }
+
     void toucheIgnoreeSansRobot()
     {
         QVERIFY(!a_->toucheAppuyee(Qt::Key_Left, ""));
