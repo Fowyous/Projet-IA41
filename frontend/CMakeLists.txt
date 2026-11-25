@@ -59,6 +59,12 @@ qt_add_qml_module(rr_presentation
         qml/plan/Robot.qml
         qml/plan/Trace.qml
         qml/plan/Diagonales.qml
+        qml/plan/robots/Radar.qml
+        qml/plan/robots/Verin.qml
+        qml/plan/robots/Boussole.qml
+        qml/plan/robots/Jauge.qml
+        qml/plan/robots/Nadir.qml
+        qml/plan/robots/Oeil.qml
         qml/ecrans/EcranPartie.qml
         qml/ecrans/EcranAccueil.qml
         qml/ecrans/EcranPreparation.qml

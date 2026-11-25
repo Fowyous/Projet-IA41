@@ -1,8 +1,10 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
+import "robots"
 
-// Robot du squelette : disque plat cerclé d'encre, lettre au centre.
-// Les dessins SVG des robots viendront dans une tranche suivante (décision 14).
+// Un robot sur le plateau (décisions 13, 14, 39) : sa silhouette d'engin d'exploration vue de dessus,
+// toujours dans le même sens, sa lettre droite, et l'œil capteur du côté de son dernier déplacement.
 Item {
     id: robot
 
@@ -10,6 +12,7 @@ Item {
     required property int colonne
     required property int ligne
     required property real tailleCase
+    required property string sens                 // dernier déplacement : "N", "E", "S", "O" (rôle du modèle)
     property bool selectionne: false
     property bool deplacable: false               // Atelier : glisser-déposer (décision 37)
     property point decalage: Qt.point(0, 0)       // pendant le glisser
@@ -18,6 +21,7 @@ Item {
 
     // Robot sélectionné : cadre en pointillés autour de sa case (décision 16).
     Shape {
+        objectName: "cadre"
         visible: robot.selectionne
         anchors.fill: parent
         ShapePath {
@@ -44,23 +48,42 @@ Item {
     Behavior on x { enabled: !robot.deposeEnCours; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
     Behavior on y { enabled: !robot.deposeEnCours; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
-    Rectangle {
-        anchors.centerIn: parent
-        width: robot.tailleCase * 0.72
-        height: width
-        radius: width / 2
-        color: Theme.couleurRobot(robot.lettre)
-        border.color: Theme.encre
-        border.width: Math.max(1.5, robot.tailleCase * 0.05)
+    // La silhouette propre à chaque robot.
+    Component { id: radar; Radar { tailleCase: robot.tailleCase; teinte: Theme.couleurRobot("R") } }
+    Component { id: verin; Verin { tailleCase: robot.tailleCase; teinte: Theme.couleurRobot("V") } }
+    Component { id: boussole; Boussole { tailleCase: robot.tailleCase; teinte: Theme.couleurRobot("B") } }
+    Component { id: jauge; Jauge { tailleCase: robot.tailleCase; teinte: Theme.couleurRobot("J") } }
+    Component { id: nadir; Nadir { tailleCase: robot.tailleCase; teinte: Theme.couleurRobot("N") } }
+    Loader {
+        id: silhouette
+        sourceComponent: ({R: radar, V: verin, B: boussole, J: jauge, N: nadir})[robot.lettre] ?? null
+    }
 
-        Text {
-            anchors.centerIn: parent
-            text: robot.lettre
-            color: Theme.couleurLettre(robot.lettre)
-            font.family: Theme.lettrage
-            font.bold: true
-            font.pixelSize: robot.tailleCase * 0.4
-        }
+    // La lettre, imprimée sur le corps, toujours droite.
+    Text {
+        objectName: "lettreRobot"
+        // Centre du corps de chaque silhouette, en fraction de la case.
+        readonly property var fraction: ({R: [0.47, 0.58], V: [0.5, 0.5], B: [0.5, 0.53], J: [0.5, 0.62], N: [0.5, 0.5]})[robot.lettre]
+                                        ?? [0.5, 0.5]
+        readonly property point centre: Qt.point(fraction[0] * robot.width, fraction[1] * robot.height)
+        x: centre.x - width / 2
+        y: centre.y - height / 2
+        text: robot.lettre
+        color: Theme.couleurLettre(robot.lettre)
+        font.family: Theme.lettrage
+        font.bold: true
+        font.pixelSize: Math.ceil(robot.tailleCase * 0.38)
+    }
+
+    // L'œil capteur, au milieu du bord du côté du dernier déplacement.
+    Oeil {
+        sens: robot.sens
+        tailleCase: robot.tailleCase
+        readonly property real marge: 0.08 * robot.tailleCase
+        x: robot.sens === "E" ? robot.width - width - marge
+         : robot.sens === "O" ? marge : (robot.width - width) / 2
+        y: robot.sens === "S" ? robot.height - height - marge
+         : (robot.sens === "E" || robot.sens === "O") ? (robot.height - height) / 2 : marge
     }
 
     // Prise exclusive : le clic sur un robot ne descend pas jusqu'à la case en dessous (Atelier).

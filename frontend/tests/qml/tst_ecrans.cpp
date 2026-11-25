@@ -4,6 +4,7 @@
 #include <QQmlComponent>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QFont>
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QSettings>
@@ -736,6 +737,98 @@ private slots:
         QVERIFY(numero);
         const QPointF centre = numero->mapToItem(ecran_, {numero->width() / 2, numero->height() / 2});
         QVERIFY2(qAbs(centre.x() - 50) < 1 && qAbs(centre.y() - 10) < 1, "numéro hors du milieu du premier segment");
+    }
+
+    // --- Les 5 robots dessinés (décisions 13, 14, 39) ---
+
+    QQuickItem* partieChargee(QSize taille = QSize(1280, 800))
+    {
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        fenetre_->resize(taille);
+        QQuickItem* e = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QTest::qWait(400); // les robots finissent de glisser à leur place
+        return e;
+    }
+
+    void chaqueRobotSaSilhouette()
+    {
+        ecran_ = partieChargee();
+        QVERIFY(ecran_);
+        for (const char* l : {"R", "V", "B", "J"}) {
+            QQuickItem* robot = trouver(ecran_, QString("robot") + l);
+            QVERIFY(robot);
+            for (const char* autre : {"R", "V", "B", "J", "N"}) {
+                QQuickItem* s = trouver(robot, QString("silhouette") + autre);
+                if (QString(autre) == l)
+                    QVERIFY2(s && s->isVisible(), l);
+                else
+                    QVERIFY2(!s || !s->isVisible(), qPrintable(QString(l) + " dessine " + autre));
+            }
+        }
+    }
+
+    void nadirDessine()
+    {
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        atelier_->tirer("2013");
+        QTRY_VERIFY(trouver(ecran_, "robotN"));
+        QQuickItem* s = trouver(trouver(ecran_, "robotN"), "silhouetteN");
+        QVERIFY(s && s->isVisible());
+        atelier_->tirer("1999");
+        QTRY_VERIFY(!trouver(ecran_, "robotN"));
+    }
+
+    void oeilDuCoteDuSens()
+    {
+        ecran_ = partieChargee();
+        QVERIFY(ecran_);
+        auto centre = [](QQuickItem* i) { return i->mapToScene({i->width() / 2, i->height() / 2}); };
+        QQuickItem* robot = trouver(ecran_, "robotR");
+        QQuickItem* oeil = trouver(robot, "oeil");
+        QVERIFY(oeil);
+        const qreal t = robot->width();
+        QVERIFY2(centre(oeil).y() < centre(robot).y() - 0.25 * t, "au départ, l'œil regarde vers le haut");
+        touche(Qt::Key_S);
+        touche(Qt::Key_5);
+        touche(Qt::Key_Return);
+        avancerA(61000);
+        touche(Qt::Key_R);
+        touche(Qt::Key_Right);
+        QTest::qWait(400);
+        robot = trouver(ecran_, "robotR");
+        oeil = trouver(robot, "oeil");
+        QVERIFY2(centre(oeil).x() > centre(robot).x() + 0.25 * t, "après un coup vers l'est, l'œil est à droite");
+        QVERIFY(qAbs(centre(oeil).y() - centre(robot).y()) < 0.1 * t);
+    }
+
+    void robotsTiennentDansLaCase()
+    {
+        ecran_ = partieChargee(QSize(800, 600));
+        QVERIFY(ecran_);
+        for (const char* l : {"R", "V", "B", "J"}) {
+            QQuickItem* robot = trouver(ecran_, QString("robot") + l);
+            QVERIFY(robot);
+            QStringList fautes;
+            const QRectF cadre = robot->mapRectToScene(QRectF(0, 0, robot->width(), robot->height()));
+            for (QQuickItem* enfant : robot->childItems())
+                horsCadre(enfant, cadre, true, fautes);
+            QVERIFY2(fautes.isEmpty(), qPrintable(QString(l) + " : " + fautes.join('\n')));
+            QQuickItem* lettre = trouver(robot, "lettreRobot");
+            QVERIFY(lettre && lettre->isVisible());
+            QVERIFY2(lettre->property("font").value<QFont>().pixelSize() >= 0.36 * robot->width(), l);
+        }
+    }
+
+    void cadreDuRobotChoisi()
+    {
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        atelier_->choisirRobot("B");
+        QQuickItem* cadre = trouver(trouver(ecran_, "robotB"), "cadre");
+        QVERIFY(cadre && cadre->isVisible());
+        QQuickItem* autre = trouver(trouver(ecran_, "robotR"), "cadre");
+        QVERIFY(autre && !autre->isVisible());
     }
 
     void pauseBloqueLesClics()
