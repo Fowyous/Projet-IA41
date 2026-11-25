@@ -6,7 +6,15 @@ Column {
     id: nomenclature
 
     required property var coups          // [{numero, lettre, direction, arrivee}]
-    readonly property var largeurs: [40, 64, 52, 72]
+    readonly property var entetes: [qsTr("N°"), qsTr("ROBOT"), qsTr("SENS"), qsTr("ARRIVÉE")]
+    // Chaque colonne prend au moins la largeur de son en-tête, dans la langue choisie.
+    readonly property var largeurs: [40, 64, 52, 72].map((l, i) => Math.max(l, mesure.advanceWidth(entetes[i]) + 10))
+
+    FontMetrics {
+        id: mesure
+        font.family: Theme.lettrage
+        font.pixelSize: 12
+    }
 
     spacing: 2
 
@@ -29,7 +37,7 @@ Column {
     }
 
     Ligne {
-        textes: [qsTr("N°"), qsTr("ROBOT"), qsTr("SENS"), qsTr("ARRIVÉE")]
+        textes: nomenclature.entetes
         opaciteTexte: 0.6
         taille: 12
     }

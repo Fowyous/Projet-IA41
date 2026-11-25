@@ -860,6 +860,24 @@ private slots:
         QVERIFY(ia);
     }
 
+    void nomenclatureSansChevauchementEnAnglais()
+    {
+        // Vu sur les captures : « DIRECTION » débordait sur « ARRIVAL » (colonnes de largeur fixe).
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "en"));
+        ecran_ = charger("Nomenclature", {{"coups", QVariantList{}}});
+        QVERIFY(ecran_);
+        QList<QQuickItem*> entetes;
+        for (const char* t : {"No.", "ROBOT", "DIRECTION", "ARRIVAL"})
+            entetes << trouverTexte(ecran_, t);
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "fr"));
+        for (int i = 0; i < entetes.size(); ++i)
+            QVERIFY2(entetes[i], qPrintable(QString::number(i)));
+        for (int i = 0; i + 1 < entetes.size(); ++i) {
+            const qreal fin = entetes[i]->mapToScene({entetes[i]->property("contentWidth").toReal(), 0}).x();
+            QVERIFY2(fin <= entetes[i + 1]->mapToScene({0, 0}).x(), qPrintable(entetes[i]->property("text").toString()));
+        }
+    }
+
     void miseEnPageEnAnglais()
     {
         QVERIFY(installerTraduction(*QCoreApplication::instance(), "en"));
