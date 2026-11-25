@@ -6,6 +6,7 @@
 
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
+#include "presentation/langue.hpp"
 #include "presentation/modele_atelier.hpp"
 #include "presentation/modele_partie.hpp"
 #include "presentation/modele_preparation.hpp"
@@ -17,6 +18,8 @@ int main(int argc, char* argv[])
     QGuiApplication app(argc, argv);
     QCoreApplication::setOrganizationName("RasendeRoboter"); // dossier de données (bibliothèque de planches)
     QCoreApplication::setApplicationName("Frontend");
+    // Langue (décision 40) : --langue fr|en, sinon celle du système (français ou anglais), sinon le français.
+    installerTraduction(app, langueAuDemarrage(app.arguments(), QLocale::system()));
     QQuickStyle::setStyle("Basic");
 
     // Adaptateurs de développement (décision 32) ; la jonction réelle les remplacera.

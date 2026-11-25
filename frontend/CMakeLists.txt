@@ -4,8 +4,9 @@ project(RasendeRoboterFrontend LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2 Test)
-qt_standard_project_setup(REQUIRES 6.8)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2 Test LinguistTools)
+# Traduction (décision 40) : textes écrits en français, anglais traduit.
+qt_standard_project_setup(REQUIRES 6.8 I18N_SOURCE_LANGUAGE fr I18N_TRANSLATED_LANGUAGES en)
 enable_testing()
 
 # Les tests trouvent les DLL de Qt et de MinGW même lancés sans le préréglage CMake.
@@ -84,6 +85,7 @@ qt_add_qml_module(rr_presentation
         src/presentation/modele_ia.hpp src/presentation/modele_ia.cpp
         src/presentation/modele_atelier.hpp src/presentation/modele_atelier.cpp
         src/presentation/conversions.hpp
+        src/presentation/langue.hpp src/presentation/langue.cpp
         src/presentation/modele_joueurs.hpp src/presentation/modele_joueurs.cpp
         src/presentation/modele_preparation.hpp src/presentation/modele_preparation.cpp
 )
@@ -106,6 +108,9 @@ rr_ajouter_test(tst_modele_manche)
 qt_add_executable(tst_modele_preparation tests/presentation/tst_modele_preparation.cpp)
 target_link_libraries(tst_modele_preparation PRIVATE rr_presentation Qt6::Test)
 rr_ajouter_test(tst_modele_preparation)
+qt_add_executable(tst_traduction tests/presentation/tst_traduction.cpp)
+target_link_libraries(tst_traduction PRIVATE rr_presentation Qt6::Test)
+rr_ajouter_test(tst_traduction)
 qt_add_executable(tst_ecrans tests/qml/tst_ecrans.cpp)
 target_link_libraries(tst_ecrans PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique Qt6::Test)
 rr_ajouter_test(tst_ecrans)
@@ -115,3 +120,10 @@ set_property(TEST tst_ecrans APPEND PROPERTY ENVIRONMENT_MODIFICATION "QT_QPA_FO
 qt_add_executable(rasende_roboter src/app/main.cpp)
 target_link_libraries(rasende_roboter PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique)
 set_target_properties(rasende_roboter PROPERTIES WIN32_EXECUTABLE ON)
+
+# Traductions (décision 40) : update_translations met à jour le .ts (lupdate), release_translations produit
+# les .qm, intégrés dans l'application et le test sous :/i18n.
+qt_add_translations(TARGETS rasende_roboter tst_traduction
+    SOURCE_TARGETS rr_presentation
+    TS_FILE_DIR traductions
+    TS_FILE_BASE rasende_roboter)
