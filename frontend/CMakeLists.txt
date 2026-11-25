@@ -111,7 +111,8 @@ rr_ajouter_test(tst_modele_preparation)
 qt_add_executable(tst_traduction tests/presentation/tst_traduction.cpp)
 target_link_libraries(tst_traduction PRIVATE rr_presentation Qt6::Test)
 target_compile_definitions(tst_traduction PRIVATE RR_DOSSIER_QML="${CMAKE_CURRENT_SOURCE_DIR}/qml"
-    RR_FICHIER_TS_EN="${CMAKE_CURRENT_SOURCE_DIR}/traductions/rasende_roboter_en.ts")
+    RR_FICHIER_TS_EN="${CMAKE_CURRENT_SOURCE_DIR}/traductions/rasende_roboter_en.ts"
+    RR_DOSSIER_SRC="${CMAKE_CURRENT_SOURCE_DIR}/src")
 rr_ajouter_test(tst_traduction)
 qt_add_executable(tst_ecrans tests/qml/tst_ecrans.cpp)
 target_link_libraries(tst_ecrans PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique Qt6::Test)
@@ -128,4 +129,5 @@ set_target_properties(rasende_roboter PROPERTIES WIN32_EXECUTABLE ON)
 qt_add_translations(TARGETS rasende_roboter tst_traduction tst_modele_ia tst_modele_atelier tst_ecrans
     SOURCE_TARGETS rr_presentation
     TS_FILE_DIR traductions
-    TS_FILE_BASE rasende_roboter)
+    TS_FILE_BASE rasende_roboter
+    LUPDATE_OPTIONS -no-obsolete)

@@ -160,6 +160,7 @@ private slots:
 
     void cleanup()
     {
+        installerTraduction(*QCoreApplication::instance(), "fr"); // même si un test en anglais a échoué
         delete ecran_;
         ecran_ = nullptr;
         fenetre_.reset();
@@ -878,6 +879,28 @@ private slots:
         }
     }
 
+    // Textes tronqués (« … ») ou plus larges que leur boîte : invisibles pour horsCadre.
+    static void textesCoupes(QQuickItem* item, QStringList& fautes)
+    {
+        if (!item->isVisible() || item->opacity() <= 0)
+            return;
+        if (item->inherits("QQuickText")) {
+            const bool coupe = item->property("truncated").toBool();
+            const bool sansRetour = item->property("wrapMode").toInt() == 0;
+            // Une boîte plus étroite que le texte (le cas « DIRECTION ») ; un glyphe qui dépasse un peu sa propre
+            // boîte naturelle (la roue dentée) n'est pas un défaut.
+            const bool deborde = sansRetour && item->implicitWidth() > item->width() + 1;
+            if (coupe || deborde)
+                fautes << QString("texte coupé : \"%1\" (largeur %2, naturelle %3, coupé %4)")
+                              .arg(item->property("text").toString())
+                              .arg(item->width())
+                              .arg(item->implicitWidth())
+                              .arg(coupe);
+        }
+        for (QQuickItem* enfant : item->childItems())
+            textesCoupes(enfant, fautes);
+    }
+
     void miseEnPageEnAnglais()
     {
         QVERIFY(installerTraduction(*QCoreApplication::instance(), "en"));
@@ -886,26 +909,34 @@ private slots:
         fenetre_->resize(800, 600);
         preparation_->ajouterIA();
         ecran_ = charger("EcranPreparation", {{"preparation", QVariant::fromValue(preparation_.get())}});
-        if (ecran_) horsCadre(ecran_, cadre, true, fautes);
+        if (ecran_) { horsCadre(ecran_, cadre, true, fautes); textesCoupes(ecran_, fautes); }
         delete ecran_;
-        QStringList prenoms, touches, niveaux;
-        for (int i = 0; i < 8; ++i) {
-            prenoms << QString("Player %1").arg(i + 1);
-            touches << QString(QChar('A' + i));
-            niveaux << (i >= 6 ? QString("difficile") : QString());
-        }
-        partie_->nouvellePartie(prenoms, touches, "classique", 0, niveaux);
+        // Les vrais noms anglais des IA (« AI 1 · hard »).
+        for (int i = 0; i < 6; ++i)
+            preparation_->ajouterIA();
+        for (int i = 0; i < preparation_->rowCount(); ++i)
+            if (preparation_->niveaux().at(i).isEmpty()) {
+                preparation_->setPrenom(i, QString("Player %1").arg(i + 1));
+                preparation_->attribuerTouche(i, Qt::Key_A + i, QString(QChar('a' + i)));
+            } else {
+                preparation_->setNiveau(i, "difficile");
+            }
+        partie_->nouvellePartie(preparation_->prenoms(), preparation_->touches(), "classique", 0, preparation_->niveaux());
         ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
         avancerA(4000);
-        QTest::qWait(100);
-        if (QQuickItem* c = ecran_ ? trouver(ecran_, "cartouche") : nullptr)
+        QTRY_VERIFY(marchesVisibles() > 0); // l'escalier est bien affiché
+        QTest::qWait(100); // la mise en page de l'image suivante (passages à la ligne, noms)
+        if (QQuickItem* c = ecran_ ? trouver(ecran_, "cartouche") : nullptr) {
             horsCadre(c, c->mapRectToScene(QRectF(0, 0, c->width(), c->height())).intersected(cadre), true, fautes);
+            textesCoupes(c, fautes);
+        }
         delete ecran_;
         ecran_ = chargerAtelier();
         atelier_->resoudre();
         temps_.avancerA(7000);
+        QTRY_VERIFY(!atelier_->enRecherche());
         QTest::qWait(100);
-        if (ecran_) horsCadre(ecran_, cadre, true, fautes);
+        if (ecran_) { horsCadre(ecran_, cadre, true, fautes); textesCoupes(ecran_, fautes); }
         QVERIFY(installerTraduction(*QCoreApplication::instance(), "fr"));
         QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
     }

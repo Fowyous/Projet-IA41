@@ -19,7 +19,9 @@ int main(int argc, char* argv[])
     QCoreApplication::setOrganizationName("RasendeRoboter"); // dossier de données (bibliothèque de planches)
     QCoreApplication::setApplicationName("Frontend");
     // Langue (décision 40) : --langue fr|en, sinon celle du système (français ou anglais), sinon le français.
-    installerTraduction(app, langueAuDemarrage(app.arguments(), QLocale::system()));
+    const QString langue = langueAuDemarrage(app.arguments(), QLocale::system().uiLanguages());
+    if (!installerTraduction(app, langue))
+        qWarning("Traduction « %s » introuvable : textes en français.", qPrintable(langue));
     QQuickStyle::setStyle("Basic");
 
     // Adaptateurs de développement (décision 32) ; la jonction réelle les remplacera.

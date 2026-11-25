@@ -33,14 +33,17 @@ class TestTraduction : public QObject {
 private slots:
     void langueAuDemarrage()
     {
+        // Revue : c'est la langue d'AFFICHAGE de Windows (uiLanguages) qui compte, pas son format régional.
         const QStringList sansOption{"rasende_roboter"};
-        QCOMPARE(::langueAuDemarrage(sansOption, QLocale(QLocale::French, QLocale::France)), QString("fr"));
-        QCOMPARE(::langueAuDemarrage(sansOption, QLocale(QLocale::English, QLocale::UnitedStates)), QString("en"));
-        QCOMPARE(::langueAuDemarrage(sansOption, QLocale(QLocale::German, QLocale::Germany)), QString("fr"));
-        QCOMPARE(::langueAuDemarrage({"rasende_roboter", "--langue", "en"}, QLocale(QLocale::French)), QString("en"));
-        QCOMPARE(::langueAuDemarrage({"rasende_roboter", "--langue", "fr"}, QLocale(QLocale::English)), QString("fr"));
-        QCOMPARE(::langueAuDemarrage({"rasende_roboter", "--langue", "xx"}, QLocale(QLocale::English)), QString("en"));
-        QCOMPARE(::langueAuDemarrage({"rasende_roboter", "--langue"}, QLocale(QLocale::French)), QString("fr"));
+        QCOMPARE(::langueAuDemarrage(sansOption, {"fr-FR"}), QString("fr"));
+        QCOMPARE(::langueAuDemarrage(sansOption, {"en-US", "fr-FR"}), QString("en"));
+        QCOMPARE(::langueAuDemarrage(sansOption, {"en-GB"}), QString("en"));
+        QCOMPARE(::langueAuDemarrage(sansOption, {"de-DE"}), QString("fr"));
+        QCOMPARE(::langueAuDemarrage(sansOption, {}), QString("fr"));
+        QCOMPARE(::langueAuDemarrage({"rasende_roboter", "--langue", "en"}, {"fr-FR"}), QString("en"));
+        QCOMPARE(::langueAuDemarrage({"rasende_roboter", "--langue", "fr"}, {"en-US"}), QString("fr"));
+        QCOMPARE(::langueAuDemarrage({"rasende_roboter", "--langue", "xx"}, {"en-US"}), QString("en"));
+        QCOMPARE(::langueAuDemarrage({"rasende_roboter", "--langue"}, {"fr-FR"}), QString("fr"));
     }
 
     void aucunTexteQmlNonMarque()
@@ -91,6 +94,43 @@ private slots:
         QCoreApplication::removeTranslator(&traducteur);
         QVERIFY2(nom.contains("MOYEN"), qPrintable(nom));
         QCOMPARE(m.niveaux().last(), QString("moyen")); // la clé interne ne change pas
+    }
+
+    void tsAJour()
+    {
+        // Revue : un qsTr/tr ajouté sans relancer update_translations s'afficherait en français en anglais.
+        QFile f(RR_FICHIER_TS_EN);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QSet<QString> sources;
+        QXmlStreamReader xml(&f);
+        while (!xml.atEnd())
+            if (xml.readNext() == QXmlStreamReader::StartElement && xml.name() == QLatin1String("source"))
+                sources.insert(xml.readElementText());
+        static const QRegularExpression marque(
+            QStringLiteral("(?:\\bqsTr|\\btr|translate\\(\"\\w+\",\\s*)\\(?\"((?:[^\"\\\\]|\\\\.)*)\""));
+        QStringList absents;
+        for (const char* racine : {RR_DOSSIER_QML, RR_DOSSIER_SRC}) {
+            QDirIterator it(racine, {"*.qml", "*.cpp"}, QDir::Files, QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                QFile source(it.next());
+                QVERIFY(source.open(QIODevice::ReadOnly));
+                auto m = marque.globalMatch(QString::fromUtf8(source.readAll()));
+                while (m.hasNext()) {
+                    QString texte = m.next().captured(1);
+                    texte.replace(QStringLiteral("\\\""), QStringLiteral("\"")).replace(QStringLiteral("\\n"), QStringLiteral("\n"));
+                    if (!texte.isEmpty() && !sources.contains(texte))
+                        absents << QFileInfo(source.fileName()).fileName() + " : " + texte;
+                }
+            }
+        }
+        QVERIFY2(absents.isEmpty(), qPrintable("Relancer update_translations :\n" + absents.join('\n')));
+    }
+
+    void traductionsDeQtChargees()
+    {
+        // Revue : les textes de Qt lui-même (menu Couper/Copier/Coller des champs) suivent la langue.
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "fr"));
+        QVERIFY(traductionQtChargee());
     }
 
     void anglaisComplet()

@@ -18,7 +18,7 @@ Rectangle {
     property var etatIA: ({})                 // {cherche, explorees, sansSolution} (ModeleIA.etats)
 
     readonly property string texteIA: !estIA ? ""
-        : etatIA.cherche ? qsTr("réfléchit… · %1 positions").arg(Number(etatIA.explorees).toLocaleString(Qt.locale(), 'f', 0))
+        : etatIA.cherche ? qsTr("réfléchit… · %Ln position(s)", "", etatIA.explorees)
         : etatIA.sansSolution ? qsTr("pas de solution trouvée")
         : etatIA.horsTemps ? qsTr("pas de solution trouvée à temps") : ""
     signal choisi(int joueur)
@@ -74,7 +74,7 @@ Rectangle {
         Text {
             text: ligne.rang > 0 ? String.fromCharCode(0x2460 + ligne.rang - 1) : ""   // ①, ②, …
             color: Theme.encre; font.pixelSize: 20
-            Layout.preferredWidth: 24
+            Layout.preferredWidth: 30 // « ① » fait 27 px dans la police du texte
         }
     }
 

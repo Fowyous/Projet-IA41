@@ -127,12 +127,12 @@
     <message>
         <location filename="../qml/ecrans/EcranAtelier.qml" line="271"/>
         <source>Supprimer cette planche</source>
-        <translation>Delete this board</translation>
+        <translation>Delete this layout</translation>
     </message>
     <message>
         <location filename="../qml/ecrans/EcranAtelier.qml" line="281"/>
         <source>Nom de la planche</source>
-        <translation>Board name</translation>
+        <translation>Layout name</translation>
     </message>
     <message>
         <location filename="../qml/ecrans/EcranAtelier.qml" line="285"/>
@@ -164,10 +164,13 @@
         <source>Faire résoudre par l&apos;IA</source>
         <translation>Let the AI solve it</translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../qml/ecrans/EcranAtelier.qml" line="317"/>
-        <source>%1 positions explorées</source>
-        <translation>%1 positions explored</translation>
+        <source>%Ln position(s) explorée(s)</source>
+        <translation>
+            <numerusform>%Ln position explored</numerusform>
+            <numerusform>%Ln positions explored</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../qml/ecrans/EcranAtelier.qml" line="334"/>
@@ -259,42 +262,44 @@
         <translation>BLACK</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="24"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="25"/>
         <source>%1 %2</source>
+        <comment>forme puis couleur</comment>
+        <extracomment>Nom de la cible : %1 est la forme, %2 la couleur (en anglais : la couleur d&apos;abord).</extracomment>
         <translation>%2 %1</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="34"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="35"/>
         <source>Appuyez sur votre touche pour annoncer un nombre de coups.</source>
         <translation>Press your key to announce a number of moves.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="35"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="36"/>
         <source>Une meilleure annonce ? Touche, nombre, puis Entrée.</source>
         <translation>A better bid? Key, number, then Enter.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="37"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="38"/>
         <source>%1 démontre sa solution.</source>
         <translation>%1 is demonstrating its solution.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="38"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="39"/>
         <source>%1 démontre : choisissez un robot (R, V, B, J, N), puis les flèches.</source>
         <translation>%1 is demonstrating: choose a robot (R, V, B, J, N), then the arrow keys.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="139"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="140"/>
         <source>MANCHE %1</source>
         <translation>ROUND %1</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="201"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="202"/>
         <source>COUP %1 / %2</source>
         <translation>MOVE %1 / %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/ecrans/EcranPartie.qml" line="225"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="226"/>
         <source>MANCHE GAGNÉE · %1 · %n COUP(S)</source>
         <translation>
             <numerusform>ROUND WON · %1 · %n MOVE</numerusform>
@@ -302,27 +307,27 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="226"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="227"/>
         <source>PERSONNE N&apos;A RÉUSSI · la cible retourne dans la pile</source>
         <translation>NOBODY SUCCEEDED · the target goes back into the pile</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="257"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="258"/>
         <source>Abandonner</source>
         <translation>Give up</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="263"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="264"/>
         <source>Manche suivante</source>
         <translation>Next round</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="271"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="272"/>
         <source>Pause</source>
         <translation>Pause</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="272"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="273"/>
         <source>Touche Échap</source>
         <translation>Escape key</translation>
     </message>
@@ -407,7 +412,7 @@
     <message>
         <location filename="../qml/ecrans/EcranPreparation.qml" line="218"/>
         <source>Touche de %1</source>
-        <translation>Key of %1</translation>
+        <translation>%1's key</translation>
     </message>
     <message>
         <location filename="../qml/ecrans/EcranPreparation.qml" line="237"/>
@@ -447,10 +452,13 @@
 </context>
 <context>
     <name>LigneJoueur</name>
-    <message>
+    <message numerus="yes">
         <location filename="../qml/cartouche/LigneJoueur.qml" line="21"/>
-        <source>réfléchit… · %1 positions</source>
-        <translation>thinking… · %1 positions</translation>
+        <source>réfléchit… · %Ln position(s)</source>
+        <translation>
+            <numerusform>thinking… · %Ln position</numerusform>
+            <numerusform>thinking… · %Ln positions</numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../qml/cartouche/LigneJoueur.qml" line="22"/>
@@ -486,7 +494,7 @@
     <message>
         <location filename="../src/presentation/modele_atelier.cpp" line="411"/>
         <source>Donnez un nom à la planche.</source>
-        <translation>Give the board a name.</translation>
+        <translation>Give the layout a name.</translation>
     </message>
 </context>
 <context>
@@ -566,7 +574,7 @@
     <message>
         <location filename="../src/presentation/modele_preparation.cpp" line="222"/>
         <source>Touche réservée au jeu.</source>
-        <translation>Key reserved by the game.</translation>
+        <translation>Key reserved for the game.</translation>
     </message>
     <message>
         <location filename="../src/presentation/modele_preparation.cpp" line="224"/>
@@ -597,22 +605,22 @@
 <context>
     <name>Nomenclature</name>
     <message>
-        <location filename="../qml/cartouche/Nomenclature.qml" line="32"/>
+        <location filename="../qml/cartouche/Nomenclature.qml" line="9"/>
         <source>N°</source>
         <translation>No.</translation>
     </message>
     <message>
-        <location filename="../qml/cartouche/Nomenclature.qml" line="32"/>
+        <location filename="../qml/cartouche/Nomenclature.qml" line="9"/>
         <source>ROBOT</source>
         <translation>ROBOT</translation>
     </message>
     <message>
-        <location filename="../qml/cartouche/Nomenclature.qml" line="32"/>
+        <location filename="../qml/cartouche/Nomenclature.qml" line="9"/>
         <source>SENS</source>
         <translation>DIRECTION</translation>
     </message>
     <message>
-        <location filename="../qml/cartouche/Nomenclature.qml" line="32"/>
+        <location filename="../qml/cartouche/Nomenclature.qml" line="9"/>
         <source>ARRIVÉE</source>
         <translation>ARRIVAL</translation>
     </message>
@@ -678,7 +686,7 @@
     <message>
         <location filename="../qml/cartouche/PaveChiffres.qml" line="41"/>
         <source>Effacer</source>
-        <translation>Delete</translation>
+        <translation>Erase</translation>
     </message>
     <message>
         <location filename="../qml/cartouche/PaveChiffres.qml" line="51"/>

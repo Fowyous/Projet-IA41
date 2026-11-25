@@ -21,7 +21,8 @@ Item {
         const couleurs = { R: qsTr("ROUGE"), V: qsTr("VERT"), B: qsTr("BLEU"), J: qsTr("JAUNE"), N: qsTr("NOIR") }
         if (partie.cible.forme === "vortex")
             return formes.vortex                 // le vortex vaut pour tous les robots
-        return qsTr("%1 %2").arg(formes[partie.cible.forme]).arg(couleurs[partie.cible.lettre])
+        //: Nom de la cible : %1 est la forme, %2 la couleur (en anglais : la couleur d'abord).
+        return qsTr("%1 %2", "forme puis couleur").arg(formes[partie.cible.forme]).arg(couleurs[partie.cible.lettre])
     }
 
     function chrono(ms) {
