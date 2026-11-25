@@ -205,6 +205,8 @@ Ils sont lancés par `ctest`, et tournent hors écran.
 
 Si Qt est installé ailleurs, adapter les chemins de [`frontend/CMakePresets.json`](frontend/CMakePresets.json).
 
+**Un chemin court.** Extraire ou cloner le projet dans un dossier au chemin court (par exemple `C:asende-roboter`). Les fichiers intermédiaires générés par Qt allongent beaucoup les chemins, et au-delà de 260 caractères (limite de Windows), la compilation échoue avec « opening dependency file … No such file or directory ».
+
 ### Compiler et lancer (PowerShell)
 
 ```powershell
