@@ -1,16 +1,23 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 
-// Symbole géométrique d'une cible (décision 15) : cercle, triangle, carré ou hexagone.
+// Symbole d'une cible (décisions 15 et 31) : cercle, triangle, carré, hexagone, ou vortex.
+// auTrait : les cibles qui ne sont pas celle de la manche sont dessinées au trait, sans remplissage.
+// Le vortex est une spirale à 4 branches (R, V, B, J), seule pièce multicolore ; fixe pour l'instant.
 Item {
     id: cible
 
     required property string forme
     required property color couleur
+    property bool auTrait: false
 
     readonly property real r: Math.min(width, height) * 0.32
     readonly property real cx: width / 2
     readonly property real cy: height / 2
+    readonly property color remplissage: auTrait ? "transparent" : couleur
+    readonly property color contour: auTrait ? couleur : Theme.encre
+    readonly property real epaisseur: auTrait ? Math.max(1.5, Math.min(width, height) * 0.07) : 1
 
     Rectangle {
         visible: cible.forme === "cercle" || cible.forme === "carre"
@@ -18,9 +25,9 @@ Item {
         width: cible.r * 2
         height: width
         radius: cible.forme === "cercle" ? width / 2 : 0
-        color: cible.couleur
-        border.color: Theme.encre
-        border.width: 1
+        color: cible.remplissage
+        border.color: cible.contour
+        border.width: cible.epaisseur
     }
 
     Shape {
@@ -28,9 +35,10 @@ Item {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-            fillColor: cible.couleur
-            strokeColor: Theme.encre
-            strokeWidth: 1
+            fillColor: cible.remplissage
+            strokeColor: cible.contour
+            strokeWidth: cible.epaisseur
+            joinStyle: ShapePath.MiterJoin
             PathPolyline {
                 path: {
                     const cotes = cible.forme === "triangle" ? 3 : 6
@@ -41,6 +49,48 @@ Item {
                         points.push(Qt.point(cible.cx + cible.r * 1.1 * Math.cos(a), cible.cy + cible.r * 1.1 * Math.sin(a)))
                     }
                     return points
+                }
+            }
+        }
+    }
+
+    // Vortex : 4 branches de spirale, une par couleur de robot, avec un liseré d'encre.
+    Item {
+        objectName: cible.forme === "vortex" ? "spirale" : ""
+        visible: cible.forme === "vortex"
+        anchors.fill: parent
+        opacity: cible.auTrait ? 0.6 : 1
+
+        Repeater {
+            model: ["R", "V", "B", "J"]
+            delegate: Shape {
+                id: branche
+                required property string modelData
+                required property int index
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+                readonly property var points: {
+                    let l = []
+                    for (let k = 0; k <= 16; ++k) {
+                        const t = 0.12 + 0.88 * k / 16
+                        const a = branche.index * Math.PI / 2 + t * 1.6 * Math.PI
+                        l.push(Qt.point(cible.cx + cible.r * 1.15 * t * Math.cos(a), cible.cy + cible.r * 1.15 * t * Math.sin(a)))
+                    }
+                    return l
+                }
+                ShapePath {
+                    strokeColor: Theme.encre
+                    strokeWidth: Math.max(2, cible.r * 0.3) + 1.5
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    PathPolyline { path: branche.points }
+                }
+                ShapePath {
+                    strokeColor: Theme.couleurRobot(branche.modelData)
+                    strokeWidth: Math.max(2, cible.r * 0.3)
+                    fillColor: "transparent"
+                    capStyle: ShapePath.RoundCap
+                    PathPolyline { path: branche.points }
                 }
             }
         }

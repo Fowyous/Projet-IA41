@@ -571,13 +571,17 @@ private slots:
     void atelierDansLaFenetre_data()
     {
         QTest::addColumn<QSize>("taille");
-        QTest::newRow("800x600") << QSize(800, 600);
-        QTest::newRow("1280x800") << QSize(1280, 800);
+        QTest::addColumn<QString>("edition");
+        QTest::newRow("800x600") << QSize(800, 600) << "1999";
+        QTest::newRow("1280x800") << QSize(1280, 800) << "1999";
+        QTest::newRow("800x600, 2013") << QSize(800, 600) << "2013";
     }
 
     void atelierDansLaFenetre()
     {
         QFETCH(QSize, taille);
+        QFETCH(QString, edition);
+        atelier_->tirer(edition);
         for (int i = 0; i < 6; ++i)
             QVERIFY(atelier_->enregistrer(QString("Planche %1").arg(i)));
         fenetre_->resize(taille);
@@ -585,11 +589,106 @@ private slots:
         QVERIFY(ecran_);
         atelier_->resoudre();
         temps_.avancerA(3000);
-        QTRY_VERIFY(!atelier_->solution().isEmpty());
+        QTRY_VERIFY(!atelier_->enRecherche()); // en 2013, la doublure n'a pas de solution : on attend la fin
         QTest::qWait(100); // la preuve vient d'apparaître : on laisse passer la mise en page de l'image suivante
         QStringList fautes;
         horsCadre(ecran_, QRectF(0, 0, taille.width(), taille.height()), true, fautes);
         QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
+    }
+
+    // --- Plan complet et édition 2013 (décisions 16, 31, 38) ---
+
+    QList<QQuickItem*> ciblesDessinees()
+    {
+        QList<QQuickItem*> l;
+        for (int i = 0; i < 17; ++i)
+            if (QQuickItem* c = trouver(ecran_, QString("cible%1").arg(i)))
+                l.append(c);
+        return l;
+    }
+
+    void dixSeptCiblesEnPartie()
+    {
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        const auto cibles = ciblesDessinees();
+        QCOMPARE(cibles.size(), 17);
+        int pleines = 0;
+        for (QQuickItem* c : cibles) {
+            QVERIFY(c->isVisible());
+            if (!c->property("auTrait").toBool())
+                ++pleines;
+        }
+        QCOMPARE(pleines, 1); // seule la cible de la manche est pleine (décision 31)
+    }
+
+    void cibleDeLaMancheSurLAplat()
+    {
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        QQuickItem* carre = trouver(ecran_, "cible0");
+        QQuickItem* triangle = trouver(ecran_, "cible1");
+        QVERIFY(carre && triangle);
+        QVERIFY(!carre->property("auTrait").toBool());
+        partie_->mettreEnPause();
+        partie_->reprendre(false); // autre cible : le triangle jaune, deuxième de la pile
+        // La liste des cibles change : les délégués sont recréés, on les cherche de nouveau.
+        QTRY_VERIFY(trouver(ecran_, "cible0") && trouver(ecran_, "cible0")->property("auTrait").toBool());
+        QVERIFY(!trouver(ecran_, "cible1")->property("auTrait").toBool());
+    }
+
+    void vortexDessine()
+    {
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        int vortex = 0;
+        for (QQuickItem* c : ciblesDessinees())
+            if (c->property("forme").toString() == "vortex" && c->isVisible())
+                ++vortex;
+        QCOMPARE(vortex, 1);
+        QQuickItem* spirale = trouver(ecran_, "spirale");
+        QVERIFY(spirale && spirale->isVisible());
+    }
+
+    void diagonales2013DansLAtelier()
+    {
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        QQuickItem* choix = trouver(ecran_, "edition2013");
+        QVERIFY(choix);
+        QTest::mouseClick(fenetre_.get(), Qt::LeftButton, Qt::NoModifier,
+                          choix->mapToScene({choix->width() / 2, choix->height() / 2}).toPoint());
+        QTRY_COMPARE(atelier_->edition(), QString("2013"));
+        QTest::qWait(400); // les robots finissent de glisser
+        int diagonales = 0;
+        for (int i = 0; i < 4; ++i)
+            if (QQuickItem* d = trouver(ecran_, QString("diagonale%1").arg(i)); d && d->isVisible())
+                ++diagonales;
+        QCOMPARE(diagonales, 4);
+        QVERIFY(trouver(ecran_, "robotN"));
+    }
+
+    void traceCoude()
+    {
+        // Un coup qui rebondit deux fois : départ (0,0), coudes (4,0) et (4,3), arrivée (9,3).
+        const QVariantMap coup{{"numero", 1}, {"lettre", "R"}, {"direction", "E"},
+                               {"depart", QVariantMap{{"colonne", 0}, {"ligne", 0}}},
+                               {"coudes", QVariantList{QVariantMap{{"colonne", 4}, {"ligne", 0}},
+                                                       QVariantMap{{"colonne", 4}, {"ligne", 3}}}},
+                               {"arrivee", QVariantMap{{"colonne", 9}, {"ligne", 3}}}};
+        ecran_ = charger("Trace", {{"solution", QVariantList{coup}}, {"tailleCase", 20.0}});
+        QVERIFY(ecran_);
+        ecran_->setProperty("dessines", 1);
+        QQuickItem* cote = trouver(ecran_, "cote1");
+        QVERIFY(cote);
+        QCOMPARE(cote->property("points").toList().size(), 4); // 3 segments
+        QQuickItem* numero = trouver(ecran_, "numero1");
+        QVERIFY(numero);
+        const QPointF centre = numero->mapToItem(ecran_, {numero->width() / 2, numero->height() / 2});
+        QVERIFY2(qAbs(centre.x() - 50) < 1 && qAbs(centre.y() - 10) < 1, "numéro hors du milieu du premier segment");
     }
 
     void pauseBloqueLesClics()

@@ -4,11 +4,12 @@ import QtQuick.Shapes
 
 // Solution tracée en cotes numérotées (décision 16) : un trait par coup, dans la couleur du robot,
 // doublé d'un liseré d'encre, flèche à l'arrivée ; les numéros sont dessinés après tous les traits.
+// Un coup qui rebondit sur une diagonale (2013) suit ses coudes : départ → coudes → arrivée (décision 38).
 // « L'IA trace son plan » (décision 17.1) : quand le tracé devient actif, les cotes apparaissent une à une.
 Item {
     id: trace
 
-    required property var solution
+    required property var solution               // [{numero, lettre, depart, coudes, arrivee}]
     required property real tailleCase
 
     readonly property real trait: Math.max(2, tailleCase * 0.08)
@@ -26,15 +27,25 @@ Item {
     function centre(c) {
         return Qt.point((c.colonne + 0.5) * tailleCase, (c.ligne + 0.5) * tailleCase)
     }
+    // Points du trajet d'un coup, au centre des cases.
+    function points(coup) {
+        let l = [centre(coup.depart)]
+        for (const c of (coup.coudes ?? []))
+            l.push(centre(c))
+        l.push(centre(coup.arrivee))
+        return l
+    }
 
     Repeater {
         model: trace.solution
         delegate: Shape {
             id: cote
             required property var modelData
-            readonly property point a: trace.centre(modelData.depart)
-            readonly property point b: trace.centre(modelData.arrivee)
-            readonly property real angle: Math.atan2(b.y - a.y, b.x - a.x)
+            objectName: "cote" + modelData.numero
+            readonly property var points: trace.points(modelData)
+            readonly property point avant: points[points.length - 2]
+            readonly property point b: points[points.length - 1]
+            readonly property real angle: Math.atan2(b.y - avant.y, b.x - avant.x)
             readonly property real fleche: trace.tailleCase * 0.28
             readonly property color teinte: Theme.couleurRobot(modelData.lettre)
 
@@ -48,18 +59,18 @@ Item {
                 strokeWidth: trace.trait + 2
                 fillColor: "transparent"
                 capStyle: ShapePath.FlatCap
-                startX: cote.a.x; startY: cote.a.y
-                PathLine { x: cote.b.x; y: cote.b.y }
+                joinStyle: ShapePath.MiterJoin
+                PathPolyline { path: cote.points }
             }
             ShapePath {
                 strokeColor: cote.teinte
                 strokeWidth: trace.trait
                 fillColor: "transparent"
                 capStyle: ShapePath.FlatCap
-                startX: cote.a.x; startY: cote.a.y
-                PathLine { x: cote.b.x; y: cote.b.y }
+                joinStyle: ShapePath.MiterJoin
+                PathPolyline { path: cote.points }
             }
-            // Flèche à l'arrivée.
+            // Flèche à l'arrivée, dans l'axe du dernier segment.
             ShapePath {
                 strokeColor: Theme.encre
                 strokeWidth: 1
@@ -78,20 +89,20 @@ Item {
         }
     }
 
-    // Numéros des coups, au milieu de chaque trait, dessinés après tous les traits.
+    // Numéros des coups, au milieu du premier segment de chaque trait, dessinés après tous les traits.
     Repeater {
         model: trace.solution
         delegate: Rectangle {
             id: numero
             required property var modelData
-            readonly property point a: trace.centre(modelData.depart)
-            readonly property point b: trace.centre(modelData.arrivee)
+            objectName: "numero" + modelData.numero
+            readonly property var points: trace.points(modelData)
             visible: modelData.numero <= trace.dessines
             width: trace.tailleCase * 0.5
             height: width
             radius: width / 2
-            x: (a.x + b.x) / 2 - width / 2
-            y: (a.y + b.y) / 2 - height / 2
+            x: (points[0].x + points[1].x) / 2 - width / 2
+            y: (points[0].y + points[1].y) / 2 - height / 2
             color: Theme.papier
             border.color: Theme.encre
             border.width: 1.5

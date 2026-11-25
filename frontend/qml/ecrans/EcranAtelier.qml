@@ -36,6 +36,7 @@ Item {
             Keys.onPressed: (event) => { event.accepted = ecran.atelier.toucheAppuyee(event.key, event.text) }
 
             Murs { valeurs: ecran.atelier.murs; tailleCase: planche.tailleCase }
+            Diagonales { valeurs: ecran.atelier.diagonales; tailleCase: planche.tailleCase }
 
             // Focus clavier visible sur le plan (WCAG 2.4.7) : contour d'accent, comme les boutons.
             Rectangle {
@@ -66,16 +67,18 @@ Item {
                 delegate: Rectangle {
                     id: caseCible
                     required property var modelData
+                    required property int index
                     x: modelData.colonne * planche.tailleCase
                     y: modelData.ligne * planche.tailleCase
                     width: planche.tailleCase
                     height: width
                     color: modelData.choisie ? Theme.accent : "transparent"
                     Cible {
+                        objectName: "cible" + caseCible.index
                         anchors.fill: parent
                         forme: caseCible.modelData.forme
                         couleur: Theme.couleurRobot(caseCible.modelData.lettre)
-                        opacity: caseCible.modelData.choisie ? 1 : 0.55
+                        auTrait: !caseCible.modelData.choisie
                     }
                     TapHandler {
                         onTapped: {
@@ -200,6 +203,25 @@ Item {
                         spacing: 8
 
                         Titre { text: qsTr("① POSITION") }
+                        RowLayout {   // édition (décisions 12 et 24) : tire une position de l'édition choisie
+                            Layout.fillWidth: true
+                            Text {
+                                text: qsTr("Édition")
+                                color: Theme.encre; font.pixelSize: 13
+                            }
+                            RadioButton {
+                                objectName: "edition1999"
+                                text: "1999"
+                                checked: ecran.atelier.edition === "1999"
+                                onClicked: ecran.atelier.tirer("1999")
+                            }
+                            RadioButton {
+                                objectName: "edition2013"
+                                text: "2013"
+                                checked: ecran.atelier.edition === "2013"
+                                onClicked: ecran.atelier.tirer("2013")
+                            }
+                        }
                         Bouton {
                             text: qsTr("Tirer une position")
                             Layout.fillWidth: true

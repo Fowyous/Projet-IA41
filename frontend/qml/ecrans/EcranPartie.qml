@@ -19,6 +19,8 @@ Item {
         const formes = { cercle: qsTr("CERCLE"), triangle: qsTr("TRIANGLE"), carre: qsTr("CARRÉ"),
                          hexagone: qsTr("HEXAGONE"), vortex: qsTr("VORTEX") }
         const couleurs = { R: qsTr("ROUGE"), V: qsTr("VERT"), B: qsTr("BLEU"), J: qsTr("JAUNE"), N: qsTr("NOIR") }
+        if (partie.cible.forme === "vortex")
+            return formes.vortex                 // le vortex vaut pour tous les robots
         return qsTr("%1 %2").arg(formes[partie.cible.forme]).arg(couleurs[partie.cible.lettre])
     }
 
@@ -59,18 +61,28 @@ Item {
             Layout.fillHeight: true
 
             Murs { valeurs: ecran.partie.murs; tailleCase: planche.tailleCase }
+            Diagonales { valeurs: ecran.partie.diagonales; tailleCase: planche.tailleCase }
 
-            // La cible de la manche, sur l'aplat d'accent, et son symbole en grand dans le bloc central.
-            Rectangle {
-                x: ecran.partie.cible.colonne * planche.tailleCase
-                y: ecran.partie.cible.ligne * planche.tailleCase
-                width: planche.tailleCase
-                height: width
-                color: Theme.accent
-                Cible {
-                    anchors.fill: parent
-                    forme: ecran.partie.cible.forme
-                    couleur: Theme.couleurRobot(ecran.partie.cible.lettre)
+            // Les 17 cibles du plateau (décision 31) : celle de la manche sur l'aplat d'accent,
+            // les autres au trait ; et son symbole en grand dans le bloc central.
+            Repeater {
+                model: ecran.partie.cibles
+                delegate: Rectangle {
+                    id: caseCible
+                    required property var modelData
+                    required property int index
+                    x: modelData.colonne * planche.tailleCase
+                    y: modelData.ligne * planche.tailleCase
+                    width: planche.tailleCase
+                    height: width
+                    color: modelData.choisie ? Theme.accent : "transparent"
+                    Cible {
+                        objectName: "cible" + caseCible.index
+                        anchors.fill: parent
+                        forme: caseCible.modelData.forme
+                        couleur: Theme.couleurRobot(caseCible.modelData.lettre)
+                        auTrait: !caseCible.modelData.choisie
+                    }
                 }
             }
             Cible {

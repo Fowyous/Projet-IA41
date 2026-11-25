@@ -1,8 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Shapes
 
 // Murs en traits d'encre épais, d'après l'octet de chaque case (Nord 1, Est 2, Sud 4, Ouest 8),
-// et bloc central plein.
+// et bloc central hachuré comme une coupe (décision 16).
 Item {
     id: murs
 
@@ -29,10 +30,35 @@ Item {
     }
 
     Rectangle {
+        id: bloc
+        objectName: "blocCentral"
         x: 7 * murs.tailleCase
         y: 7 * murs.tailleCase
         width: 2 * murs.tailleCase
         height: width
-        color: Theme.encre
+        color: Theme.papier
+        border.color: Theme.encre
+        border.width: murs.epaisseur
+        clip: true
+
+        // Hachures à 45°, à l'encre, comme la coupe d'un plan.
+        Shape {
+            anchors.fill: parent
+            ShapePath {
+                strokeColor: Theme.encre
+                strokeWidth: Math.max(1, murs.tailleCase * 0.04)
+                fillColor: "transparent"
+                PathMultiline {
+                    paths: {
+                        const pas = Math.max(4, murs.tailleCase * 0.25)
+                        const t = bloc.width
+                        let l = []
+                        for (let d = -t; d < t; d += pas)
+                            l.push([Qt.point(d, t), Qt.point(d + t, 0)])
+                        return l
+                    }
+                }
+            }
+        }
     }
 }

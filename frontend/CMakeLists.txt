@@ -58,6 +58,7 @@ qt_add_qml_module(rr_presentation
         qml/plan/Cible.qml
         qml/plan/Robot.qml
         qml/plan/Trace.qml
+        qml/plan/Diagonales.qml
         qml/ecrans/EcranPartie.qml
         qml/ecrans/EcranAccueil.qml
         qml/ecrans/EcranPreparation.qml
