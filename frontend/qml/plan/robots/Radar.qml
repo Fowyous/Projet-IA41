@@ -2,7 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 
-// Radar (R, décision 14) : corps carré sur 4 roues, grande antenne parabolique. Vue de dessus, avant en haut.
+// Radar (R, décision 14) : corps carré sur 4 roues, grande antenne parabolique à l'arrière.
+// Vue de dessus, avant en haut.
 Item {
     id: s
 
@@ -39,8 +40,8 @@ Item {
     // L'antenne parabolique : une coupelle au papier, sa nervure et sa source au centre.
     Rectangle {
         id: coupelle
-        x: 0.58 * s.t; y: 0.10 * s.t
-        width: 0.28 * s.t; height: width
+        x: 0.60 * s.t; y: 0.62 * s.t
+        width: 0.26 * s.t; height: width
         radius: width / 2
         color: Theme.papier
         border.color: Theme.encre

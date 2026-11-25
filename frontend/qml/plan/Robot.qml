@@ -63,7 +63,7 @@ Item {
     Text {
         objectName: "lettreRobot"
         // Centre du corps de chaque silhouette, en fraction de la case.
-        readonly property var fraction: ({R: [0.47, 0.58], V: [0.5, 0.5], B: [0.5, 0.53], J: [0.5, 0.62], N: [0.5, 0.5]})[robot.lettre]
+        readonly property var fraction: ({R: [0.42, 0.46], V: [0.5, 0.5], B: [0.5, 0.53], J: [0.5, 0.62], N: [0.5, 0.5]})[robot.lettre]
                                         ?? [0.5, 0.5]
         readonly property point centre: Qt.point(fraction[0] * robot.width, fraction[1] * robot.height)
         x: centre.x - width / 2
@@ -75,15 +75,21 @@ Item {
         font.pixelSize: Math.ceil(robot.tailleCase * 0.38)
     }
 
-    // L'œil capteur, au milieu du bord du côté du dernier déplacement.
+    // L'œil capteur, au milieu du bord du corps, du côté du dernier déplacement. Bords du corps de chaque
+    // silhouette, en fraction de la case : [gauche, haut, droite, bas, milieu horizontal, milieu vertical].
     Oeil {
+        id: oeil
         sens: robot.sens
         tailleCase: robot.tailleCase
-        readonly property real marge: 0.08 * robot.tailleCase
-        x: robot.sens === "E" ? robot.width - width - marge
-         : robot.sens === "O" ? marge : (robot.width - width) / 2
-        y: robot.sens === "S" ? robot.height - height - marge
-         : (robot.sens === "E" || robot.sens === "O") ? (robot.height - height) / 2 : marge
+        readonly property var corps: ({R: [0.18, 0.20, 0.82, 0.82, 0.5, 0.51], V: [0.27, 0.14, 0.73, 0.86, 0.5, 0.5],
+                                       B: [0.19, 0.22, 0.81, 0.84, 0.5, 0.53], J: [0.24, 0.34, 0.76, 0.88, 0.5, 0.61],
+                                       N: [0.30, 0.28, 0.70, 0.72, 0.5, 0.5]})[robot.lettre] ?? [0.1, 0.1, 0.9, 0.9, 0.5, 0.5]
+        readonly property point centre: robot.sens === "E" ? Qt.point(corps[2], corps[5])
+                                      : robot.sens === "O" ? Qt.point(corps[0], corps[5])
+                                      : robot.sens === "S" ? Qt.point(corps[4], corps[3])
+                                      : Qt.point(corps[4], corps[1])
+        x: centre.x * robot.width - width / 2
+        y: centre.y * robot.height - height / 2
     }
 
     // Prise exclusive : le clic sur un robot ne descend pas jusqu'à la case en dessous (Atelier).
