@@ -224,7 +224,7 @@ QString ModelePartie::verdict() const
         return {};
     if (nomenclature_.size() <= solution_.size())
         return tr("Optimal ✓");
-    return tr("Optimum : %1 coups").arg(solution_.size());
+    return tr("Optimum : %n coup(s)", "", static_cast<int>(solution_.size()));
 }
 
 void ModelePartie::quitterPartie()

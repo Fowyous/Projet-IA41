@@ -2,6 +2,8 @@
 #include <QSignalSpy>
 #include <QtTest>
 
+#include "presentation/langue.hpp"
+
 #include "../commun/planificateur_manuel.hpp"
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
@@ -68,6 +70,8 @@ class TestModeleIA : public QObject {
     std::vector<Annonce> annoncesCopie_;
 
 private slots:
+    void initTestCase() { installerTraduction(*QCoreApplication::instance(), "fr"); } // pluriels français
+
     void init()
     {
         t_ = 0;

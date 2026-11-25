@@ -58,8 +58,7 @@ Item {
                         Layout.fillWidth: true
                     }
                     Text {
-                        text: ligne.modelData.cibles > 1 ? qsTr("%1 cibles").arg(ligne.modelData.cibles)
-                                                       : qsTr("%1 cible").arg(ligne.modelData.cibles)
+                        text: qsTr("%n cible(s)", "", ligne.modelData.cibles)
                         color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 20
                     }
                 }

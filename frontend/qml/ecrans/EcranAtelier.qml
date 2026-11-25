@@ -314,7 +314,7 @@ Item {
                         }
                         Text {
                             visible: ecran.atelier.enRecherche
-                            text: qsTr("%1 positions explorées").arg(Number(ecran.atelier.explorees).toLocaleString(Qt.locale("fr_FR"), 'f', 0))
+                            text: qsTr("%1 positions explorées").arg(Number(ecran.atelier.explorees).toLocaleString(Qt.locale(), 'f', 0))
                             color: Theme.encre; font.pixelSize: 13
                         }
                         Escalier {

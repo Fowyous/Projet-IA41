@@ -15,6 +15,7 @@
 #include "../commun/planificateur_manuel.hpp"
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
+#include "presentation/langue.hpp"
 #include "presentation/modele_atelier.hpp"
 #include "presentation/modele_partie.hpp"
 #include "presentation/modele_preparation.hpp"
@@ -135,6 +136,7 @@ private slots:
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true); // la bibliothèque de planches des tests, pas celle de l'utilisateur
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "fr")); // pluriels français (décision 40)
         QVERIFY(dossier_.isValid());
         QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, dossier_.path());
         qInstallMessageHandler(collecter);

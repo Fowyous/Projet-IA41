@@ -1,5 +1,6 @@
 #include "presentation/modele_preparation.hpp"
 
+#include <QCoreApplication>
 #include <QSettings>
 
 #include <algorithm>
@@ -31,6 +32,16 @@ bool estReservee(int code, const QString& texte)
         return true;
     static const QString azerty = QString::fromUtf8("à&é\"'(-è_ç");
     return texte.size() == 1 && azerty.contains(texte[0]);
+}
+
+// Nom affiché d'un niveau (traduit) ; la clé interne ("moyen"…) reste celle des réglages.
+QString nomNiveau(const QString& cle)
+{
+    if (cle == QLatin1String("facile"))
+        return QCoreApplication::translate("ModelePreparation", "facile");
+    if (cle == QLatin1String("difficile"))
+        return QCoreApplication::translate("ModelePreparation", "difficile");
+    return QCoreApplication::translate("ModelePreparation", "moyen");
 }
 
 bool niveauValide(const QString& n)
@@ -234,9 +245,9 @@ QStringList ModelePreparation::prenoms() const
         if (!x.estIA())
             l.append(x.prenom.trimmed());
         else if (nombreIA == 1)
-            l.append(tr("IA · %1").arg(x.niveau));
+            l.append(tr("IA · %1").arg(nomNiveau(x.niveau)));
         else
-            l.append(tr("IA %1 · %2").arg(++k).arg(x.niveau));
+            l.append(tr("IA %1 · %2").arg(++k).arg(nomNiveau(x.niveau)));
     }
     return l;
 }

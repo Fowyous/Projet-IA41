@@ -222,8 +222,7 @@ Item {
                                 wrapMode: Text.WordWrap
                                 color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 18
                                 text: ecran.partie.gagnant >= 0
-                                      ? qsTr("MANCHE GAGNÉE · %1 · %2 COUPS").arg(ecran.partie.joueurs.prenom(ecran.partie.gagnant))
-                                                                             .arg(ecran.partie.nombreCoups)
+                                      ? qsTr("MANCHE GAGNÉE · %1 · %n COUP(S)", "", ecran.partie.nombreCoups).arg(ecran.partie.joueurs.prenom(ecran.partie.gagnant))
                                       : qsTr("PERSONNE N'A RÉUSSI · la cible retourne dans la pile")
                             }
                         }

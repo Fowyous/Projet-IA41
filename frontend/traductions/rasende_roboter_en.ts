@@ -187,23 +187,21 @@
         <source>PROCÈS-VERBAL DE LA PARTIE</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../qml/ecrans/EcranFinPartie.qml" line="61"/>
-        <source>%1 cibles</source>
-        <translation type="unfinished"></translation>
+        <source>%n cible(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranFinPartie.qml" line="62"/>
-        <source>%1 cible</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/ecrans/EcranFinPartie.qml" line="71"/>
+        <location filename="../qml/ecrans/EcranFinPartie.qml" line="70"/>
         <source>Accueil</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranFinPartie.qml" line="75"/>
+        <location filename="../qml/ecrans/EcranFinPartie.qml" line="74"/>
         <source>Rejouer</source>
         <translation type="unfinished"></translation>
     </message>
@@ -295,33 +293,36 @@
         <source>COUP %1 / %2</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../qml/ecrans/EcranPartie.qml" line="225"/>
-        <source>MANCHE GAGNÉE · %1 · %2 COUPS</source>
-        <translation type="unfinished"></translation>
+        <source>MANCHE GAGNÉE · %1 · %n COUP(S)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="227"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="226"/>
         <source>PERSONNE N&apos;A RÉUSSI · la cible retourne dans la pile</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="258"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="257"/>
         <source>Abandonner</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="264"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="263"/>
         <source>Manche suivante</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="272"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="271"/>
         <source>Pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPartie.qml" line="273"/>
+        <location filename="../qml/ecrans/EcranPartie.qml" line="272"/>
         <source>Touche Échap</source>
         <translation type="unfinished"></translation>
     </message>
@@ -490,10 +491,13 @@
 </context>
 <context>
     <name>ModeleIA</name>
-    <message>
+    <message numerus="yes">
         <location filename="../src/presentation/modele_ia.cpp" line="241"/>
-        <source>Aucune solution en moins de %1 coups · %2 positions · %3 s · %4</source>
-        <translation type="unfinished"></translation>
+        <source>Aucune solution en moins de %n coup(s) · %1 positions · %2 s · %3</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -503,10 +507,13 @@
         <source>Optimal ✓</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
+    <message numerus="yes">
         <location filename="../src/presentation/modele_partie.cpp" line="227"/>
-        <source>Optimum : %1 coups</source>
-        <translation type="unfinished"></translation>
+        <source>Optimum : %n coup(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <location filename="../src/presentation/modele_partie.cpp" line="362"/>
@@ -527,47 +534,62 @@
 <context>
     <name>ModelePreparation</name>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="112"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="41"/>
+        <source>facile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_preparation.cpp" line="43"/>
+        <source>difficile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_preparation.cpp" line="44"/>
+        <source>moyen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_preparation.cpp" line="123"/>
         <source>Il faut au moins un joueur humain.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="115"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="126"/>
         <source>Chaque joueur doit avoir un prénom.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="118"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="129"/>
         <source>Chaque joueur doit avoir une touche.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="211"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="222"/>
         <source>Touche réservée au jeu.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="213"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="224"/>
         <source>Choisissez une touche de lettre.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="217"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="228"/>
         <source>un autre joueur</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="218"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="229"/>
         <source>Touche déjà prise par %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="237"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="248"/>
         <source>IA · %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="239"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="250"/>
         <source>IA %1 · %2</source>
         <translation type="unfinished"></translation>
     </message>

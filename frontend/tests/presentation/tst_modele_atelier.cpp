@@ -8,6 +8,8 @@
 #include <QStandardPaths>
 #include <QtTest>
 
+#include "presentation/langue.hpp"
+
 #include "../commun/planificateur_manuel.hpp"
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
@@ -38,7 +40,11 @@ class TestModeleAtelier : public QObject {
     }
 
 private slots:
-    void initTestCase() { QStandardPaths::setTestModeEnabled(true); } // jamais les fichiers de l'utilisateur
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);                 // jamais les fichiers de l'utilisateur
+        installerTraduction(*QCoreApplication::instance(), "fr"); // pluriels français
+    }
 
     void init()
     {

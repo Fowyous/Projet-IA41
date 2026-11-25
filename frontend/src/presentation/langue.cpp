@@ -20,9 +20,8 @@ bool installerTraduction(QCoreApplication& app, const QString& langue)
     const bool anglais = langue == QLatin1String("en");
     QLocale::setDefault(QLocale(anglais ? QLocale::English : QLocale::French,
                                 anglais ? QLocale::UnitedKingdom : QLocale::France));
-    if (!anglais)
-        return true; // le français est la langue source : rien à charger
-    if (!traducteur.load(QStringLiteral(":/i18n/rasende_roboter_en.qm")))
+    // Le français est la langue source ; son fichier ne contient que les pluriels (« 1 coup », « 3 coups »).
+    if (!traducteur.load(anglais ? QStringLiteral(":/i18n/rasende_roboter_en.qm") : QStringLiteral(":/i18n/rasende_roboter_fr.qm")))
         return false;
     return app.installTranslator(&traducteur);
 }

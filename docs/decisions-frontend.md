@@ -422,6 +422,7 @@ Ce ne sont pas des exigences imposées (décision 29) : c'est la liste de ce don
   1. l'IA annonce dès que le solveur répond, en annonçant la longueur de sa solution ;
   2. pendant sa démonstration, l'IA joue un coup toutes les 700 ms et les humains ne peuvent ni jouer ni abandonner (« seul le démonstrateur joue ») ;
   3. une réponse reçue pendant la pause est annoncée à la reprise.
+- **La langue des messages de la logique** (décision 40) : les raisons de refus d'une position (Atelier) et les autres messages viennent de la logique et s'affichent tels quels. À voir à la jonction : des codes que le frontend traduit, ou des messages déjà dans les deux langues.
 - Pour la pause (décision 25) : **arrêter le chrono et la réflexion de l'IA** (y compris son temps de réflexion simulé), puis les reprendre exactement où ils en étaient.
 
 ### Les besoins du frontend envers l'IA (à vérifier dans leur code à la jonction)

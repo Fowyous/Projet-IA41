@@ -110,6 +110,7 @@ target_link_libraries(tst_modele_preparation PRIVATE rr_presentation Qt6::Test)
 rr_ajouter_test(tst_modele_preparation)
 qt_add_executable(tst_traduction tests/presentation/tst_traduction.cpp)
 target_link_libraries(tst_traduction PRIVATE rr_presentation Qt6::Test)
+target_compile_definitions(tst_traduction PRIVATE RR_DOSSIER_QML="${CMAKE_CURRENT_SOURCE_DIR}/qml")
 rr_ajouter_test(tst_traduction)
 qt_add_executable(tst_ecrans tests/qml/tst_ecrans.cpp)
 target_link_libraries(tst_ecrans PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique Qt6::Test)
@@ -123,7 +124,7 @@ set_target_properties(rasende_roboter PROPERTIES WIN32_EXECUTABLE ON)
 
 # Traductions (décision 40) : update_translations met à jour le .ts (lupdate), release_translations produit
 # les .qm, intégrés dans l'application et le test sous :/i18n.
-qt_add_translations(TARGETS rasende_roboter tst_traduction
+qt_add_translations(TARGETS rasende_roboter tst_traduction tst_modele_ia tst_modele_atelier tst_ecrans
     SOURCE_TARGETS rr_presentation
     TS_FILE_DIR traductions
     TS_FILE_BASE rasende_roboter)
