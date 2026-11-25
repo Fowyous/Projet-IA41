@@ -175,6 +175,7 @@ Item {
                         Layout.fillWidth: true
                         readOnly: true
                         text: ecran.atelier.reference
+                        onTextChanged: cursorPosition = 0 // le début (l'édition) reste visible
                         font.family: Theme.lettrage
                     }
                     Bouton {
@@ -212,14 +213,18 @@ Item {
                             RadioButton {
                                 objectName: "edition1999"
                                 text: "1999"
+                                font.family: Theme.lettrage
+                                font.pixelSize: 15
                                 checked: ecran.atelier.edition === "1999"
-                                onClicked: ecran.atelier.tirer("1999")
+                                onToggled: ecran.atelier.tirer("1999") // recliquer l'édition choisie ne retire pas
                             }
                             RadioButton {
                                 objectName: "edition2013"
                                 text: "2013"
+                                font.family: Theme.lettrage
+                                font.pixelSize: 15
                                 checked: ecran.atelier.edition === "2013"
-                                onClicked: ecran.atelier.tirer("2013")
+                                onToggled: ecran.atelier.tirer("2013") // recliquer l'édition choisie ne retire pas
                             }
                         }
                         Bouton {

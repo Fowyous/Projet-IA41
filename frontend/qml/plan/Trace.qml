@@ -27,12 +27,14 @@ Item {
     function centre(c) {
         return Qt.point((c.colonne + 0.5) * tailleCase, (c.ligne + 0.5) * tailleCase)
     }
-    // Points du trajet d'un coup, au centre des cases.
+    // Points du trajet d'un coup, au centre des cases, sans répéter un point (pas de segment de longueur nulle).
     function points(coup) {
-        let l = [centre(coup.depart)]
-        for (const c of (coup.coudes ?? []))
-            l.push(centre(c))
-        l.push(centre(coup.arrivee))
+        let l = []
+        for (const c of [coup.depart, ...(coup.coudes ?? []), coup.arrivee]) {
+            const p = centre(c)
+            if (l.length === 0 || l[l.length - 1].x !== p.x || l[l.length - 1].y !== p.y)
+                l.push(p)
+        }
         return l
     }
 
@@ -43,7 +45,7 @@ Item {
             required property var modelData
             objectName: "cote" + modelData.numero
             readonly property var points: trace.points(modelData)
-            readonly property point avant: points[points.length - 2]
+            readonly property point avant: points[Math.max(0, points.length - 2)]
             readonly property point b: points[points.length - 1]
             readonly property real angle: Math.atan2(b.y - avant.y, b.x - avant.x)
             readonly property real fleche: trace.tailleCase * 0.28
@@ -101,8 +103,8 @@ Item {
             width: trace.tailleCase * 0.5
             height: width
             radius: width / 2
-            x: (points[0].x + points[1].x) / 2 - width / 2
-            y: (points[0].y + points[1].y) / 2 - height / 2
+            x: (points[0].x + points[Math.min(1, points.length - 1)].x) / 2 - width / 2
+            y: (points[0].y + points[Math.min(1, points.length - 1)].y) / 2 - height / 2
             color: Theme.papier
             border.color: Theme.encre
             border.width: 1.5

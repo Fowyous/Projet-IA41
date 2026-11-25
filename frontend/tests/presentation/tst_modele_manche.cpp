@@ -72,9 +72,13 @@ private slots:
     {
         p_->mettreEnPause();
         p_->reprendre(false); // autre cible : le triangle jaune
+        int choisies = 0;
         for (const QVariant& v : p_->cibles())
-            if (v.toMap().value("choisie").toBool())
+            if (v.toMap().value("choisie").toBool()) {
+                ++choisies;
                 QCOMPARE(v.toMap().value("forme").toString(), QString("triangle"));
+            }
+        QCOMPARE(choisies, 1);
     }
 
     void nouvellePartieAvecIA()

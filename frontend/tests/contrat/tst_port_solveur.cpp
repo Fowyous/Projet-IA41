@@ -78,7 +78,7 @@ private slots:
     void solutionsEnregistreesAtteignentLaCible()
     {
         const auto& recherches = recherchesDeTest();
-        QCOMPARE(recherches.size(), std::size_t{4}); // les 4 premières cibles de la pile
+        QCOMPARE(recherches.size(), pileDeTest().size()); // une recherche par cible de la pile de jeu
         for (std::size_t k = 0; k < recherches.size(); ++k) {
             const RechercheEnregistree& r = recherches[k];
             QVERIFY(r.depart.cible == pileDeTest()[k]);

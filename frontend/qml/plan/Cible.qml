@@ -3,7 +3,8 @@ import QtQuick
 import QtQuick.Shapes
 
 // Symbole d'une cible (décisions 15 et 31) : cercle, triangle, carré, hexagone, ou vortex.
-// auTrait : les cibles qui ne sont pas celle de la manche sont dessinées au trait, sans remplissage.
+// auTrait : les cibles qui ne sont pas celle de la manche sont dessinées au trait, sans remplissage,
+// sur un liseré d'encre (le jaune seul n'a pas assez de contraste sur le papier : WCAG 1.4.11).
 // Le vortex est une spirale à 4 branches (R, V, B, J), seule pièce multicolore ; fixe pour l'instant.
 Item {
     id: cible
@@ -18,9 +19,50 @@ Item {
     readonly property color remplissage: auTrait ? "transparent" : couleur
     readonly property color contour: auTrait ? couleur : Theme.encre
     readonly property real epaisseur: auTrait ? Math.max(1.5, Math.min(width, height) * 0.07) : 1
+    readonly property bool arrondi: forme === "cercle" || forme === "carre"
+    readonly property bool polygone: forme === "triangle" || forme === "hexagone"
+    readonly property var sommets: {
+        const cotes = forme === "triangle" ? 3 : 6
+        const depart = forme === "triangle" ? -Math.PI / 2 : 0
+        let points = []
+        for (let k = 0; k <= cotes; ++k) {
+            const a = depart + 2 * Math.PI * k / cotes
+            points.push(Qt.point(cx + r * 1.1 * Math.cos(a), cy + r * 1.1 * Math.sin(a)))
+        }
+        return points
+    }
+
+    // Liseré d'encre sous le trait de couleur, pour les cibles au trait.
+    Item {
+        objectName: "lisere"
+        visible: cible.auTrait && (cible.arrondi || cible.polygone)
+        anchors.fill: parent
+        Rectangle {
+            visible: cible.arrondi
+            anchors.centerIn: parent
+            width: cible.r * 2 + 2
+            height: width
+            radius: cible.forme === "cercle" ? width / 2 : 0
+            color: "transparent"
+            border.color: Theme.encre
+            border.width: cible.epaisseur + 2
+        }
+        Shape {
+            visible: cible.polygone
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: Theme.encre
+                strokeWidth: cible.epaisseur + 2
+                joinStyle: ShapePath.MiterJoin
+                PathPolyline { path: cible.sommets }
+            }
+        }
+    }
 
     Rectangle {
-        visible: cible.forme === "cercle" || cible.forme === "carre"
+        visible: cible.arrondi
         anchors.centerIn: parent
         width: cible.r * 2
         height: width
@@ -31,7 +73,7 @@ Item {
     }
 
     Shape {
-        visible: cible.forme === "triangle" || cible.forme === "hexagone"
+        visible: cible.polygone
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
@@ -39,18 +81,7 @@ Item {
             strokeColor: cible.contour
             strokeWidth: cible.epaisseur
             joinStyle: ShapePath.MiterJoin
-            PathPolyline {
-                path: {
-                    const cotes = cible.forme === "triangle" ? 3 : 6
-                    const depart = cible.forme === "triangle" ? -Math.PI / 2 : 0
-                    let points = []
-                    for (let k = 0; k <= cotes; ++k) {
-                        const a = depart + 2 * Math.PI * k / cotes
-                        points.push(Qt.point(cible.cx + cible.r * 1.1 * Math.cos(a), cible.cy + cible.r * 1.1 * Math.sin(a)))
-                    }
-                    return points
-                }
-            }
+            PathPolyline { path: cible.sommets }
         }
     }
 

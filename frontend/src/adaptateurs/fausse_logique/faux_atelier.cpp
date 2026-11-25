@@ -118,7 +118,7 @@ std::optional<EtatPartie> FausseLogique::lireReference(const std::string& texte)
 
 std::vector<Cible> FausseLogique::ciblesDuPlateau(const Plateau& plateau) const
 {
-    return plateau.murs == positionDeTest().plateau.murs ? pileDeTest() : std::vector<Cible>{};
+    return plateau.murs == positionDeTest().plateau.murs ? ciblesDeTest() : std::vector<Cible>{};
 }
 
 } // namespace rr

@@ -86,7 +86,18 @@ private slots:
 
     void ciblesDuPlateau()
     {
-        QVERIFY(FausseLogique().ciblesDuPlateau(positionDeTest().plateau) == pileDeTest());
+        QVERIFY(FausseLogique().ciblesDuPlateau(positionDeTest().plateau) == ciblesDeTest());
+    }
+
+    void pileDeLaPartieJouable()
+    {
+        // Revue : la pile de jeu de la doublure ne contient que des cibles qu'elle sait jouer
+        // (une recherche enregistrée chacune, pas de vortex) ; sinon une partie « jusqu'à épuisement » ne finit pas.
+        const auto pile = pileDeTest();
+        QCOMPARE(pile.size(), recherchesDeTest().size());
+        QVERIFY(std::ranges::none_of(pile, [](const Cible& c) { return c.forme == Forme::Vortex; }));
+        for (std::size_t k = 0; k < pile.size(); ++k)
+            QVERIFY(pile[k] == ciblesDeTest()[k]);
     }
 
     void plateauComplet1999()
@@ -103,6 +114,17 @@ private slots:
             QVERIFY2((m & (mur::Nord | mur::Sud)) && (m & (mur::Est | mur::Ouest)), "cible hors d'un coin de murs");
         }
         QVERIFY(p.plateau.diagonales.empty());
+        // Règles de notre plateau (décision 38, plan de la tranche 4).
+        for (int k = 0; k < 16; ++k) {
+            QVERIFY(std::ranges::count_if(cibles, [&](const Cible& c) { return c.position.ligne == k; }) <= 2);
+            QVERIFY(std::ranges::count_if(cibles, [&](const Cible& c) { return c.position.colonne == k; }) <= 2);
+        }
+        for (const Cible& c : cibles)
+            QVERIFY(!(c.position.colonne >= 6 && c.position.colonne <= 9 && c.position.ligne >= 6 && c.position.ligne <= 9));
+        for (const Diagonale& d : positionDeTest2013().plateau.diagonales) {
+            QCOMPARE(p.plateau.murs[d.position.ligne * 16 + d.position.colonne], std::uint8_t{0});
+            QVERIFY(std::ranges::none_of(cibles, [&](const Cible& c) { return c.position == d.position; }));
+        }
     }
 
     void plateau2013()

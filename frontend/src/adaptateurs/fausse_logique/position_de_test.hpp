@@ -8,9 +8,12 @@ namespace rr {
 // (R Est, R Sud, R Ouest), vérifiée par une recherche en largeur le 24/11/2026.
 EtatPartie positionDeTest();
 
-// Pile de la fausse logique : les 17 cibles du plateau (16 + le vortex, dont la couleur n'est pas utilisée).
-// Elle commence par carré rouge (3,5), triangle jaune (12,6), cercle vert (11,12), hexagone bleu (9,3) ;
-// la première est celle de positionDeTest().
+// Les 17 cibles du plateau de la doublure (16 + le vortex, dont la couleur n'est pas utilisée).
+std::vector<Cible> ciblesDeTest();
+
+// Pile de jeu de la fausse logique : les 4 premières cibles du plateau, carré rouge (3,5), triangle jaune
+// (12,6), cercle vert (11,12), hexagone bleu (9,3), celles que le faux solveur sait jouer (pas de vortex :
+// la doublure ne connaît pas sa règle, décision 35). La première est celle de positionDeTest().
 std::vector<Cible> pileDeTest();
 
 // Édition 2013 de la doublure : même plateau, 4 diagonales (une par couleur) et Nadir (N).

@@ -60,6 +60,12 @@ EtatPartie positionDeTest()
 
 std::vector<Cible> pileDeTest()
 {
+    const auto toutes = ciblesDeTest();
+    return {toutes.begin(), toutes.begin() + 4}; // celles que le faux solveur sait jouer
+}
+
+std::vector<Cible> ciblesDeTest()
+{
     using enum Couleur;
     using enum Forme;
     return {{Rouge, Carre, {3, 5}},     {Jaune, Triangle, {12, 6}}, {Vert, Cercle, {11, 12}},

@@ -639,6 +639,23 @@ private slots:
         QVERIFY(!trouver(ecran_, "cible1")->property("auTrait").toBool());
     }
 
+    void ciblesAuTraitAvecLisere()
+    {
+        // Revue : le jaune au trait n'a que 1,48:1 de contraste sur le papier (WCAG 1.4.11 : 3:1) ;
+        // un liseré d'encre souligne toute cible dessinée au trait.
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        int avecLisere = 0;
+        for (QQuickItem* c : ciblesDessinees())
+            if (c->property("auTrait").toBool() && c->property("forme").toString() != "vortex") {
+                QQuickItem* l = trouver(c, "lisere");
+                QVERIFY2(l && l->isVisible(), qPrintable(c->objectName()));
+                ++avecLisere;
+            }
+        QCOMPARE(avecLisere, 15); // 17 cibles, moins celle de la manche et le vortex
+    }
+
     void vortexDessine()
     {
         partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
@@ -669,6 +686,36 @@ private slots:
                 ++diagonales;
         QCOMPARE(diagonales, 4);
         QVERIFY(trouver(ecran_, "robotN"));
+    }
+
+    void rechoisirLEditionNeTirePas()
+    {
+        // Revue : recliquer l'édition déjà choisie ne doit pas remplacer la position (robots placés perdus).
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        QVERIFY(atelier_->placerRobot("V", 0, 15));
+        QQuickItem* choix = trouver(ecran_, "edition1999");
+        QVERIFY(choix);
+        QTest::mouseClick(fenetre_.get(), Qt::LeftButton, Qt::NoModifier,
+                          choix->mapToScene({choix->width() / 2, choix->height() / 2}).toPoint());
+        QVERIFY(caseRobot('V') == (rr::Case{0, 15}));
+        QCOMPARE(atelier_->edition(), QString("1999"));
+    }
+
+    void traceSansSegmentNul()
+    {
+        // Revue : un coude égal au départ (ou deux coudes identiques) ne crée pas de segment de longueur nulle.
+        const QVariantMap coup{{"numero", 1}, {"lettre", "R"}, {"direction", "E"},
+                               {"depart", QVariantMap{{"colonne", 0}, {"ligne", 0}}},
+                               {"coudes", QVariantList{QVariantMap{{"colonne", 0}, {"ligne", 0}},
+                                                       QVariantMap{{"colonne", 4}, {"ligne", 0}},
+                                                       QVariantMap{{"colonne", 4}, {"ligne", 0}}}},
+                               {"arrivee", QVariantMap{{"colonne", 4}, {"ligne", 3}}}};
+        ecran_ = charger("Trace", {{"solution", QVariantList{coup}}, {"tailleCase", 20.0}});
+        QVERIFY(ecran_);
+        QQuickItem* cote = trouver(ecran_, "cote1");
+        QVERIFY(cote);
+        QCOMPARE(cote->property("points").toList().size(), 3);
     }
 
     void traceCoude()
