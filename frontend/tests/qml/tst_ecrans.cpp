@@ -837,6 +837,61 @@ private slots:
         QVERIFY(autre && !autre->isVisible());
     }
 
+    // --- En anglais (décision 40) ---
+
+    static QQuickItem* trouverTexte(QQuickItem* racine, const QString& texte)
+    {
+        if (racine->isVisible() && racine->property("text").toString() == texte)
+            return racine;
+        for (QQuickItem* enfant : racine->childItems())
+            if (QQuickItem* r = trouverTexte(enfant, texte))
+                return r;
+        return nullptr;
+    }
+
+    void accueilEnAnglais()
+    {
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "en"));
+        ecran_ = charger("EcranAccueil", {{"partie", QVariant::fromValue(partie_.get())}});
+        const bool joueurs = ecran_ && trouverTexte(ecran_, "Players only");
+        const bool ia = ecran_ && trouverTexte(ecran_, "Against the AI");
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "fr"));
+        QVERIFY(joueurs);
+        QVERIFY(ia);
+    }
+
+    void miseEnPageEnAnglais()
+    {
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "en"));
+        QStringList fautes;
+        const QRectF cadre(0, 0, 800, 600);
+        fenetre_->resize(800, 600);
+        preparation_->ajouterIA();
+        ecran_ = charger("EcranPreparation", {{"preparation", QVariant::fromValue(preparation_.get())}});
+        if (ecran_) horsCadre(ecran_, cadre, true, fautes);
+        delete ecran_;
+        QStringList prenoms, touches, niveaux;
+        for (int i = 0; i < 8; ++i) {
+            prenoms << QString("Player %1").arg(i + 1);
+            touches << QString(QChar('A' + i));
+            niveaux << (i >= 6 ? QString("difficile") : QString());
+        }
+        partie_->nouvellePartie(prenoms, touches, "classique", 0, niveaux);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        avancerA(4000);
+        QTest::qWait(100);
+        if (QQuickItem* c = ecran_ ? trouver(ecran_, "cartouche") : nullptr)
+            horsCadre(c, c->mapRectToScene(QRectF(0, 0, c->width(), c->height())).intersected(cadre), true, fautes);
+        delete ecran_;
+        ecran_ = chargerAtelier();
+        atelier_->resoudre();
+        temps_.avancerA(7000);
+        QTest::qWait(100);
+        if (ecran_) horsCadre(ecran_, cadre, true, fautes);
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "fr"));
+        QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
+    }
+
     void pauseBloqueLesClics()
     {
         partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);

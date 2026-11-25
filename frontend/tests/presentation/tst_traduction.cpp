@@ -2,6 +2,7 @@
 #include <QtTest>
 
 #include <QDirIterator>
+#include <QXmlStreamReader>
 #include <QRegularExpression>
 #include <QSettings>
 #include <QTemporaryDir>
@@ -90,6 +91,56 @@ private slots:
         QCoreApplication::removeTranslator(&traducteur);
         QVERIFY2(nom.contains("MOYEN"), qPrintable(nom));
         QCOMPARE(m.niveaux().last(), QString("moyen")); // la clé interne ne change pas
+    }
+
+    void anglaisComplet()
+    {
+        // Décision 40 : l'anglais est traduit en entier, pluriels compris.
+        QFile f(RR_FICHIER_TS_EN);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QXmlStreamReader xml(&f);
+        QStringList manquantes;
+        QString source;
+        bool pluriel = false;
+        while (!xml.atEnd()) {
+            xml.readNext();
+            if (!xml.isStartElement())
+                continue;
+            if (xml.name() == QLatin1String("message"))
+                pluriel = xml.attributes().value("numerus") == QLatin1String("yes");
+            else if (xml.name() == QLatin1String("source"))
+                source = xml.readElementText();
+            else if (xml.name() == QLatin1String("translation")) {
+                const bool inachevee = xml.attributes().value("type") == QLatin1String("unfinished");
+                if (pluriel) {
+                    int formes = 0;
+                    bool vide = inachevee;
+                    while (!(xml.isEndElement() && xml.name() == QLatin1String("translation"))) {
+                        xml.readNext();
+                        if (xml.isStartElement() && xml.name() == QLatin1String("numerusform")) {
+                            ++formes;
+                            vide = vide || xml.readElementText().isEmpty();
+                        }
+                    }
+                    if (vide || formes < 2)
+                        manquantes << source;
+                } else if (inachevee || xml.readElementText().isEmpty()) {
+                    manquantes << source;
+                }
+            }
+        }
+        QVERIFY2(!xml.hasError(), qPrintable(xml.errorString()));
+        QVERIFY2(manquantes.isEmpty(), qPrintable(manquantes.join('\n')));
+    }
+
+    void pluriels()
+    {
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "en"));
+        QCOMPARE(QCoreApplication::translate("ModelePartie", "Optimum : %n coup(s)", "", 1), QString("Optimum: 1 move"));
+        QCOMPARE(QCoreApplication::translate("ModelePartie", "Optimum : %n coup(s)", "", 3), QString("Optimum: 3 moves"));
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "fr"));
+        QCOMPARE(QCoreApplication::translate("ModelePartie", "Optimum : %n coup(s)", "", 1), QString("Optimum : 1 coup"));
+        QCOMPARE(QCoreApplication::translate("ModelePartie", "Optimum : %n coup(s)", "", 3), QString("Optimum : 3 coups"));
     }
 
     void fichierAnglaisCharge()
