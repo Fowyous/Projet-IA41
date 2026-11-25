@@ -827,6 +827,10 @@ private slots:
         atelier_->choisirRobot("B");
         QQuickItem* cadre = trouver(trouver(ecran_, "robotB"), "cadre");
         QVERIFY(cadre && cadre->isVisible());
+        // Revue : le cadre est dessiné par-dessus la silhouette, sinon les roues le cachent à 800 × 600.
+        for (QQuickItem* frere : cadre->parentItem()->childItems())
+            if (frere != cadre && frere->isVisible())
+                QVERIFY2(frere->z() < cadre->z(), frere->metaObject()->className());
         QQuickItem* autre = trouver(trouver(ecran_, "robotR"), "cadre");
         QVERIFY(autre && !autre->isVisible());
     }

@@ -22,6 +22,7 @@ Item {
     // Robot sélectionné : cadre en pointillés autour de sa case (décision 16).
     Shape {
         objectName: "cadre"
+        z: 1                                          // par-dessus la silhouette (roues, chenilles, panneaux)
         visible: robot.selectionne
         anchors.fill: parent
         ShapePath {

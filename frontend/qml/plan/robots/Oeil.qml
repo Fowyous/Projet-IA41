@@ -12,8 +12,9 @@ Item {
     required property real tailleCase
 
     readonly property bool couchee: sens === "N" || sens === "S"   // amande horizontale vers le haut ou le bas
-    readonly property real longueur: 0.20 * tailleCase
-    readonly property real epaisseur: 0.12 * tailleCase
+    // Une taille minimale en pixels, pour rester lisible dans une case de 24 px (800 × 600).
+    readonly property real longueur: Math.max(0.20 * tailleCase, 7)
+    readonly property real epaisseur: Math.max(0.12 * tailleCase, 4.5)
 
     objectName: "oeil"
     width: couchee ? longueur : epaisseur

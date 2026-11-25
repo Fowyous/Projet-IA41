@@ -4,6 +4,7 @@
 #include <QAbstractListModel>
 #include <QtQml/qqmlregistration.h>
 
+#include <array>
 #include <vector>
 
 #include "ports/types.hpp"
@@ -27,8 +28,10 @@ public:
     void mettreAJour(const std::vector<rr::Robot>& robots);
     // Sens du dernier déplacement : l'œil capteur se place de ce côté.
     void orienter(rr::Couleur robot, rr::Direction sens);
+    // Nouvelle partie : tous les yeux regardent de nouveau vers le haut.
+    void reinitialiserSens();
 
 private:
     std::vector<rr::Robot> robots_;
-    std::vector<char> sens_;        // une lettre de direction par robot
+    std::array<char, 5> sens_{'N', 'N', 'N', 'N', 'N'};   // par couleur (et non par rang : l'ordre peut changer)
 };

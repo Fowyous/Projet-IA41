@@ -90,6 +90,29 @@ private slots:
         QCOMPARE(sens("R"), QString("S"));
     }
 
+    void sensRepartANordANouvellePartie()
+    {
+        // Revue : « Rejouer » ou une nouvelle partie repart avec l'œil vers le haut.
+        enDemonstration();
+        touche(Qt::Key_R, "r");
+        touche(Qt::Key_Right, "");
+        QCOMPARE(sens("R"), QString("E"));
+        p_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        QCOMPARE(sens("R"), QString("N"));
+    }
+
+    void sensSuitLaCouleurPasLaPosition()
+    {
+        // Revue : si la logique renvoie les robots dans un autre ordre, l'œil reste au même robot.
+        ModeleRobots m;
+        m.mettreAJour({{Couleur::Rouge, {0, 0}}, {Couleur::Vert, {1, 0}}});
+        m.orienter(Couleur::Rouge, Direction::Est);
+        m.mettreAJour({{Couleur::Vert, {1, 0}}, {Couleur::Rouge, {0, 0}}});
+        QCOMPARE(m.data(m.index(0), ModeleRobots::Lettre).toString(), QString("V"));
+        QCOMPARE(m.data(m.index(0), ModeleRobots::Sens).toString(), QString("N"));
+        QCOMPARE(m.data(m.index(1), ModeleRobots::Sens).toString(), QString("E"));
+    }
+
     void sensGardeEntreLesManches()
     {
         enDemonstration();

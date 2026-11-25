@@ -170,6 +170,7 @@ void ModelePartie::nouvellePartie(const QStringList& prenoms, const QStringList&
     emit robotSelectionneChanged();
     ecrireMessage({});
     joueurs_.definir(prenoms, touches, niveaux);
+    robots_.reinitialiserSens(); // une nouvelle partie repart avec l'œil vers le haut
     ia_.definir(r.niveauxIA, static_cast<int>(prenoms.size()));
     manche_ = {};
     lireDepart();
