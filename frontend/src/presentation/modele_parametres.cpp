@@ -18,14 +18,6 @@ void memoriser(const QString& cle, const QVariant& valeur)
 
 } // namespace
 
-QString ModeleParametres::langueMemorisee()
-{
-    QSettings s = reglages();
-    s.beginGroup(QStringLiteral("parametres"));
-    const QString langue = s.value(QStringLiteral("langue")).toString();
-    return langueValide(langue) ? langue : QString();
-}
-
 ModeleParametres::ModeleParametres(const QString& langueParDefaut, QObject* parent)
     : QObject(parent), langueParDefaut_(langueValide(langueParDefaut) ? langueParDefaut : QStringLiteral("fr"))
 {

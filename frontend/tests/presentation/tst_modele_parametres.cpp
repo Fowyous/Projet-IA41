@@ -29,7 +29,7 @@ private slots:
         QVERIFY(!m.moinsAnimations());
         QCOMPARE(m.solveur(), QString("prolog"));
         QVERIFY(!m.solveurBranche());
-        QVERIFY(ModeleParametres::langueMemorisee().isEmpty());
+        QCOMPARE(ModeleParametres("fr").langue(), QString("fr")); // rien de mémorisé : chaque système garde sa langue
     }
 
     void langueDeSystemeInconnueDonneLeFrancais()
@@ -52,7 +52,6 @@ private slots:
         QVERIFY(relu.sombre());
         QVERIFY(relu.moinsAnimations());
         QCOMPARE(relu.solveur(), QString("python"));
-        QCOMPARE(ModeleParametres::langueMemorisee(), QString("en"));
     }
 
     void valeursInvalidesIgnorees()
@@ -93,7 +92,6 @@ private slots:
         ModeleParametres m("fr");
         m.imposerLangue("en");
         QCOMPARE(m.langue(), QString("en"));
-        QVERIFY(ModeleParametres::langueMemorisee().isEmpty());
         ModeleParametres relu("fr");
         QCOMPARE(relu.langue(), QString("fr"));
     }
@@ -114,7 +112,7 @@ private slots:
         QCOMPARE(m.solveur(), QString("prolog"));
         QCOMPARE(langue.count(), 1);
         QCOMPARE(sombre.count(), 1);
-        QVERIFY(ModeleParametres::langueMemorisee().isEmpty());
+        QCOMPARE(ModeleParametres("en").langue(), QString("en")); // plus de langue mémorisée : celle du système revient
         ModeleParametres relu("fr");
         QVERIFY(!relu.sombre());
         QCOMPARE(relu.solveur(), QString("prolog"));

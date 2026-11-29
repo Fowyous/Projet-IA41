@@ -21,9 +21,6 @@ public:
     // langueParDefaut : celle du système (« fr » ou « en »), utilisée tant que l'utilisateur n'a rien choisi.
     explicit ModeleParametres(const QString& langueParDefaut, QObject* parent = nullptr);
 
-    // Langue mémorisée par l'utilisateur ; vide s'il n'a encore rien choisi.
-    static QString langueMemorisee();
-
     QString langue() const { return langue_; }
     void setLangue(const QString& langue);
     bool sombre() const { return sombre_; }
