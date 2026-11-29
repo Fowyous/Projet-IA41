@@ -46,9 +46,17 @@ ApplicationWindow {
     // Parcours de la décision 18 : Accueil → Préparation → Partie.
     StackView {
         id: pile
+        objectName: "pile"
         anchors.fill: parent
         initialItem: accueil
     }
+    // Animations réduites : pas de glissement entre les écrans ; « Complètes » rend les transitions du style.
+    Binding { target: pile; property: "pushEnter"; value: null; when: Theme.moinsAnimations }
+    Binding { target: pile; property: "pushExit"; value: null; when: Theme.moinsAnimations }
+    Binding { target: pile; property: "popEnter"; value: null; when: Theme.moinsAnimations }
+    Binding { target: pile; property: "popExit"; value: null; when: Theme.moinsAnimations }
+    Binding { target: pile; property: "replaceEnter"; value: null; when: Theme.moinsAnimations }
+    Binding { target: pile; property: "replaceExit"; value: null; when: Theme.moinsAnimations }
 
     Component {
         id: accueil

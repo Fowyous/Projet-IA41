@@ -95,7 +95,7 @@ Item {
                         onChoisi: (cle) => ecran.parametres.moinsAnimations = (cle === "reduites")
                     }
                     Text {
-                        text: qsTr("« Réduites » remplace le glissement des robots par un saut.")
+                        text: qsTr("« Réduites » : les robots sautent au lieu de glisser, et les écrans changent sans glissement.")
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         color: Theme.encre; opacity: 0.8; font.pixelSize: 14

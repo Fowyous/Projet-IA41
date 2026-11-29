@@ -1098,6 +1098,31 @@ private slots:
         QTRY_VERIFY(!trouver(fenetre->contentItem(), "ecranParametres"));
     }
 
+    void animationsReduitesSansGlissementDEcran()
+    {
+        // « Réduites » (décision 41) : les écrans changent d'un coup, sans le glissement de 400 ms de StackView.
+        parametres_->setMoinsAnimations(true);
+        QQmlApplicationEngine moteur;
+        moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"atelier", QVariant::fromValue(atelier_.get())},
+                                     {"preparation", QVariant::fromValue(preparation_.get())},
+                                     {"parametres", QVariant::fromValue(parametres_.get())}});
+        moteur.loadFromModule("RasendeRoboter", "Main");
+        auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
+        QVERIFY(fenetre);
+        fenetre->requestActivate();
+        QVERIFY(QTest::qWaitForWindowExposed(fenetre));
+        QQuickItem* pile = trouver(fenetre->contentItem(), "pile");
+        QVERIFY(pile);
+        for (int i = 0; i < 3; ++i)            // jusqu'au bouton Paramètres
+            QTest::keyClick(fenetre, Qt::Key_Tab);
+        QTest::keyClick(fenetre, Qt::Key_Return);
+        QVERIFY(trouver(fenetre->contentItem(), "ecranParametres"));
+        QVERIFY(!pile->property("busy").toBool());     // aucune transition en cours
+        QTest::keyClick(fenetre, Qt::Key_Escape);
+        QVERIFY(!pile->property("busy").toBool());
+    }
+
     void themeCyanotypeChangeLaFenetre()
     {
         QQmlApplicationEngine moteur;

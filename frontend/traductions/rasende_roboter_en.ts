@@ -263,8 +263,8 @@
     </message>
     <message>
         <location filename="../qml/ecrans/EcranParametres.qml" line="98"/>
-        <source>« Réduites » remplace le glissement des robots par un saut.</source>
-        <translation>“Reduced” replaces the robots’ sliding with a jump.</translation>
+        <source>« Réduites » : les robots sautent au lieu de glisser, et les écrans changent sans glissement.</source>
+        <translation>“Reduced”: robots jump instead of sliding, and screens change without sliding.</translation>
     </message>
     <message>
         <location filename="../qml/ecrans/EcranParametres.qml" line="111"/>
@@ -570,17 +570,17 @@
 <context>
     <name>ModeleAtelier</name>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="206"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="217"/>
         <source>Référence illisible.</source>
         <translation>Unreadable reference.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="403"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="419"/>
         <source>Impossible d&apos;enregistrer la bibliothèque.</source>
         <translation>Could not save the library.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="411"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="427"/>
         <source>Donnez un nom à la planche.</source>
         <translation>Give the layout a name.</translation>
     </message>
