@@ -17,6 +17,7 @@
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
 #include "presentation/langue.hpp"
 #include "presentation/modele_atelier.hpp"
+#include "presentation/modele_parametres.hpp"
 #include "presentation/modele_partie.hpp"
 #include "presentation/modele_preparation.hpp"
 
@@ -77,6 +78,7 @@ class TestEcrans : public QObject {
     std::unique_ptr<ModelePartie> partie_;
     std::unique_ptr<ModelePreparation> preparation_;
     std::unique_ptr<ModeleAtelier> atelier_;
+    std::unique_ptr<ModeleParametres> parametres_;
     std::unique_ptr<QQmlEngine> moteur_;
     std::unique_ptr<QQuickWindow> fenetre_;
     QQuickItem* ecran_ = nullptr;
@@ -132,6 +134,28 @@ class TestEcrans : public QObject {
             QTest::keyClick(fenetre_.get(), c.toLatin1());
     }
 
+    // Tout ce que contient une carte de réglage doit rester à l'intérieur de la carte.
+    static void cartesFermees(QQuickItem* item, QStringList& fautes, int& cartes)
+    {
+        if (QByteArray(item->metaObject()->className()).startsWith("CarteReglage")) {
+            ++cartes;
+            horsCadre(item, item->mapRectToScene(QRectF(0, 0, item->width(), item->height())), true, fautes);
+            return;
+        }
+        for (QQuickItem* enfant : item->childItems())
+            cartesFermees(enfant, fautes, cartes);
+    }
+
+    bool cliquerSur(const char* nom)
+    {
+        QQuickItem* bouton = trouver(ecran_, nom);
+        if (!bouton)
+            return false;
+        QTest::mouseClick(fenetre_.get(), Qt::LeftButton, Qt::NoModifier,
+                          bouton->mapToScene(QPointF(bouton->width() / 2, bouton->height() / 2)).toPoint());
+        return true;
+    }
+
 private slots:
     void initTestCase()
     {
@@ -150,6 +174,8 @@ private slots:
         jeu_ = std::make_unique<rr::FausseLogique>(rr::positionDeTest(), rr::pileDeTest(), [this] { return t_; });
         partie_ = std::make_unique<ModelePartie>(*jeu_, solveur_, false);
         preparation_ = std::make_unique<ModelePreparation>();
+        QSettings(QSettings::IniFormat, QSettings::UserScope, "RasendeRoboter", "Frontend").remove("parametres");
+        parametres_ = std::make_unique<ModeleParametres>("fr");
         atelier_.reset();
         QFile::remove(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/planches.json");
         atelier_ = std::make_unique<ModeleAtelier>(*jeu_, solveur_);
@@ -339,7 +365,8 @@ private slots:
         QQmlApplicationEngine moteur;
         moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
                                      {"atelier", QVariant::fromValue(atelier_.get())},
-                                     {"preparation", QVariant::fromValue(preparation_.get())}});
+                                     {"preparation", QVariant::fromValue(preparation_.get())},
+                                     {"parametres", QVariant::fromValue(parametres_.get())}});
         moteur.loadFromModule("RasendeRoboter", "Main");
         auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
         QVERIFY(fenetre);
@@ -486,7 +513,8 @@ private slots:
         QQmlApplicationEngine moteur;
         moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
                                      {"atelier", QVariant::fromValue(atelier_.get())},
-                                     {"preparation", QVariant::fromValue(preparation_.get())}});
+                                     {"preparation", QVariant::fromValue(preparation_.get())},
+                                     {"parametres", QVariant::fromValue(parametres_.get())}});
         moteur.loadFromModule("RasendeRoboter", "Main");
         auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
         QVERIFY(fenetre);
@@ -959,7 +987,8 @@ private slots:
         QQmlApplicationEngine moteur;
         moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
                                      {"atelier", QVariant::fromValue(atelier_.get())},
-                                     {"preparation", QVariant::fromValue(preparation_.get())}});
+                                     {"preparation", QVariant::fromValue(preparation_.get())},
+                                     {"parametres", QVariant::fromValue(parametres_.get())}});
         moteur.loadFromModule("RasendeRoboter", "Main");
         QCOMPARE(moteur.rootObjects().size(), 1);
         auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
@@ -977,7 +1006,8 @@ private slots:
         QQmlApplicationEngine moteur;
         moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
                                      {"atelier", QVariant::fromValue(atelier_.get())},
-                                     {"preparation", QVariant::fromValue(preparation_.get())}});
+                                     {"preparation", QVariant::fromValue(preparation_.get())},
+                                     {"parametres", QVariant::fromValue(parametres_.get())}});
         moteur.loadFromModule("RasendeRoboter", "Main");
         auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
         QVERIFY(fenetre);
@@ -991,6 +1021,98 @@ private slots:
         QCOMPARE(palette->property("base").value<QColor>(), QColor("#F4F8FB"));
         QCOMPARE(palette->property("text").value<QColor>(), QColor("#12355B"));
         QGuiApplication::styleHints()->unsetColorScheme();
+    }
+
+    void parametresSeChargeSansAvertissement()
+    {
+        ecran_ = charger("EcranParametres", {{"parametres", QVariant::fromValue(parametres_.get())}});
+        QVERIFY(ecran_);
+    }
+
+    void parametresResteDansLaFenetre_data()
+    {
+        QTest::addColumn<QSize>("taille");
+        QTest::addColumn<QString>("langue");
+        for (QSize t : {QSize(800, 600), QSize(1280, 800)})
+            for (const char* l : {"fr", "en"})
+                QTest::addRow("%dx%d, %s", t.width(), t.height(), l) << t << QString(l);
+    }
+
+    void parametresResteDansLaFenetre()
+    {
+        // « Rien ne déborde » : l'écran tient dans la fenêtre, et chaque carte garde tout son contenu.
+        QFETCH(QSize, taille);
+        QFETCH(QString, langue);
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), langue));
+        fenetre_->resize(taille);
+        ecran_ = charger("EcranParametres", {{"parametres", QVariant::fromValue(parametres_.get())}});
+        QVERIFY(ecran_);
+        QStringList fautes;
+        horsCadre(ecran_, QRectF(0, 0, taille.width(), taille.height()), true, fautes);
+        QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
+        int cartes = 0;
+        cartesFermees(ecran_, fautes, cartes);
+        QCOMPARE(cartes, 3);
+        QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
+        QQuickItem* retour = trouver(ecran_, "retour");
+        QVERIFY(retour);
+        QVERIFY(retour->mapToScene(QPointF(0, retour->height())).y() <= taille.height());
+    }
+
+    void parametresChangentLeModele()
+    {
+        ecran_ = charger("EcranParametres", {{"parametres", QVariant::fromValue(parametres_.get())}});
+        QVERIFY(ecran_);
+        QVERIFY(cliquerSur("theme_cyanotype"));
+        QVERIFY(parametres_->sombre());
+        QVERIFY(cliquerSur("animations_reduites"));
+        QVERIFY(parametres_->moinsAnimations());
+        QVERIFY(cliquerSur("solveur_python"));
+        QCOMPARE(parametres_->solveur(), QString("python"));
+        QVERIFY(cliquerSur("langue_en"));
+        QCOMPARE(parametres_->langue(), QString("en"));
+        QVERIFY(cliquerSur("retablir"));
+        QVERIFY(!parametres_->sombre());
+        QVERIFY(!parametres_->moinsAnimations());
+        QCOMPARE(parametres_->solveur(), QString("prolog"));
+        QCOMPARE(parametres_->langue(), QString("fr"));
+    }
+
+    void parametresDepuisLAccueilPuisEchap()
+    {
+        QQmlApplicationEngine moteur;
+        moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"atelier", QVariant::fromValue(atelier_.get())},
+                                     {"preparation", QVariant::fromValue(preparation_.get())},
+                                     {"parametres", QVariant::fromValue(parametres_.get())}});
+        moteur.loadFromModule("RasendeRoboter", "Main");
+        auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
+        QVERIFY(fenetre);
+        fenetre->requestActivate();
+        QVERIFY(QTest::qWaitForWindowExposed(fenetre));
+        for (int i = 0; i < 3; ++i)            // Contre l'IA, Atelier, Paramètres (les boutons grisés sont sautés)
+            QTest::keyClick(fenetre, Qt::Key_Tab);
+        QTest::keyClick(fenetre, Qt::Key_Return);
+        QTRY_VERIFY(trouver(fenetre->contentItem(), "ecranParametres"));
+        QTest::keyClick(fenetre, Qt::Key_Escape);
+        QTRY_VERIFY(!trouver(fenetre->contentItem(), "ecranParametres"));
+    }
+
+    void themeCyanotypeChangeLaFenetre()
+    {
+        QQmlApplicationEngine moteur;
+        moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"atelier", QVariant::fromValue(atelier_.get())},
+                                     {"preparation", QVariant::fromValue(preparation_.get())},
+                                     {"parametres", QVariant::fromValue(parametres_.get())}});
+        moteur.loadFromModule("RasendeRoboter", "Main");
+        auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
+        QVERIFY(fenetre);
+        QCOMPARE(fenetre->color(), QColor("#DCE4EB"));      // Calque par défaut
+        parametres_->setSombre(true);
+        QCOMPARE(fenetre->color(), QColor("#0A1E34"));      // Cyanotype
+        parametres_->setSombre(false);
+        QCOMPARE(fenetre->color(), QColor("#DCE4EB"));
     }
 
     void finDePartieSeCharge()

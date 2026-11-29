@@ -1,0 +1,125 @@
+// Tests du modèle de vue des paramètres (décision 41).
+#include <QSettings>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include "presentation/modele_parametres.hpp"
+
+class TestModeleParametres : public QObject {
+    Q_OBJECT
+
+    QTemporaryDir dossier_;
+
+private slots:
+    void initTestCase()
+    {
+        QVERIFY(dossier_.isValid());
+        // Les réglages des tests vont dans un dossier temporaire, jamais dans ceux de l'utilisateur.
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, dossier_.path());
+    }
+
+    void init() { QSettings(QSettings::IniFormat, QSettings::UserScope, "RasendeRoboter", "Frontend").clear(); }
+
+    void valeursParDefaut()
+    {
+        ModeleParametres m("en");
+        QCOMPARE(m.langue(), QString("en"));       // la langue du système, faute de choix
+        QVERIFY(!m.sombre());
+        QVERIFY(!m.moinsAnimations());
+        QCOMPARE(m.solveur(), QString("prolog"));
+        QVERIFY(!m.solveurBranche());
+        QVERIFY(ModeleParametres::langueMemorisee().isEmpty());
+    }
+
+    void langueDeSystemeInconnueDonneLeFrancais()
+    {
+        ModeleParametres m("de");
+        QCOMPARE(m.langue(), QString("fr"));
+    }
+
+    void changementsMemorisesAussitot()
+    {
+        {
+            ModeleParametres m("fr");
+            m.setLangue("en");
+            m.setSombre(true);
+            m.setMoinsAnimations(true);
+            m.setSolveur("python");
+        }
+        ModeleParametres relu("fr");
+        QCOMPARE(relu.langue(), QString("en"));
+        QVERIFY(relu.sombre());
+        QVERIFY(relu.moinsAnimations());
+        QCOMPARE(relu.solveur(), QString("python"));
+        QCOMPARE(ModeleParametres::langueMemorisee(), QString("en"));
+    }
+
+    void valeursInvalidesIgnorees()
+    {
+        ModeleParametres m("fr");
+        QSignalSpy langue(&m, &ModeleParametres::langueChanged);
+        QSignalSpy solveur(&m, &ModeleParametres::solveurChanged);
+        m.setLangue("klingon");
+        m.setSolveur("cobol");
+        QCOMPARE(m.langue(), QString("fr"));
+        QCOMPARE(m.solveur(), QString("prolog"));
+        QCOMPARE(langue.count(), 0);
+        QCOMPARE(solveur.count(), 0);
+    }
+
+    void signauxSeulementSiChangement()
+    {
+        ModeleParametres m("fr");
+        QSignalSpy sombre(&m, &ModeleParametres::sombreChanged);
+        m.setSombre(false);
+        QCOMPARE(sombre.count(), 0);
+        m.setSombre(true);
+        m.setSombre(true);
+        QCOMPARE(sombre.count(), 1);
+    }
+
+    void solveurBrancheSeSignale()
+    {
+        ModeleParametres m("fr");
+        QSignalSpy spy(&m, &ModeleParametres::solveurChanged);
+        m.setSolveurBranche(true);
+        QVERIFY(m.solveurBranche());
+        QCOMPARE(spy.count(), 1);
+    }
+
+    void langueImposeeNEstPasMemorisee()
+    {
+        ModeleParametres m("fr");
+        m.imposerLangue("en");
+        QCOMPARE(m.langue(), QString("en"));
+        QVERIFY(ModeleParametres::langueMemorisee().isEmpty());
+        ModeleParametres relu("fr");
+        QCOMPARE(relu.langue(), QString("fr"));
+    }
+
+    void retablirRevientAuxValeursDOrigine()
+    {
+        ModeleParametres m("fr");
+        m.setLangue("en");
+        m.setSombre(true);
+        m.setMoinsAnimations(true);
+        m.setSolveur("python");
+        QSignalSpy langue(&m, &ModeleParametres::langueChanged);
+        QSignalSpy sombre(&m, &ModeleParametres::sombreChanged);
+        m.retablir();
+        QCOMPARE(m.langue(), QString("fr"));
+        QVERIFY(!m.sombre());
+        QVERIFY(!m.moinsAnimations());
+        QCOMPARE(m.solveur(), QString("prolog"));
+        QCOMPARE(langue.count(), 1);
+        QCOMPARE(sombre.count(), 1);
+        QVERIFY(ModeleParametres::langueMemorisee().isEmpty());
+        ModeleParametres relu("fr");
+        QVERIFY(!relu.sombre());
+        QCOMPARE(relu.solveur(), QString("prolog"));
+    }
+};
+
+QTEST_MAIN(TestModeleParametres)
+#include "tst_modele_parametres.moc"

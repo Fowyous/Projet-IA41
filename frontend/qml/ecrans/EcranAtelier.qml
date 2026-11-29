@@ -134,13 +134,13 @@ Item {
                 x: Math.max(0, Math.min((ecran.atelier.caseRefus.colonne ?? 0) * planche.tailleCase, planche.tailleCase * 16 - width))
                 y: Math.max(0, Math.min(((ecran.atelier.caseRefus.ligne ?? 0) + 1) * planche.tailleCase, planche.tailleCase * 16 - height))
                 color: Theme.papier
-                border.color: "#B3261E"
+                border.color: Theme.erreur
                 border.width: 2
                 Text {
                     id: texteRefus
                     anchors.centerIn: parent
                     text: ecran.atelier.refus
-                    color: "#B3261E"; font.pixelSize: Math.max(11, planche.tailleCase * 0.3)
+                    color: Theme.erreur; font.pixelSize: Math.max(11, planche.tailleCase * 0.3)
                 }
             }
         }
@@ -299,7 +299,7 @@ Item {
                         Text {
                             visible: ecran.atelier.refus !== ""
                             text: ecran.atelier.refus
-                            color: "#B3261E"; font.pixelSize: 13
+                            color: Theme.erreur; font.pixelSize: 13
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true
                         }

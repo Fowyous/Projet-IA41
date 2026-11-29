@@ -35,7 +35,7 @@ Flow {
                     id: nom
                     anchors.centerIn: parent
                     text: etape.modelData.nom
-                    color: Theme.encre
+                    color: parent.active ? Theme.encreSurAccent : Theme.encre
                     opacity: parent.active ? 1 : 0.55
                     font.family: Theme.lettrage; font.pixelSize: 13; font.letterSpacing: 1
                 }

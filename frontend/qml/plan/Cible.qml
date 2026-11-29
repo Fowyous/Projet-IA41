@@ -17,7 +17,7 @@ Item {
     readonly property real cx: width / 2
     readonly property real cy: height / 2
     readonly property color remplissage: auTrait ? "transparent" : couleur
-    readonly property color contour: auTrait ? couleur : Theme.encre
+    readonly property color contour: auTrait ? couleur : Theme.encreSurAccent
     readonly property real epaisseur: auTrait ? Math.max(1.5, Math.min(width, height) * 0.07) : 1
     readonly property bool arrondi: forme === "cercle" || forme === "carre"
     readonly property bool polygone: forme === "triangle" || forme === "hexagone"

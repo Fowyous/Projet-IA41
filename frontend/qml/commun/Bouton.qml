@@ -30,7 +30,7 @@ Button {
         implicitWidth: 160
         Rectangle {
             anchors.fill: parent
-            color: bouton.principal ? Theme.encre : (bouton.hovered ? Qt.rgba(0.07, 0.21, 0.36, 0.08) : "transparent")
+            color: bouton.principal ? Theme.encre : (bouton.hovered ? Theme.encreVoilee(0.08) : "transparent")
             border.color: Theme.encre
             border.width: 2
             opacity: bouton.enabled ? 1 : 0.35

@@ -221,7 +221,7 @@ Item {
                                 anchors.fill: parent
                                 anchors.margins: 10
                                 wrapMode: Text.WordWrap
-                                color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 18
+                                color: ecran.partie.gagnant >= 0 ? Theme.encreSurAccent : Theme.encre; font.family: Theme.lettrage; font.pixelSize: 18
                                 text: ecran.partie.gagnant >= 0
                                       ? qsTr("MANCHE GAGNÉE · %1 · %n COUP(S)", "", ecran.partie.nombreCoups).arg(ecran.partie.joueurs.prenom(ecran.partie.gagnant))
                                       : qsTr("PERSONNE N'A RÉUSSI · la cible retourne dans la pile")
@@ -243,7 +243,7 @@ Item {
                         Text {
                             visible: ecran.partie.message !== ""
                             text: ecran.partie.message
-                            color: "#B3261E"; font.pixelSize: 14
+                            color: Theme.erreur; font.pixelSize: 14
                             Layout.fillWidth: true; wrapMode: Text.WordWrap
                         }
                     }

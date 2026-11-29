@@ -1,6 +1,6 @@
 # Rasende Roboter — le frontend
 
-Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM). Ce dépôt ne contient que le **frontend** : écrans, dessins, interaction, et la jonction à venir avec le code des autres équipes.
+Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM). Ce dossier (`frontend/` du dépôt du groupe) ne contient que le **frontend** : écrans, dessins, interaction, et la jonction à venir avec le code des autres équipes.
 
 - La **logique du jeu** (C++) et l'**IA** (solveurs en Prolog et en Python) sont écrites par les autres équipes (décisions 8, 29, 35).
 - En attendant leur code, le frontend tourne sur des **doublures** (« fakes ») : une fausse logique et un faux solveur, simples, qui seront remplacés à la jonction.
@@ -110,7 +110,7 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
   - pas de trait de crayon, pas de rebond, pas d'inclinaison ;
   - l'œil ne pivote pas en douceur ;
   - le vortex ne tourne pas.
-- **Le thème sombre « Cyanotype »** et le réglage « moins d'animations ».
+- **Dans les Paramètres, le son, la taille du texte et le contraste élevé** : ils viendront avec leurs fonctions (aucun réglage ne reste sans effet).
 - **Les cartes de l'analyse** (carte des distances, carte de l'exploration), le **schéma du clavier**, le **plan de démonstration vivant** de l'accueil et les **règles animées**.
 - **Les illustrations** des écrans Défis et « L'équipe et les règles », pas encore construits.
 - **L'export du plan en image** et le **mode présentation** de l'Atelier.
@@ -203,14 +203,25 @@ Ils sont lancés par `ctest`, et tournent hors écran.
 - **Qt 6.11.2 pour MinGW 64 bits**, installé dans `C:\Qt\6.11.2\mingw_64` (Qt 6.8 ou plus récent convient), avec les modules Qt Quick, Qt Quick Controls, Qt Quick Shapes et Qt Linguist.
 - **Les outils fournis par l'installateur de Qt** : MinGW 13.1 (`C:\Qt\Tools\mingw1310_64`), CMake (`C:\Qt\Tools\CMake_64`, version 3.21 ou plus) et Ninja (`C:\Qt\Tools\Ninja`).
 
-Si Qt est installé ailleurs, adapter les chemins de [`frontend/CMakePresets.json`](frontend/CMakePresets.json).
+Si votre version de Qt ou votre dossier d'installation est différent (par exemple Qt 6.11.1), **utilisez `lancer.ps1`** (voir plus bas) : il retrouve Qt tout seul. Sinon, adaptez les chemins de [`CMakePresets.json`](CMakePresets.json).
 
-**Un chemin court.** Extraire ou cloner le projet dans un dossier au chemin court (par exemple `C:asende-roboter`). Les fichiers intermédiaires générés par Qt allongent beaucoup les chemins, et au-delà de 260 caractères (limite de Windows), la compilation échoue avec « opening dependency file … No such file or directory ».
+**Un chemin court.** Extraire ou cloner le projet dans un dossier au chemin court (par exemple `C:\rasende-roboter`). Les fichiers intermédiaires générés par Qt allongent beaucoup les chemins, et au-delà de 260 caractères (limite de Windows), la compilation échoue avec « opening dependency file … No such file or directory ».
+
+### Le plus simple : `lancer.ps1`
+
+Ce script retrouve tout seul la version de Qt et le MinGW de Qt installés dans `C:\Qt`, puis configure, compile et lance le jeu. Depuis ce dossier (`frontend`) :
+
+```powershell
+.\lancer.ps1                 # compile et lance
+.\lancer.ps1 -Tests          # compile et lance les tests
+.\lancer.ps1 -Qt "D:\Qt\6.11.1\mingw_64" -Mingw "D:\Qt\Tools\mingw1310_64"   # Qt installé ailleurs
+```
+
+Si Windows refuse d'exécuter le script : `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (une seule fois). Si vous changez de version de Qt ou de compilateur, supprimez d'abord le dossier `build`.
 
 ### Compiler et lancer (PowerShell)
 
 ```powershell
-cd frontend
 $env:PATH = "C:\Qt\Tools\CMake_64\bin;C:\Qt\Tools\Ninja;C:\Qt\Tools\mingw1310_64\bin;C:\Qt\6.11.2\mingw_64\bin;" + $env:PATH
 cmake --preset mingw-debug
 cmake --build --preset mingw-debug
@@ -229,7 +240,7 @@ cmake --build --preset mingw-debug --target all_qmllint
 cmake --build --preset mingw-debug --target update_translations
 ```
 
-`update_translations` met à jour `frontend/traductions/*.ts` après un ajout de texte. Les `.qm` sont produits à chaque compilation et intégrés à l'exécutable.
+`update_translations` met à jour `traductions/*.ts` après un ajout de texte. Les `.qm` sont produits à chaque compilation et intégrés à l'exécutable.
 
 ### Ce qu'on peut faire aujourd'hui (avec les doublures)
 
@@ -239,13 +250,13 @@ cmake --build --preset mingw-debug --target update_translations
 **Les limites des doublures :**
 - le faux solveur ne connaît que 4 positions, celles où l'IA gagne chaque manche ; ailleurs, il répond « pas de solution trouvée » ;
 - l'édition 2013 ne se joue pas avant la jonction ;
-- les écrans Défis, « L'équipe et les règles » et Paramètres ne sont pas encore construits ; ils sont marqués « bientôt ».
+- les écrans Défis et « L'équipe et les règles » ne sont pas encore construits ; ils sont marqués « bientôt ». L'écran Paramètres existe (langue, thème Calque ou Cyanotype, animations, solveur) ; il indique que le solveur n'est pas branché.
 
 ### Où en est le travail
 
 Le travail est sur les branches `frontend/squelette`, puis `frontend/tranche-1` à `frontend/tranche-6` : chacune part de la précédente, et la dernière contient tout. Aucune n'est encore fusionnée dans `main`.
 
 **Avant de finir le frontend, il reste :**
-- l'écran Paramètres et la jonction avec le code des autres équipes ;
+- la jonction avec le code des autres équipes (l'écran Paramètres dira « Solveur prêt » quand le vrai solveur répond) ;
 - les tests sur le vrai matériel (vidéoprojecteur) ;
-- les chantiers « Important » (analyse détaillée, Défis, thème sombre, animations, son…).
+- les chantiers « Important » (analyse détaillée, Défis, son…).

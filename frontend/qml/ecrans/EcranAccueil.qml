@@ -10,6 +10,7 @@ Item {
     signal entreJoueurs()
     signal contreIA()
     signal ouvrirAtelier()
+    signal ouvrirParametres()
     signal quitter()
 
     StackView.onActivated: premier.forceActiveFocus(Qt.TabFocusReason)
@@ -45,7 +46,7 @@ Item {
             Bouton { text: qsTr("Défis · bientôt"); enabled: false; Layout.fillWidth: true }
             Bouton { text: qsTr("Atelier"); Layout.fillWidth: true; onClicked: accueil.ouvrirAtelier() }
             Bouton { text: qsTr("L'équipe et les règles · bientôt"); enabled: false; Layout.fillWidth: true }
-            Bouton { text: qsTr("Paramètres · bientôt"); enabled: false; Layout.fillWidth: true }
+            Bouton { text: qsTr("Paramètres"); Layout.fillWidth: true; onClicked: accueil.ouvrirParametres() }
             Bouton { text: qsTr("Quitter"); Layout.fillWidth: true; onClicked: accueil.quitter() }
         }
 

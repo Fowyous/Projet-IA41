@@ -46,8 +46,8 @@ Item {
     height: tailleCase
 
     property bool deposeEnCours: false
-    Behavior on x { enabled: !robot.deposeEnCours; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-    Behavior on y { enabled: !robot.deposeEnCours; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Behavior on x { enabled: !robot.deposeEnCours; NumberAnimation { duration: Theme.moinsAnimations ? 0 : 200; easing.type: Easing.OutCubic } }
+    Behavior on y { enabled: !robot.deposeEnCours; NumberAnimation { duration: Theme.moinsAnimations ? 0 : 200; easing.type: Easing.OutCubic } }
 
     // La silhouette propre à chaque robot.
     Component { id: radar; Radar { tailleCase: robot.tailleCase; teinte: Theme.couleurRobot("R") } }

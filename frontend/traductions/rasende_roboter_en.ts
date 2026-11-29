@@ -27,47 +27,47 @@
 <context>
     <name>EcranAccueil</name>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="29"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="30"/>
         <source>RASENDE</source>
         <translation>RASENDE</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="33"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="34"/>
         <source>ROBOTER</source>
         <translation>ROBOTER</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="39"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="40"/>
         <source>Entre joueurs</source>
         <translation>Players only</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="44"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="45"/>
         <source>Contre l&apos;IA</source>
         <translation>Against the AI</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="45"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="46"/>
         <source>Défis · bientôt</source>
         <translation>Challenges · soon</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="46"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="47"/>
         <source>Atelier</source>
         <translation>Workshop</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="47"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="48"/>
         <source>L&apos;équipe et les règles · bientôt</source>
         <translation>The team and the rules · soon</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="48"/>
-        <source>Paramètres · bientôt</source>
-        <translation>Settings · soon</translation>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="49"/>
+        <source>Paramètres</source>
+        <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="49"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="50"/>
         <source>Quitter</source>
         <translation>Quit</translation>
     </message>
@@ -207,6 +207,94 @@
         <location filename="../qml/ecrans/EcranFinPartie.qml" line="74"/>
         <source>Rejouer</source>
         <translation>Play again</translation>
+    </message>
+</context>
+<context>
+    <name>EcranParametres</name>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="32"/>
+        <source>PARAMÈTRES</source>
+        <translation>SETTINGS</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="61"/>
+        <source>Langue</source>
+        <translation>Language</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="62"/>
+        <source>Le changement est immédiat et mémorisé.</source>
+        <translation>The change is immediate and saved.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="80"/>
+        <source>Affichage</source>
+        <translation>Display</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="81"/>
+        <source>Calque : fond clair, pour le vidéoprojecteur. Cyanotype : thème de nuit, trait clair sur bleu sombre.</source>
+        <translation>Calque: light background, made for projectors. Cyanotype: night theme, light lines on dark blue.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="86"/>
+        <source>Calque</source>
+        <translation>Calque</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="86"/>
+        <source>Cyanotype</source>
+        <translation>Cyanotype</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="89"/>
+        <source>Animations</source>
+        <translation>Animations</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="94"/>
+        <source>Complètes</source>
+        <translation>Full</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="94"/>
+        <source>Réduites</source>
+        <translation>Reduced</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="98"/>
+        <source>« Réduites » remplace le glissement des robots par un saut.</source>
+        <translation>“Reduced” replaces the robots’ sliding with a jump.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="111"/>
+        <source>Solveur de l&apos;IA</source>
+        <translation>AI solver</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="112"/>
+        <source>Chaque solveur est un programme séparé, lancé par le jeu.</source>
+        <translation>Each solver is a separate program, started by the game.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="123"/>
+        <source>Solveur prêt ✓</source>
+        <translation>Solver ready ✓</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="124"/>
+        <source>Pas encore branché : le jeu utilise une doublure de développement. Votre choix est mémorisé pour la jonction.</source>
+        <translation>Not connected yet: the game uses a development stand-in. Your choice is saved for the integration.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="138"/>
+        <source>Rétablir les valeurs par défaut</source>
+        <translation>Restore default values</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="144"/>
+        <source>Retour</source>
+        <translation>Back</translation>
     </message>
 </context>
 <context>
@@ -412,7 +500,7 @@
     <message>
         <location filename="../qml/ecrans/EcranPreparation.qml" line="218"/>
         <source>Touche de %1</source>
-        <translation>%1's key</translation>
+        <translation>%1&apos;s key</translation>
     </message>
     <message>
         <location filename="../qml/ecrans/EcranPreparation.qml" line="237"/>
@@ -474,7 +562,7 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="13"/>
+        <location filename="../qml/Main.qml" line="14"/>
         <source>Rasende Roboter</source>
         <translation>Rasende Roboter</translation>
     </message>

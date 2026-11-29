@@ -49,7 +49,7 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: ligne.modelData.rang
-                            color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 20
+                            color: ligne.modelData.rang === 1 ? Theme.encreSurAccent : Theme.encre; font.family: Theme.lettrage; font.pixelSize: 20
                         }
                     }
                     Text {

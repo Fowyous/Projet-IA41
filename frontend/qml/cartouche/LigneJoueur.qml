@@ -22,6 +22,8 @@ Rectangle {
         : etatIA.sansSolution ? qsTr("pas de solution trouvée")
         : etatIA.horsTemps ? qsTr("pas de solution trouvée à temps") : ""
     signal choisi(int joueur)
+    // Sur l'aplat jaune (démonstration) l'encre reste sombre, même en thème Cyanotype.
+    readonly property color encreTexte: demontre ? Theme.encreSurAccent : Theme.encre
 
     implicitHeight: 48
     color: demontre ? Theme.accent : "transparent"
@@ -46,7 +48,7 @@ Rectangle {
             spacing: 0
             Text {
                 text: ligne.prenom
-                color: Theme.encre; font.pixelSize: 17
+                color: ligne.encreTexte; font.pixelSize: 17
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
@@ -54,7 +56,7 @@ Rectangle {
                 objectName: "etatIA" + ligne.index
                 visible: ligne.texteIA !== ""
                 text: ligne.texteIA
-                color: Theme.encre; font.pixelSize: 12; opacity: 0.75
+                color: ligne.encreTexte; font.pixelSize: 12; opacity: 0.75
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
@@ -63,17 +65,17 @@ Rectangle {
             // Cibles gagnées : un carré plein par cible.
             text: "■".repeat(ligne.cibles)
             visible: ligne.cibles > 0
-            color: Theme.encre; font.pixelSize: 12
+            color: ligne.encreTexte; font.pixelSize: 12
         }
         Text {
             text: ligne.saisie !== "" ? ligne.saisie + "_" : (ligne.annonce > 0 ? ligne.annonce : "")
-            color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 30
+            color: ligne.encreTexte; font.family: Theme.lettrage; font.pixelSize: 30
             Layout.preferredWidth: 56
             horizontalAlignment: Text.AlignRight
         }
         Text {
             text: ligne.rang > 0 ? String.fromCharCode(0x2460 + ligne.rang - 1) : ""   // ①, ②, …
-            color: Theme.encre; font.pixelSize: 20
+            color: ligne.encreTexte; font.pixelSize: 20
             Layout.preferredWidth: 30 // « ① » fait 27 px dans la police du texte
         }
     }

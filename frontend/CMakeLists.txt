@@ -70,6 +70,9 @@ qt_add_qml_module(rr_presentation
         qml/ecrans/EcranAccueil.qml
         qml/ecrans/EcranPreparation.qml
         qml/commun/Bouton.qml
+        qml/commun/Segments.qml
+        qml/commun/CarteReglage.qml
+        qml/ecrans/EcranParametres.qml
         qml/cartouche/BandePhases.qml
         qml/cartouche/LigneJoueur.qml
         qml/cartouche/PaveChiffres.qml
@@ -88,6 +91,7 @@ qt_add_qml_module(rr_presentation
         src/presentation/langue.hpp src/presentation/langue.cpp
         src/presentation/modele_joueurs.hpp src/presentation/modele_joueurs.cpp
         src/presentation/modele_preparation.hpp src/presentation/modele_preparation.cpp
+        src/presentation/modele_parametres.hpp src/presentation/modele_parametres.cpp
 )
 target_link_libraries(rr_presentation PUBLIC Qt6::Quick Qt6::QuickControls2 rr_ports)
 # Le code d'enregistrement QML généré par Qt inclut les en-têtes par leur seul nom.
@@ -108,6 +112,9 @@ rr_ajouter_test(tst_modele_manche)
 qt_add_executable(tst_modele_preparation tests/presentation/tst_modele_preparation.cpp)
 target_link_libraries(tst_modele_preparation PRIVATE rr_presentation Qt6::Test)
 rr_ajouter_test(tst_modele_preparation)
+qt_add_executable(tst_modele_parametres tests/presentation/tst_modele_parametres.cpp)
+target_link_libraries(tst_modele_parametres PRIVATE rr_presentation Qt6::Test)
+rr_ajouter_test(tst_modele_parametres)
 qt_add_executable(tst_traduction tests/presentation/tst_traduction.cpp)
 target_link_libraries(tst_traduction PRIVATE rr_presentation Qt6::Test)
 target_compile_definitions(tst_traduction PRIVATE RR_DOSSIER_QML="${CMAKE_CURRENT_SOURCE_DIR}/qml"

@@ -8,6 +8,7 @@ ApplicationWindow {
     required property ModelePartie partie
     required property ModelePreparation preparation
     required property ModeleAtelier atelier
+    required property ModeleParametres parametres
 
     visible: true
     title: qsTr("Rasende Roboter")
@@ -24,7 +25,7 @@ ApplicationWindow {
     palette.base: Theme.papier
     palette.alternateBase: Theme.fond
     palette.text: Theme.encre
-    palette.placeholderText: Qt.rgba(0.07, 0.21, 0.36, 0.55)
+    palette.placeholderText: Theme.encreVoilee(0.55)
     palette.button: Theme.papier
     palette.buttonText: Theme.encre
     palette.brightText: Theme.papier
@@ -32,11 +33,15 @@ ApplicationWindow {
     palette.highlightedText: Theme.encre
     palette.light: Theme.papier
     palette.midlight: Theme.fond
-    palette.mid: Qt.rgba(0.07, 0.21, 0.36, 0.35)
+    palette.mid: Theme.encreVoilee(0.35)
     palette.dark: Theme.encre
     palette.shadow: Theme.encre
     palette.toolTipBase: Theme.papier
     palette.toolTipText: Theme.encre
+
+    // Réglages de l'écran Paramètres (décision 41) : le thème et les animations sont ceux du modèle.
+    Binding { target: Theme; property: "sombre"; value: fenetre.parametres.sombre }
+    Binding { target: Theme; property: "moinsAnimations"; value: fenetre.parametres.moinsAnimations }
 
     // Parcours de la décision 18 : Accueil → Préparation → Partie.
     StackView {
@@ -54,6 +59,7 @@ ApplicationWindow {
                 pile.push(preparationEcran)
             }
             onOuvrirAtelier: pile.push(atelierEcran)
+            onOuvrirParametres: pile.push(parametresEcran)
             onContreIA: {
                 fenetre.preparation.preparerPour(true)
                 pile.push(preparationEcran)
@@ -96,6 +102,14 @@ ApplicationWindow {
                 fenetre.atelier.arreter()
                 pile.pop()
             }
+        }
+    }
+
+    Component {
+        id: parametresEcran
+        EcranParametres {
+            parametres: fenetre.parametres
+            onRetour: pile.pop()
         }
     }
 

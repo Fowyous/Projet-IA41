@@ -219,7 +219,7 @@ Item {
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: ligne.touche === "" ? "?" : ligne.touche
-                                                color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 18
+                                                color: capture.activeFocus ? Theme.encreSurAccent : Theme.encre; font.family: Theme.lettrage; font.pixelSize: 18
                                             }
                                             TapHandler { onTapped: capture.forceActiveFocus() }
                                             Keys.onPressed: (event) => {
@@ -250,7 +250,7 @@ Item {
                                         Layout.fillWidth: true
                                         visible: capture.activeFocus || ligne.erreur !== ""
                                         text: ligne.erreur !== "" ? ligne.erreur : qsTr("Appuyez sur votre touche")
-                                        color: ligne.erreur !== "" ? "#B3261E" : Theme.encre
+                                        color: ligne.erreur !== "" ? Theme.erreur : Theme.encre
                                         font.pixelSize: 13
                                         wrapMode: Text.WordWrap
                                     }
