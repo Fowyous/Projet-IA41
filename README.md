@@ -1,10 +1,10 @@
 # Rasende Roboter — le frontend
 
-Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM). Ce dossier (`frontend/` du dépôt du groupe) ne contient que le **frontend** : écrans, dessins, interaction, et la jonction à venir avec le code des autres équipes.
+Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM). Ce dépôt ne contient que le **frontend** : écrans, dessins, interaction, et la jonction à venir avec le code des autres équipes.
 
 - La **logique du jeu** (C++) et l'**IA** (solveurs en Prolog et en Python) sont écrites par les autres équipes (décisions 8, 29, 35).
 - En attendant leur code, le frontend tourne sur des **doublures** (« fakes ») : une fausse logique et un faux solveur, simples, qui seront remplacés à la jonction.
-- Le dossier [`docs/`](docs/) garde la trace de tout : [`decisions-frontend.md`](docs/decisions-frontend.md) (les 40 décisions, avec leurs raisons), [`notes-conception.md`](docs/notes-conception.md) (recherches et sources), [`plans/`](docs/plans/) (un plan par tranche, avec son bilan d'exécution) et [`captures/`](docs/captures/) (captures de chaque tranche).
+- Le dossier [`docs/`](docs/) garde la trace de tout : [`decisions-frontend.md`](docs/decisions-frontend.md) (les 41 décisions, avec leurs raisons), [`notes-conception.md`](docs/notes-conception.md) (recherches et sources), [`plans/`](docs/plans/) (un plan par tranche, avec son bilan d'exécution) et [`captures/`](docs/captures/) (captures de chaque tranche).
 
 ---
 
@@ -23,13 +23,24 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
   | Encre | `#12355B` |
   | Accent | `#F5C518` |
 
+- **Palette « Cyanotype »** (thème sombre, décision 41, choisi dans les Paramètres) : le bleu de tirage, trait clair sur fond bleu nuit.
+
+  | Rôle | Couleur |
+  |---|---|
+  | Fond | `#0A1E34` |
+  | Papier | `#102B49` |
+  | Encre | `#E3EEF8` |
+  | Accent | `#F5C518` (inchangé) |
+
+  Sur l'aplat jaune, l'encre reste sombre (`#12355B`) dans les deux thèmes, et les couleurs des robots ne changent pas.
+
 - **La couleur est réservée** aux robots, aux cibles et à l'état du jeu.
 - **Polices :** lettrage technique Bahnschrift (la version Windows du DIN 1451) pour les repères et les titres.
 
 ### Comment c'est dessiné
 
 **Tout est dessiné en QML**, avec Qt Quick (rectangles) et Qt Quick Shapes (courbes, polygones), aux couleurs du thème (décision 39).
-- **Pourquoi pas des SVG ?** La documentation de Qt (`svgtoqml`, `VectorImage`) ne permet pas de recolorer un SVG à l'exécution. Un SVG aurait figé l'encre et empêché le futur thème sombre « Cyanotype ».
+- **Pourquoi pas des SVG ?** La documentation de Qt (`svgtoqml`, `VectorImage`) ne permet pas de recolorer un SVG à l'exécution. Un SVG aurait figé l'encre et empêché le thème sombre « Cyanotype ».
 - **Ce que ça permet :** les dessins sont nets à toutes les tailles, ils suivent le thème, et ils se testent comme le reste de l'interface.
 
 ### Les robots (décisions 13, 14, 31, 39)
@@ -163,6 +174,11 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
   - modifier la position : glisser-déposer, clic puis clic, ou clavier (lettre du robot, flèches, Entrée ; touche C pour la cible) ;
   - faire résoudre par l'IA, avec l'escalier en direct ;
   - la bibliothèque garde la position complète, dans un fichier JSON.
+- **Les Paramètres** (décisions 36 et 41) :
+  - langue (français ou anglais), thème (Calque ou Cyanotype), animations (complètes ou réduites) et solveur (Prolog ou Python) ;
+  - chaque choix s'applique aussitôt, sans relancer, et il est retenu d'un lancement à l'autre ; « Rétablir les valeurs par défaut » remet tout à zéro ;
+  - « Réduites » : les robots sautent au lieu de glisser, et les écrans changent sans glissement ;
+  - aucun réglage sans effet : le son, la taille du texte et le contraste élevé viendront avec leurs fonctions ; l'écran dit que le solveur n'est pas encore branché.
 
 ### Accessibilité, écrans, langues
 
@@ -187,7 +203,7 @@ Ils sont lancés par `ctest`, et tournent hors écran.
 |---|---|
 | `tst_port_jeu`, `tst_port_partie`, `tst_port_atelier` | Contrats du port Jeu |
 | `tst_port_solveur` | Contrat du port Solveur |
-| `tst_modele_partie`, `tst_modele_manche`, `tst_modele_ia`, `tst_modele_preparation`, `tst_modele_atelier` | Modèles de vue |
+| `tst_modele_partie`, `tst_modele_manche`, `tst_modele_ia`, `tst_modele_preparation`, `tst_modele_atelier`, `tst_modele_parametres` | Modèles de vue |
 | `tst_traduction` | Langue au démarrage, fichiers de traduction complets et à jour, aucun texte QML hors du circuit |
 | `tst_ecrans` | Écrans QML : touches et clics réels, mise en page à 800 × 600, échec sur tout avertissement QML |
 
@@ -203,15 +219,16 @@ Ils sont lancés par `ctest`, et tournent hors écran.
 - **Qt 6.11.2 pour MinGW 64 bits**, installé dans `C:\Qt\6.11.2\mingw_64` (Qt 6.8 ou plus récent convient), avec les modules Qt Quick, Qt Quick Controls, Qt Quick Shapes et Qt Linguist.
 - **Les outils fournis par l'installateur de Qt** : MinGW 13.1 (`C:\Qt\Tools\mingw1310_64`), CMake (`C:\Qt\Tools\CMake_64`, version 3.21 ou plus) et Ninja (`C:\Qt\Tools\Ninja`).
 
-Si votre version de Qt ou votre dossier d'installation est différent (par exemple Qt 6.11.1), **utilisez `lancer.ps1`** (voir plus bas) : il retrouve Qt tout seul. Sinon, adaptez les chemins de [`CMakePresets.json`](CMakePresets.json).
+Si votre version de Qt ou votre dossier d'installation est différent (par exemple Qt 6.11.1), **utilisez `lancer.ps1`** (voir plus bas) : il retrouve Qt tout seul. Sinon, adaptez les chemins de [`frontend/CMakePresets.json`](frontend/CMakePresets.json).
 
 **Un chemin court.** Extraire ou cloner le projet dans un dossier au chemin court (par exemple `C:\rasende-roboter`). Les fichiers intermédiaires générés par Qt allongent beaucoup les chemins, et au-delà de 260 caractères (limite de Windows), la compilation échoue avec « opening dependency file … No such file or directory ».
 
 ### Le plus simple : `lancer.ps1`
 
-Ce script retrouve tout seul la version de Qt et le MinGW de Qt installés dans `C:\Qt`, puis configure, compile et lance le jeu. Depuis ce dossier (`frontend`) :
+Ce script retrouve tout seul la version de Qt et le MinGW de Qt installés dans `C:\Qt`, puis configure, compile et lance le jeu. Depuis le dossier `frontend` :
 
 ```powershell
+cd frontend
 .\lancer.ps1                 # compile et lance
 .\lancer.ps1 -Tests          # compile et lance les tests
 .\lancer.ps1 -Qt "D:\Qt\6.11.1\mingw_64" -Mingw "D:\Qt\Tools\mingw1310_64"   # Qt installé ailleurs
@@ -222,13 +239,14 @@ Si Windows refuse d'exécuter le script : `Set-ExecutionPolicy -Scope CurrentUse
 ### Compiler et lancer (PowerShell)
 
 ```powershell
+cd frontend
 $env:PATH = "C:\Qt\Tools\CMake_64\bin;C:\Qt\Tools\Ninja;C:\Qt\Tools\mingw1310_64\bin;C:\Qt\6.11.2\mingw_64\bin;" + $env:PATH
 cmake --preset mingw-debug
 cmake --build --preset mingw-debug
 .\build\mingw-debug\rasende_roboter.exe
 ```
 
-- **La langue :** l'application démarre dans la langue d'affichage de Windows (français ou anglais, sinon français). Pour la forcer, ajouter `--langue en` ou `--langue fr`.
+- **La langue :** l'application démarre dans la langue choisie dans les Paramètres, sinon dans celle d'affichage de Windows (français ou anglais, sinon français). Pour la forcer sans la retenir, ajouter `--langue en` ou `--langue fr`.
 - **L'avertissement de CMake** sur le dossier de sortie du module QML (« OUTPUT_DIRECTORY ») est connu et sans conséquence : la compilation, les tests et qmllint fonctionnent.
 - **Les DLL de Qt :** l'exécutable les trouve grâce au `PATH` réglé ci-dessus. Pour un dossier autonome, à copier sur une autre machine, lancer `windeployqt` sur l'exécutable.
 
@@ -240,21 +258,23 @@ cmake --build --preset mingw-debug --target all_qmllint
 cmake --build --preset mingw-debug --target update_translations
 ```
 
-`update_translations` met à jour `traductions/*.ts` après un ajout de texte. Les `.qm` sont produits à chaque compilation et intégrés à l'exécutable.
+`update_translations` met à jour `frontend/traductions/*.ts` après un ajout de texte. Les `.qm` sont produits à chaque compilation et intégrés à l'exécutable.
 
 ### Ce qu'on peut faire aujourd'hui (avec les doublures)
 
 - **Une partie complète entre joueurs**, ou contre une ou plusieurs IA : préparation, buzzers, sablier, démonstration, résultat, pause, fin de partie.
 - **L'Atelier :** positions, modifications, résolution par l'IA, bibliothèque. On peut y afficher l'édition 2013.
+- **Les Paramètres :** langue, thème Calque ou Cyanotype, animations réduites, choix du solveur (retenu pour la jonction).
 
 **Les limites des doublures :**
 - le faux solveur ne connaît que 4 positions, celles où l'IA gagne chaque manche ; ailleurs, il répond « pas de solution trouvée » ;
 - l'édition 2013 ne se joue pas avant la jonction ;
-- les écrans Défis et « L'équipe et les règles » ne sont pas encore construits ; ils sont marqués « bientôt ». L'écran Paramètres existe (langue, thème Calque ou Cyanotype, animations, solveur) ; il indique que le solveur n'est pas branché.
+- les écrans Défis et « L'équipe et les règles » ne sont pas encore construits ; ils sont marqués « bientôt » ;
+- le choix du solveur est retenu mais ne sert à rien avant la jonction ; l'écran Paramètres le dit.
 
 ### Où en est le travail
 
-Le travail est sur les branches `frontend/squelette`, puis `frontend/tranche-1` à `frontend/tranche-6` : chacune part de la précédente, et la dernière contient tout. Aucune n'est encore fusionnée dans `main`.
+Le travail est sur les branches `frontend/squelette`, puis `frontend/tranche-1` à `frontend/tranche-7` : chacune part de la précédente, et la dernière contient tout. La tranche 7 (écran Paramètres, thème Cyanotype) est l'apport d'un camarade, repris puis revu. Aucune n'est encore fusionnée dans `main`.
 
 **Avant de finir le frontend, il reste :**
 - la jonction avec le code des autres équipes (l'écran Paramètres dira « Solveur prêt » quand le vrai solveur répond) ;
