@@ -50,14 +50,14 @@ public:
     QVariantList diagonales() const;
     QString robotSelectionne() const { return selection_; }
     QVariantMap curseur() const { return curseur_; }
-    QString refus() const { return refus_; }
+    QString refus() const { return refusSource_ ? tr(refusSource_) : refus_; }   // nos textes : dans la langue du moment
     QVariantMap caseRefus() const { return caseRefus_; }
     const rr::EtatPartie& position() const { return position_; }
     bool enRecherche() const { return recherche_ != 0; }
     qlonglong explorees() const { return explorees_; }
     QVariantList escalier() const { return escalier_; }
     QVariantList solution() const { return solution_; }
-    QString preuve() const { return preuve_; }
+    QString preuve() const;                                      // refaite à chaque lecture : suit la langue
     bool sansSolution() const { return sansSolution_; }
     QStringList planches() const;
 
@@ -90,7 +90,8 @@ protected:
 private:
     bool essayer(const rr::EtatPartie& p);                     // validée par la logique, puis appliquée
     void appliquer(const rr::EtatPartie& p);
-    void ecrireRefus(const QString& raison, const QVariantMap& c = {});
+    void ecrireRefus(const QString& raison, const QVariantMap& c = {});   // raison de la logique, telle quelle
+    void ecrireNotreRefus(const char* source);                            // un de nos textes (QT_TR_NOOP)
     void deselectionner();
     void lireBibliotheque();
     bool ecrireBibliotheque();                                  // faux : fichier impossible à écrire
@@ -100,13 +101,14 @@ private:
     QString selection_;
     QVariantMap curseur_;
     QString refus_;
+    const char* refusSource_ = nullptr; // non nul : refus traduit à chaque lecture (changement de langue, décision 41)
     QVariantMap caseRefus_;
     int recherche_ = 0;
     int generation_ = 0;                // change à chaque arrêt : une réponse d'avant est ignorée
     qlonglong explorees_ = 0;
     QVariantList escalier_;
     QVariantList solution_;
-    QString preuve_;
+    std::optional<rr::FinRecherche> fin_;   // la fin de recherche, d'où la preuve est tirée
     bool sansSolution_ = false;
     QList<QPair<QString, rr::EtatPartie>> planches_;
     QJsonArray refusees_;               // planches refusées par la logique à la lecture : gardées telles quelles

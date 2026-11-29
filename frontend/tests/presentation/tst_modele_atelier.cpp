@@ -89,6 +89,15 @@ private slots:
         QVERIFY(a_->position() == recherchesDeTest()[0].depart);
     }
 
+    void refusSuitLaLangue()
+    {
+        // La langue change dans les Paramètres (décision 41) : le refus déjà affiché suit.
+        const auto remettre = qScopeGuard([] { installerTraduction(*QCoreApplication::instance(), "fr"); });
+        QVERIFY(!a_->collerReference("bonjour"));
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "en"));
+        QCOMPARE(a_->refus(), QString("Unreadable reference."));
+    }
+
     void placerParClic()
     {
         a_->choisirRobot("R");
@@ -171,6 +180,17 @@ private slots:
         QVERIFY2(a_->preuve().startsWith(QString::fromUtf8("Aucune solution en moins de 7 coups")),
                  qPrintable(a_->preuve()));
         QVERIFY(!a_->sansSolution());
+    }
+
+    void preuveSuitLaLangue()
+    {
+        // La langue change dans les Paramètres (décision 41) : la preuve déjà affichée suit, nombres compris.
+        const auto remettre = qScopeGuard([] { installerTraduction(*QCoreApplication::instance(), "fr"); });
+        QVERIFY(a_->collerReference(QString::fromStdString(jeu_->reference(recherchesDeTest()[2].depart))));
+        a_->resoudre();
+        temps_.avancerA(4000);
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "en"));
+        QVERIFY2(a_->preuve().startsWith("No solution in fewer than 7 moves"), qPrintable(a_->preuve()));
     }
 
     void modifierArreteLaRecherche()

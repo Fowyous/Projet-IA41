@@ -159,10 +159,21 @@ void ModeleAtelier::appliquer(const rr::EtatPartie& p)
 
 void ModeleAtelier::ecrireRefus(const QString& raison, const QVariantMap& c)
 {
-    if (raison == refus_ && c == caseRefus_)
+    if (!refusSource_ && raison == refus_ && c == caseRefus_)
         return;
+    refusSource_ = nullptr;
     refus_ = raison;
     caseRefus_ = c;
+    emit refusChanged();
+}
+
+void ModeleAtelier::ecrireNotreRefus(const char* source)
+{
+    if (source == refusSource_ && caseRefus_.isEmpty())
+        return;
+    refusSource_ = source;
+    refus_.clear();
+    caseRefus_.clear();
     emit refusChanged();
 }
 
@@ -203,7 +214,7 @@ bool ModeleAtelier::collerReference(const QString& texte)
 {
     const auto p = jeu_.lireReference(texte.toStdString());
     if (!p) {
-        ecrireRefus(tr("Référence illisible."));
+        ecrireNotreRefus(QT_TR_NOOP("Référence illisible."));
         return false;
     }
     deselectionner();
@@ -301,13 +312,13 @@ void ModeleAtelier::arreter()
     ++generation_;
     if (recherche_)
         solveur_.arreter(recherche_);
-    const bool vide = !recherche_ && escalier_.isEmpty() && solution_.isEmpty() && preuve_.isEmpty() &&
+    const bool vide = !recherche_ && escalier_.isEmpty() && solution_.isEmpty() && !fin_ &&
                       !sansSolution_ && explorees_ == 0;
     recherche_ = 0;
     explorees_ = 0;
     escalier_.clear();
     solution_.clear();
-    preuve_.clear();
+    fin_.reset();
     sansSolution_ = false;
     if (!vide)
         emit resolutionChanged();
@@ -344,10 +355,15 @@ void ModeleAtelier::resoudre()
                                                   {"arrivee", versCarte(d.arrivee)},
                                                   {"coudes", coudesVersQml(d.coudes)}});
              }
-             preuve_ = ModeleIA::textePreuve(f);
+             fin_ = f;
              emit resolutionChanged();
          }});
     emit resolutionChanged();
+}
+
+QString ModeleAtelier::preuve() const
+{
+    return fin_ ? ModeleIA::textePreuve(*fin_) : QString();
 }
 
 QStringList ModeleAtelier::planches() const
@@ -400,7 +416,7 @@ bool ModeleAtelier::ecrireBibliotheque()
     QSaveFile f(chemin); // écrit à côté puis remplace : jamais de fichier à moitié écrit
     const bool ecrit = f.open(QIODevice::WriteOnly) && f.write(QJsonDocument(tableau).toJson()) >= 0 && f.commit();
     if (!ecrit)
-        ecrireRefus(tr("Impossible d'enregistrer la bibliothèque."));
+        ecrireNotreRefus(QT_TR_NOOP("Impossible d'enregistrer la bibliothèque."));
     return ecrit;
 }
 
@@ -408,7 +424,7 @@ bool ModeleAtelier::enregistrer(const QString& nom)
 {
     const QString n = nom.trimmed();
     if (n.isEmpty()) {
-        ecrireRefus(tr("Donnez un nom à la planche."));
+        ecrireNotreRefus(QT_TR_NOOP("Donnez un nom à la planche."));
         return false;
     }
     ecrireRefus({});

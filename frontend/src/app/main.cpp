@@ -49,6 +49,8 @@ int main(int argc, char* argv[])
         engine.retranslate();
         emit preparation.changed();
         emit partie.etatChanged();
+        emit atelier.refusChanged();       // le refus et la preuve de l'Atelier se relisent dans la nouvelle langue
+        emit atelier.resolutionChanged();
     });
     engine.setInitialProperties({{"partie", QVariant::fromValue(&partie)},
                                  {"preparation", QVariant::fromValue(&preparation)},
