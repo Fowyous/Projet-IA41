@@ -2,6 +2,8 @@
 add_library(rr_regles STATIC
     src/plateau.cpp
     src/deplacement.cpp
+    src/rule_engine.cpp
+    src/verification.cpp
 )
 target_include_directories(rr_regles PUBLIC include)
 rr_avertissements(rr_regles)
@@ -17,6 +19,8 @@ if(RR_LOGIQUE_TESTS)
         tests/test_etat.cpp
         tests/test_deplacement.cpp
         tests/test_diagonales.cpp
+        tests/test_rule_engine.cpp
+        tests/test_verification.cpp
     )
     target_link_libraries(test_regles PRIVATE rr::regles rr::doctest)
     rr_avertissements(test_regles)

@@ -107,6 +107,7 @@ La contre-vérification confirme le tableau ci-dessous, sauf un point : **« exa
 | B7 | Refus par codes, traduits par le frontend *(par défaut)* |
 | B8 | Périmètre de la section B8 : il ne restera que les solveurs et le comportement de l'IA |
 | B9 | Référence = notation avec faces de l'ancien projet |
+| B10 | (1/12) Une déviation par une barrière diagonale compte comme le ricochet obligatoire : le pion change bien de direction à 90° ; les livrets sont muets (`recherche-regles-officielles.md`, contradictions et silences) |
 
 ## 4. Architecture cible
 
