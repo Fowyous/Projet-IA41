@@ -1,10 +1,10 @@
 # Rasende Roboter — le frontend
 
-Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM). Ce dépôt ne contient que le **frontend** : écrans, dessins, interaction, et la jonction à venir avec le code des autres équipes.
+Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM). Ce dépôt ne contient que le **frontend** : écrans, dessins, interaction, et la jonction avec le code des autres équipes.
 
-- La **logique du jeu** (C++) et l'**IA** (solveurs en Prolog et en Python) sont écrites par les autres équipes (décisions 8, 29, 35).
-- En attendant leur code, le frontend tourne sur des **doublures** (« fakes ») : une fausse logique et un faux solveur, simples, qui seront remplacés à la jonction.
-- Le dossier [`docs/`](docs/) garde la trace de tout : [`decisions-frontend.md`](docs/decisions-frontend.md) (les 41 décisions, avec leurs raisons), [`notes-conception.md`](docs/notes-conception.md) (recherches et sources), [`plans/`](docs/plans/) (un plan par tranche, avec son bilan d'exécution) et [`captures/`](docs/captures/) (captures de chaque tranche).
+- La **logique du jeu** (C++) est celle du dépôt du groupe, reprise et finalisée (décision 42) ; l'application joue dessus, en 1999 comme en 2013.
+- L'**IA** (solveurs en Prolog et en Python) reste à écrire par l'équipe IA (décisions 8, 29, 35) : en attendant, un **faux solveur** (doublure) la remplace.
+- Le dossier [`docs/`](docs/) garde la trace de tout : [`decisions-frontend.md`](docs/decisions-frontend.md) (les 42 décisions, avec leurs raisons), [`notes-conception.md`](docs/notes-conception.md) (recherches et sources), [`plans/`](docs/plans/) (un plan par tranche, avec son bilan d'exécution) et [`captures/`](docs/captures/) (captures de chaque tranche).
 
 ---
 
@@ -144,16 +144,16 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
   1. **Écrans QML :** ce qu'on voit, sans aucune règle du jeu.
   2. **Modèles de vue C++ :** ce que les écrans affichent (partie, IA, préparation, Atelier).
   3. **Ports C++ purs :** l'interface interne. `PortJeu` sert pour la logique, `PortSolveur` pour l'IA.
-  4. **Adaptateurs :** aujourd'hui les doublures, demain la jonction avec le vrai code.
+  4. **Adaptateurs :** `LogiqueReelle` pour la vraie logique ; les doublures (fausse logique, faux solveur) pour les tests et pour l'IA en attendant la sienne.
 - **Pourquoi cette architecture :**
   - les autres équipes avancent librement, sans contrainte de format (décision 29) ;
   - le frontend se développe sans les attendre ;
   - à la jonction, seuls les adaptateurs changent ;
   - les **tests de contrat** rejouent les mêmes tests sur la doublure puis sur le vrai code.
-- **Aucune logique ni IA écrite par nous** (décision 35) :
+- **Aucune règle du jeu dans le frontend, aucune IA écrite par nous** (décisions 35 et 42) :
+  - les règles sont dans la bibliothèque de logique, que l'adaptateur appelle ;
   - le faux solveur relit des recherches enregistrées, il ne cherche jamais ;
-  - la doublure ne connaît pas les règles de 2013 (déviation par les diagonales, vortex).
-  - Ce qui reste à vérifier dans leur code est listé dans « Besoins du frontend envers la logique / l'IA ».
+  - la fausse logique ne connaît pas les règles de 2013 : elle ne sert plus qu'aux tests.
 
 ### Le jeu à l'écran
 
@@ -201,7 +201,9 @@ Ils sont lancés par `ctest`, et tournent hors écran.
 
 | Suite | Ce qu'elle vérifie |
 |---|---|
-| `tst_port_jeu`, `tst_port_partie`, `tst_port_atelier` | Contrats du port Jeu |
+| `tst_port_jeu`, `tst_port_partie` | Contrats du port Jeu, exécutés sur la doublure puis sur la vraie logique |
+| `tst_port_atelier` | Contrat de l'Atelier sur la doublure |
+| `tst_logique_reelle` | Adaptateur de la vraie logique : vrais plateaux, tirage, référence, refus, coudes de 2013 |
 | `tst_port_solveur` | Contrat du port Solveur |
 | `tst_modele_partie`, `tst_modele_manche`, `tst_modele_ia`, `tst_modele_preparation`, `tst_modele_atelier`, `tst_modele_parametres` | Modèles de vue |
 | `tst_traduction` | Langue au démarrage, fichiers de traduction complets et à jour, aucun texte QML hors du circuit |
@@ -218,6 +220,7 @@ Ils sont lancés par `ctest`, et tournent hors écran.
 - **Windows 10 ou 11.**
 - **Qt 6.11.2 pour MinGW 64 bits**, installé dans `C:\Qt\6.11.2\mingw_64` (Qt 6.8 ou plus récent convient), avec les modules Qt Quick, Qt Quick Controls, Qt Quick Shapes et Qt Linguist.
 - **Les outils fournis par l'installateur de Qt** : MinGW 13.1 (`C:\Qt\Tools\mingw1310_64`), CMake (`C:\Qt\Tools\CMake_64`, version 3.21 ou plus) et Ninja (`C:\Qt\Tools\Ninja`).
+- **Le code de la logique** (dossier `logique` du dépôt du groupe). CMake le cherche par défaut dans `../AI 41/logique-jeu/logique` à côté de ce dépôt ; sinon, indiquez son chemin : `cmake --preset mingw-debug -DRR_LOGIQUE_DIR=C:/chemin/vers/logique`. Ce chemin provisoire changera quand les dépôts seront réorganisés.
 
 Si votre version de Qt ou votre dossier d'installation est différent (par exemple Qt 6.11.1), **utilisez `lancer.ps1`** (voir plus bas) : il retrouve Qt tout seul. Sinon, adaptez les chemins de [`frontend/CMakePresets.json`](frontend/CMakePresets.json).
 
@@ -260,23 +263,22 @@ cmake --build --preset mingw-debug --target update_translations
 
 `update_translations` met à jour `frontend/traductions/*.ts` après un ajout de texte. Les `.qm` sont produits à chaque compilation et intégrés à l'exécutable.
 
-### Ce qu'on peut faire aujourd'hui (avec les doublures)
+### Ce qu'on peut faire aujourd'hui
 
-- **Une partie complète entre joueurs**, ou contre une ou plusieurs IA : préparation, buzzers, sablier, démonstration, résultat, pause, fin de partie.
-- **L'Atelier :** positions, modifications, résolution par l'IA, bibliothèque. On peut y afficher l'édition 2013.
-- **Les Paramètres :** langue, thème Calque ou Cyanotype, animations réduites, choix du solveur (retenu pour la jonction).
+- **Une partie complète entre joueurs**, en 1999 ou en 2013, sur les vrais plateaux tirés au hasard : préparation, buzzers, sablier, démonstration, résultat, pause, fin de partie.
+- **L'Atelier :** tirer une position, la modifier (refus expliqués), la référencer et la relire, la bibliothèque.
+- **Les Paramètres :** langue, thème Calque ou Cyanotype, animations réduites, choix du solveur (retenu pour la jonction avec l'IA).
 
-**Les limites des doublures :**
-- le faux solveur ne connaît que 4 positions, celles où l'IA gagne chaque manche ; ailleurs, il répond « pas de solution trouvée » ;
-- l'édition 2013 ne se joue pas avant la jonction ;
-- les écrans Défis et « L'équipe et les règles » ne sont pas encore construits ; ils sont marqués « bientôt » ;
-- le choix du solveur est retenu mais ne sert à rien avant la jonction ; l'écran Paramètres le dit.
+**Ce qui attend l'IA :**
+- le faux solveur ne connaît que les positions de test : sur les vrais plateaux, il répond « pas de solution trouvée ». Une partie contre l'IA se lance, mais l'IA ne trouve rien ;
+- le choix du solveur est retenu mais ne sert à rien avant la jonction avec l'IA ; l'écran Paramètres le dit ;
+- les écrans Défis et « L'équipe et les règles » ne sont pas encore construits ; ils sont marqués « bientôt ».
 
 ### Où en est le travail
 
-Le travail est sur les branches `frontend/squelette`, puis `frontend/tranche-1` à `frontend/tranche-7` : chacune part de la précédente, et la dernière contient tout. La tranche 7 (écran Paramètres, thème Cyanotype) est l'apport d'un camarade, repris puis revu. Aucune n'est encore fusionnée dans `main`.
+Le travail est sur les branches `frontend/squelette`, puis `frontend/tranche-1` à `frontend/tranche-7` : chacune part de la précédente, et la dernière contient tout. La tranche 7 (écran Paramètres, thème Cyanotype) est l'apport d'un camarade, repris puis revu. Aucune n'est encore fusionnée dans `main`. La jonction avec la logique est sur `frontend/jonction-logique`, partie de `frontend/tranche-7`.
 
 **Avant de finir le frontend, il reste :**
-- la jonction avec le code des autres équipes (l'écran Paramètres dira « Solveur prêt » quand le vrai solveur répond) ;
+- la jonction avec l'IA (l'écran Paramètres dira « Solveur prêt » quand le vrai solveur répond) ;
 - les tests sur le vrai matériel (vidéoprojecteur) ;
 - les chantiers « Important » (analyse détaillée, Défis, son…).
