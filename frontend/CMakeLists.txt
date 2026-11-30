@@ -147,6 +147,18 @@ set_property(TEST tst_ecrans APPEND PROPERTY ENVIRONMENT_MODIFICATION "QT_QPA_FO
 qt_add_executable(rasende_roboter src/app/main.cpp)
 target_link_libraries(rasende_roboter PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique rr_logique_reelle)
 set_target_properties(rasende_roboter PROPERTIES WIN32_EXECUTABLE ON)
+# Logo (ressources/icone.svg, rendu par outils/rendre_icone.cpp) : icône de la fenêtre, et de l'exécutable sous
+# Windows (le .rc est écrit avec le chemin absolu de l'icône, que windres ne cherche pas à côté du .rc).
+qt_add_resources(rasende_roboter "icone" PREFIX "/icone" BASE ressources
+    FILES ressources/icone-16.png ressources/icone-32.png ressources/icone-48.png ressources/icone-256.png)
+if(WIN32)
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rasende_roboter.rc"
+        "IDI_ICON1 ICON \"${CMAKE_CURRENT_SOURCE_DIR}/ressources/icone.ico\"\n")
+    # Bibliothèque à part : windres (MinGW) échoue sur les chemins d'en-têtes à espaces de l'application.
+    add_library(rr_icone OBJECT "${CMAKE_CURRENT_BINARY_DIR}/rasende_roboter.rc")
+    set_target_properties(rr_icone PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+    target_sources(rasende_roboter PRIVATE $<TARGET_OBJECTS:rr_icone>)
+endif()
 
 # Traductions (décision 40) : update_translations met à jour le .ts (lupdate), release_translations produit
 # les .qm, intégrés dans l'application et le test sous :/i18n.

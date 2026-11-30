@@ -1,4 +1,5 @@
 #include <QGuiApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QTimer>
@@ -21,6 +22,10 @@ int main(int argc, char* argv[])
     QGuiApplication app(argc, argv);
     QCoreApplication::setOrganizationName("RasendeRoboter"); // dossier de données (bibliothèque de planches)
     QCoreApplication::setApplicationName("Frontend");
+    QIcon logo; // barre de titre, barre des tâches, Alt+Tab : la bonne taille est choisie
+    for (const int taille : {16, 32, 48, 256})
+        logo.addFile(QStringLiteral(":/icone/icone-%1.png").arg(taille), QSize(taille, taille));
+    QGuiApplication::setWindowIcon(logo);
     // Langue (décisions 40 et 41) : --langue fr|en, sinon le choix mémorisé dans les Paramètres, sinon celle du
     // système (français ou anglais), sinon le français.
     const QString langueSysteme = langueAuDemarrage({}, QLocale::system().uiLanguages());

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- Logo de Rasende Roboter : un robot ricoche (trajet en L) jusqu'à la cible, contre un coin de mur.
+       Couleurs du thème Calque : encre #12355B, papier #F4F8FB, accent #F5C518, robot rouge #D32F2F.
+       Les PNG et l'icône Windows en sont tirés par outils/rendre_icone.cpp. -->
+  <rect width="256" height="256" rx="52" fill="#12355B"/>
+  <path d="M76 184 V78 H160" fill="none" stroke="#F4F8FB" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M156 48 H218 V110" fill="none" stroke="#F4F8FB" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="160" y="56" width="50" height="50" rx="8" fill="#F5C518"/>
+  <circle cx="76" cy="190" r="32" fill="#D32F2F" stroke="#F4F8FB" stroke-width="9"/>
+</svg>
