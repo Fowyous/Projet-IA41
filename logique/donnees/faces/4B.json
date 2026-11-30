@@ -1,0 +1,147 @@
+{
+  "cibles": [
+    {
+      "couleur": "rouge",
+      "forme": "hexagone",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "couleur": "vert",
+      "forme": "carre",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "couleur": "jaune",
+      "forme": "triangle",
+      "x": 6,
+      "y": 4
+    },
+    {
+      "couleur": "bleu",
+      "forme": "cercle",
+      "x": 5,
+      "y": 6
+    },
+    {
+      "couleur": null,
+      "forme": "vortex",
+      "x": 3,
+      "y": 7
+    }
+  ],
+  "diagonales": [],
+  "editions": [
+    "1999"
+  ],
+  "id": "4B",
+  "marque": "jaune",
+  "murs": [
+    {
+      "cotes": "E",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "cotes": "O",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "cotes": "ES",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "cotes": "O",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "cotes": "N",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "cotes": "E",
+      "x": 0,
+      "y": 3
+    },
+    {
+      "cotes": "SO",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "cotes": "S",
+      "x": 6,
+      "y": 3
+    },
+    {
+      "cotes": "S",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "cotes": "N",
+      "x": 1,
+      "y": 4
+    },
+    {
+      "cotes": "E",
+      "x": 5,
+      "y": 4
+    },
+    {
+      "cotes": "NO",
+      "x": 6,
+      "y": 4
+    },
+    {
+      "cotes": "N",
+      "x": 0,
+      "y": 5
+    },
+    {
+      "cotes": "S",
+      "x": 5,
+      "y": 5
+    },
+    {
+      "cotes": "NE",
+      "x": 5,
+      "y": 6
+    },
+    {
+      "cotes": "O",
+      "x": 6,
+      "y": 6
+    },
+    {
+      "cotes": "S",
+      "x": 7,
+      "y": 6
+    },
+    {
+      "cotes": "ES",
+      "x": 3,
+      "y": 7
+    },
+    {
+      "cotes": "O",
+      "x": 4,
+      "y": 7
+    },
+    {
+      "cotes": "E",
+      "x": 6,
+      "y": 7
+    },
+    {
+      "cotes": "NO",
+      "x": 7,
+      "y": 7
+    }
+  ]
+}

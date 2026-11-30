@@ -1,12 +1,18 @@
 # Couche 1, regles : le cœur pur (plateau, déplacements, jugement d'une solution). Ne dépend de rien.
-add_library(rr_regles INTERFACE)
-target_include_directories(rr_regles INTERFACE include)
+add_library(rr_regles STATIC
+    src/plateau.cpp
+)
+target_include_directories(rr_regles PUBLIC include)
+rr_avertissements(rr_regles)
 add_library(rr::regles ALIAS rr_regles)
 
 if(RR_LOGIQUE_TESTS)
     add_executable(test_regles
         tests/principal.cpp
         tests/test_directions.cpp
+        tests/test_case.cpp
+        tests/test_cible.cpp
+        tests/test_plateau.cpp
     )
     target_link_libraries(test_regles PRIVATE rr::regles rr::doctest)
     rr_avertissements(test_regles)

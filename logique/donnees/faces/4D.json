@@ -1,0 +1,145 @@
+{
+  "cibles": [
+    {
+      "couleur": "jaune",
+      "forme": "triangle",
+      "x": 6,
+      "y": 2
+    },
+    {
+      "couleur": "bleu",
+      "forme": "cercle",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "couleur": "vert",
+      "forme": "carre",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "couleur": "rouge",
+      "forme": "hexagone",
+      "x": 1,
+      "y": 5
+    },
+    {
+      "couleur": null,
+      "forme": "vortex",
+      "x": 5,
+      "y": 7
+    }
+  ],
+  "diagonales": [
+    {
+      "couleur": "rouge",
+      "sens": "\\",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "couleur": "vert",
+      "sens": "\\",
+      "x": 3,
+      "y": 6
+    }
+  ],
+  "editions": [
+    "2013"
+  ],
+  "id": "4D",
+  "marque": "jaune",
+  "murs": [
+    {
+      "cotes": "E",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "cotes": "O",
+      "x": 5,
+      "y": 0
+    },
+    {
+      "cotes": "S",
+      "x": 6,
+      "y": 1
+    },
+    {
+      "cotes": "S",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "cotes": "E",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "cotes": "NO",
+      "x": 6,
+      "y": 2
+    },
+    {
+      "cotes": "NE",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "cotes": "SO",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "cotes": "N",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "cotes": "ES",
+      "x": 1,
+      "y": 5
+    },
+    {
+      "cotes": "O",
+      "x": 2,
+      "y": 5
+    },
+    {
+      "cotes": "S",
+      "x": 0,
+      "y": 6
+    },
+    {
+      "cotes": "N",
+      "x": 1,
+      "y": 6
+    },
+    {
+      "cotes": "S",
+      "x": 7,
+      "y": 6
+    },
+    {
+      "cotes": "N",
+      "x": 0,
+      "y": 7
+    },
+    {
+      "cotes": "ES",
+      "x": 5,
+      "y": 7
+    },
+    {
+      "cotes": "EO",
+      "x": 6,
+      "y": 7
+    },
+    {
+      "cotes": "NO",
+      "x": 7,
+      "y": 7
+    }
+  ]
+}

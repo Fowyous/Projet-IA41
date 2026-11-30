@@ -22,3 +22,4 @@ if(RR_LOGIQUE_TESTS)
 endif()
 
 add_subdirectory(regles)
+add_subdirectory(donnees)
