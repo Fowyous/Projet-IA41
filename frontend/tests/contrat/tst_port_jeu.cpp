@@ -1,21 +1,15 @@
-// Tests de contrat du port Jeu. Ils s'exécutent sur la fausse logique ; à la jonction,
-// creerJeu() renverra aussi l'adaptateur de la vraie logique, et les mêmes tests s'appliqueront.
+// Tests de contrat du port Jeu, hors partie (déplacements, simulation, cible). Ils s'exécutent sur la doublure puis
+// sur la vraie logique (jonction) : les mêmes tests s'appliquent aux deux.
 #include <QtTest>
 
 #include <memory>
 
-#include "adaptateurs/fausse_logique/fausse_logique.hpp"
-#include "adaptateurs/fausse_logique/position_de_test.hpp"
+#include "implementations.hpp"
 #include "ports/port_jeu.hpp"
 
 using namespace rr;
 
 namespace {
-
-std::unique_ptr<PortJeu> creerJeu(EtatPartie depart = positionDeTest())
-{
-    return std::make_unique<FausseLogique>(std::move(depart));
-}
 
 Case positionDe(const PortJeu& jeu, Couleur c)
 {
@@ -29,6 +23,15 @@ Case positionDe(const PortJeu& jeu, Couleur c)
 
 class TestPortJeu : public QObject {
     Q_OBJECT
+    contrat::Implementation impl_;
+    std::unique_ptr<PortJeu> creerJeu(EtatPartie depart = positionDeTest()) const
+    {
+        return contrat::creer(impl_, std::move(depart));
+    }
+
+public:
+    explicit TestPortJeu(contrat::Implementation impl) : impl_(impl) { setObjectName(contrat::nom(impl)); }
+
 private slots:
     void glisseJusquAuBord()
     {
@@ -131,5 +134,8 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestPortJeu)
+int main(int argc, char** argv)
+{
+    return contrat::executerSurLesDeux<TestPortJeu>(argc, argv);
+}
 #include "tst_port_jeu.moc"

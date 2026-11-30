@@ -31,10 +31,27 @@ add_library(rr_fausse_logique STATIC
 )
 target_link_libraries(rr_fausse_logique PUBLIC rr_ports)
 
-# Tests de contrat
+# La logique du jeu (bibliothèques rr::regles, rr::donnees, rr::partie), construite avec le frontend.
+# shortcut: chemin local vers la copie de travail de la logique ; à remplacer par son dossier dans le dépôt du groupe
+# quand elle y sera versée.
+set(RR_LOGIQUE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../AI 41/logique-jeu/logique" CACHE PATH "Dossier de la logique du jeu")
+if(NOT EXISTS "${RR_LOGIQUE_DIR}/CMakeLists.txt")
+    message(FATAL_ERROR "Logique du jeu introuvable : ${RR_LOGIQUE_DIR} (régler RR_LOGIQUE_DIR)")
+endif()
+set(RR_LOGIQUE_TESTS OFF CACHE BOOL "Les tests de la logique se lancent depuis son propre dossier" FORCE)
+add_subdirectory("${RR_LOGIQUE_DIR}" logique)
+
+# Couche 4b : adaptateur de la vraie logique (C++ pur, sans Qt)
+add_library(rr_logique_reelle STATIC src/adaptateurs/logique_reelle/logique_reelle.cpp)
+target_link_libraries(rr_logique_reelle PUBLIC rr_ports rr::partie)
+
+# Tests de contrat : chacun s'exécute sur la doublure puis sur la vraie logique.
 qt_add_executable(tst_port_jeu tests/contrat/tst_port_jeu.cpp)
-target_link_libraries(tst_port_jeu PRIVATE rr_fausse_logique Qt6::Test)
+target_link_libraries(tst_port_jeu PRIVATE rr_fausse_logique rr_logique_reelle Qt6::Test)
 rr_ajouter_test(tst_port_jeu)
+qt_add_executable(tst_logique_reelle tests/contrat/tst_logique_reelle.cpp)
+target_link_libraries(tst_logique_reelle PRIVATE rr_fausse_logique rr_logique_reelle Qt6::Test)
+rr_ajouter_test(tst_logique_reelle)
 qt_add_executable(tst_port_solveur tests/contrat/tst_port_solveur.cpp)
 target_link_libraries(tst_port_solveur PRIVATE rr_fausse_logique Qt6::Test)
 rr_ajouter_test(tst_port_solveur)
@@ -42,7 +59,7 @@ qt_add_executable(tst_port_atelier tests/contrat/tst_port_atelier.cpp)
 target_link_libraries(tst_port_atelier PRIVATE rr_fausse_logique Qt6::Test)
 rr_ajouter_test(tst_port_atelier)
 qt_add_executable(tst_port_partie tests/contrat/tst_port_partie.cpp)
-target_link_libraries(tst_port_partie PRIVATE rr_fausse_logique Qt6::Test)
+target_link_libraries(tst_port_partie PRIVATE rr_fausse_logique rr_logique_reelle Qt6::Test)
 rr_ajouter_test(tst_port_partie)
 
 # Couche 2 et 1 : modèles de vue (C++) et écrans (QML), dans le module QML RasendeRoboter

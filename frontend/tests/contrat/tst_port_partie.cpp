@@ -1,10 +1,11 @@
-// Tests de contrat du déroulement d'une partie (port Jeu), sur la fausse logique avec une horloge manuelle.
+// Tests de contrat du déroulement d'une partie (port Jeu), avec une horloge manuelle, sur la doublure puis sur la
+// vraie logique. La doublure déroule sa pile dans l'ordre ; la vraie logique tire chaque cible au hasard parmi celles
+// du plateau et fait partir le sablier seul après 5 min de réflexion (livrets) : les tests qui en dépendent le disent.
 #include <QtTest>
 
 #include <memory>
 
-#include "adaptateurs/fausse_logique/fausse_logique.hpp"
-#include "adaptateurs/fausse_logique/position_de_test.hpp"
+#include "implementations.hpp"
 #include "ports/port_jeu.hpp"
 
 using namespace rr;
@@ -12,12 +13,20 @@ using namespace rr;
 class TestPortPartie : public QObject {
     Q_OBJECT
 
+    contrat::Implementation impl_;
     std::int64_t t_ = 0;
+
+    bool logique() const { return impl_ == contrat::Implementation::Logique; }
 
     std::unique_ptr<PortJeu> creerJeu(std::vector<Cible> pile = pileDeTest(), EtatPartie depart = positionDeTest())
     {
-        return std::make_unique<FausseLogique>(std::move(depart), std::move(pile), [this] { return t_; });
+        return contrat::creer(impl_, std::move(depart), std::move(pile), [this] { return t_; });
     }
+
+public:
+    explicit TestPortPartie(contrat::Implementation impl) : impl_(impl) { setObjectName(contrat::nom(impl)); }
+
+private:
 
     static Reglages deuxJoueurs(Prereglage chrono = Prereglage::Classique, int cibles = 0)
     {
@@ -99,6 +108,11 @@ private slots:
         QVERIFY(jeu->manche().phase == Phase::Resultat);
         QVERIFY(!jeu->manche().gagnant.has_value());
         jeu->mancheSuivante();
+        if (logique()) { // tirage au hasard : la cible remise peut ressortir ; le retour en pioche est testé dans la logique
+            QCOMPARE(jeu->manche().numero, 2);
+            QVERIFY(jeu->manche().phase == Phase::Reflexion);
+            return;
+        }
         QVERIFY(jeu->etat().cible.forme == Forme::Triangle);
         jeu->annoncer(0, 4, t_++);
         t_ += 61000;
@@ -131,8 +145,12 @@ private slots:
         QCOMPARE(jeu->manche().numero, 2);
         QVERIFY(jeu->manche().phase == Phase::Reflexion);
         QVERIFY(positionDe(*jeu, Couleur::Rouge) == (Case{3, 5}));
-        QVERIFY(jeu->etat().cible.forme == Forme::Triangle);
-        QVERIFY(jeu->etat().cible.position == (Case{12, 6}));
+        if (logique()) // cible tirée au hasard, mais jamais celle qui vient d'être gagnée
+            QVERIFY(!(jeu->etat().cible.position == (Case{3, 5})));
+        else {
+            QVERIFY(jeu->etat().cible.forme == Forme::Triangle);
+            QVERIFY(jeu->etat().cible.position == (Case{12, 6}));
+        }
     }
 
     void finQuandUnJoueurAtteintLeNombre()
@@ -169,8 +187,13 @@ private slots:
         jeu->reprendre(false);
         QVERIFY(jeu->manche().phase == Phase::Reflexion);
         QVERIFY(jeu->manche().annonces.empty());
-        QVERIFY(jeu->etat().cible.forme == Forme::Triangle);
-        QVERIFY(!jeu->manche().echeanceMs.has_value());
+        if (logique()) { // nouvelle manche, cible au hasard ; sablier automatique 5 min après (livrets)
+            QCOMPARE(jeu->manche().numero, 2);
+            QCOMPARE(jeu->manche().echeanceMs.value_or(-1), std::int64_t{300000});
+        } else {
+            QVERIFY(jeu->etat().cible.forme == Forme::Triangle);
+            QVERIFY(!jeu->manche().echeanceMs.has_value());
+        }
     }
 
     void pauseEnDemonstrationSansConsequence()
@@ -199,6 +222,8 @@ private slots:
 
     void finQuandLaPileEstVide()
     {
+        if (logique())
+            QSKIP("la vraie logique joue toutes les cibles du plateau : la pioche vide est testée dans la logique");
         auto jeu = creerJeu({pileDeTest()[0]});
         jusquALaDemonstration(*jeu, {{0, 3}});
         solution(*jeu);
@@ -215,7 +240,10 @@ private slots:
         QVERIFY(m.phase == Phase::Reflexion);
         QCOMPARE(m.numero, 1);
         QCOMPARE(m.ciblesGagnees, (std::vector<int>{0, 0}));
-        QVERIFY(!m.echeanceMs.has_value());
+        if (logique()) // le sablier part seul après 5 min sans annonce (livrets)
+            QCOMPARE(m.echeanceMs.value_or(-1), std::int64_t{300000});
+        else
+            QVERIFY(!m.echeanceMs.has_value());
         QVERIFY(jeu->etat().cible.forme == Forme::Carre);
         QVERIFY(jeu->etat().cible.position == (Case{3, 5}));
     }
@@ -302,6 +330,11 @@ private slots:
         jeu->nouvellePartie(deuxJoueurs(Prereglage::Rapide));
         t_ = 180000;
         jeu->actualiser();
+        if (logique()) { // livrets : la cible est remélangée et une autre est tirée aussitôt
+            QVERIFY(jeu->manche().phase == Phase::Reflexion);
+            QCOMPARE(jeu->manche().numero, 2);
+            return;
+        }
         QVERIFY(jeu->manche().phase == Phase::Resultat);
         QVERIFY(!jeu->manche().gagnant.has_value());
     }
@@ -323,5 +356,8 @@ private slots:
     }
 };
 
-QTEST_GUILESS_MAIN(TestPortPartie)
+int main(int argc, char** argv)
+{
+    return contrat::executerSurLesDeux<TestPortPartie>(argc, argv);
+}
 #include "tst_port_partie.moc"
