@@ -23,3 +23,4 @@ endif()
 
 add_subdirectory(regles)
 add_subdirectory(donnees)
+add_subdirectory(partie)

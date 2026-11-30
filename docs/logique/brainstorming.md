@@ -108,6 +108,8 @@ La contre-vérification confirme le tableau ci-dessous, sauf un point : **« exa
 | B8 | Périmètre de la section B8 : il ne restera que les solveurs et le comportement de l'IA |
 | B9 | Référence = notation avec faces de l'ancien projet |
 | B10 | (1/12) Une déviation par une barrière diagonale compte comme le ricochet obligatoire : le pion change bien de direction à 90° ; les livrets sont muets (`recherche-regles-officielles.md`, contradictions et silences) |
+| B11 | (1/12) 2013, « exactement N » : un pion qui arrive sur la cible avant le N-ième coup n'a pas encore gagné ; le joueur continue et doit y finir pile au N-ième coup (lecture littérale du livret) |
+| B12 | (1/12) Égalité de jetons en fin de partie : victoire partagée dans les deux éditions (livret 2013 ; 1999 muet) |
 
 ## 4. Architecture cible
 

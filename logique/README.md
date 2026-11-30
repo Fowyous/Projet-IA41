@@ -9,6 +9,7 @@ Choix et architecture : [`../docs/logique/brainstorming.md`](../docs/logique/bra
 |---|---|
 | `regles/` | Couche 1 : le cœur pur. Cases, cibles, plateau ; pions (`Etat`), coups, options de règle par édition ; déplacements (glissade, barrières diagonales de 2013, coups possibles, `destinationsPossibles`) ; jugement d'une solution (`verifier`, verdicts), avec le `RuleEngine` de l'équipe pour les règles de chaque coup. Ne dépend de rien. |
 | `donnees/` | Couche 2 : les 16 faces de plateau (`faces/*.json`, sources dans `faces/SOURCES.md`), leur assemblage en plateau, le contrôle des invariants ; notation (référence) d'une position et pose sur les faces ; validation d'une position (Atelier) ; tirage reproductible (aléa portable). |
+| `partie/` | Couche 3 : le déroulement d'une partie, pur (`nouvelle`, `appliquer` une action datée, `prochaineEcheance`, `classement`) : réflexion, annonces, sablier, démonstration, échec et annonceur suivant, résultat, manche suivante, fin, pause. Dépend de `regles` et `donnees`. |
 | `donnees/tests/positions/` | Positions publiées pour la conformité : Kevin Cox (Apache-2.0, `kevincox/NOTICE.md`), solution à 24 coups de BoardGameGeek. Lues par un support de test (`tests/conformite/`), hors de la bibliothèque. |
 | `outils/generer_faces.ps1` | Génère `donnees/src/faces_donnees.cpp` depuis les fichiers JSON (à relancer seulement si une face change). |
 | `externe/doctest/` | doctest 2.5.3, un seul en-tête (licence MIT, `LICENSE.txt`). |
