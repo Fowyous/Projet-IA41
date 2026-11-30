@@ -92,7 +92,7 @@ private:
     void appliquer(const rr::EtatPartie& p);
     void effacerRefus();
     // Un refus : texte source (QT_TR_NOOP ou code de la logique traduit), traduit à chaque lecture ; case en cause.
-    void ecrireNotreRefus(const char* source, const QVariantMap& c = {});
+    void ecrireRefus(const char* source, const QVariantMap& c = {});
     void deselectionner();
     void lireBibliotheque();
     bool ecrireBibliotheque();                                  // faux : fichier impossible à écrire

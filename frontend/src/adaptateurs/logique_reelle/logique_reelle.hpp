@@ -4,10 +4,9 @@
 // (déroulement). C++ pur, sans Qt. Il remplace la doublure FausseLogique ; le solveur (IA) reste à part.
 //
 // Hors partie (Atelier, essais), les pions se déplacent librement : seul un coup nul est refusé, et la cible est
-// atteinte quand un pion accepté s'y arrête après son ricochet. En partie, tout passe par rr::partie::appliquer,
+// atteinte quand la logique juge valides les coups joués depuis le départ. En partie, tout passe par rr::partie::appliquer,
 // daté par l'horloge (millisecondes depuis le début de la partie).
 
-#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -67,7 +66,7 @@ private:
     // Hors partie : le bac à sable.
     EtatPartie depart_;
     EtatPartie etat_;
-    std::array<std::uint8_t, 5> axes_{}; // axes parcourus par pion (ricochet)
+    std::vector<regles::Coup> coupsBac_; // coups joués depuis le départ, jugés par la logique
     bool atteinte_ = false;
 
     // En partie.

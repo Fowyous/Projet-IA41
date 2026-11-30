@@ -7,6 +7,7 @@
 #include <rr/donnees/notation.hpp>
 #include <rr/donnees/validation.hpp>
 #include <rr/regles/deplacement.hpp>
+#include <rr/regles/verification.hpp>
 
 namespace rr {
 
@@ -21,6 +22,8 @@ regles::Couleur versLogique(Couleur c) { return static_cast<regles::Couleur>(c);
 Couleur versFrontend(regles::Couleur c) { return static_cast<Couleur>(c); }
 regles::Directions versLogique(Direction d) { return static_cast<regles::Directions>(d); }
 Direction versFrontend(regles::Directions d) { return static_cast<Direction>(d); }
+regles::Coup versLogique(Coup c) { return regles::Coup{versLogique(c.robot), versLogique(c.direction)}; }
+regles::Edition versLogique(Edition e) { return e == Edition::E2013 ? regles::Edition::E2013 : regles::Edition::E1999; }
 
 bool estValide(Case c) { return regles::Case::estValide(c.colonne, c.ligne); }
 regles::Case versLogique(Case c) { return regles::Case{c.colonne, c.ligne}; }
@@ -144,8 +147,13 @@ RefusAnnonce versFrontend(partie::CodeRefus code)
     case partie::CodeRefus::JOUEUR_INCONNU: return RefusAnnonce::JoueurInconnu;
     case partie::CodeRefus::ANNONCE_HORS_LIMITES: return RefusAnnonce::NombreInvalide;
     case partie::CodeRefus::ANNONCE_PAS_PLUS_BASSE: return RefusAnnonce::PlusHaute;
-    default: return RefusAnnonce::PhaseInterdite; // phase, pause, partie terminée
+    // Le port n'a qu'un refus pour « pas maintenant » ; un nouveau code de la logique fera avertir le compilateur ici.
+    case partie::CodeRefus::PHASE_INTERDITE:
+    case partie::CodeRefus::EN_PAUSE:
+    case partie::CodeRefus::PARTIE_TERMINEE:
+    case partie::CodeRefus::TEMPS_RECULE: return RefusAnnonce::PhaseInterdite;
     }
+    return RefusAnnonce::PhaseInterdite;
 }
 
 RaisonRefus versFrontend(donnees::CodeRefusPosition code)
@@ -164,7 +172,7 @@ std::vector<Deplacement> simulerSur(const regles::Plateau& plateau, regles::Etat
 {
     std::vector<Deplacement> r;
     for (const Coup& c : coups) {
-        const regles::Coup coup{versLogique(c.robot), versLogique(c.direction)};
+        const regles::Coup coup = versLogique(c);
         if (static_cast<int>(coup.pion) >= etat.nbPions())
             break;
         const auto segments = regles::trajet(plateau, etat, coup);
@@ -202,17 +210,18 @@ EtatPartie LogiqueReelle::etat() const
 
 std::optional<Deplacement> LogiqueReelle::deplacer(Coup coup)
 {
+    const regles::Coup c = versLogique(coup);
     if (partie_) {
-        const partie::Resultat r = jouer(partie::Deplacer{std::nullopt, {versLogique(coup.robot), versLogique(coup.direction)}});
+        const partie::Resultat r = jouer(partie::Deplacer{std::nullopt, c});
         if (r.refus || r.trajet.empty())
             return std::nullopt;
-        return deplacementDe({versLogique(coup.robot), versLogique(coup.direction)}, r.trajet);
+        return deplacementDe(c, r.trajet);
     }
     if (atteinte_)
         return std::nullopt;
     const auto pions = versLogique(etat_.robots);
-    const regles::Coup c{versLogique(coup.robot), versLogique(coup.direction)};
-    if (!pions || static_cast<int>(c.pion) >= pions->nbPions() || !estValide(etat_.cible.position))
+    const auto departPions = versLogique(depart_.robots);
+    if (!pions || !departPions || static_cast<int>(c.pion) >= pions->nbPions() || !estValide(etat_.cible.position))
         return std::nullopt;
     const regles::Plateau plateau = versLogique(etat_.plateau, {});
     const auto segments = regles::trajet(plateau, *pions, c);
@@ -223,11 +232,11 @@ std::optional<Deplacement> LogiqueReelle::deplacer(Coup coup)
     for (Robot& r : etat_.robots) // l'ordre des robots du frontend est gardé
         if (r.couleur == coup.robot)
             r.position = arrivee;
-    auto& axes = axes_[static_cast<std::size_t>(c.pion)];
-    for (const regles::Segment& s : segments)
-        axes = static_cast<std::uint8_t>(axes | (regles::estVerticale(s.direction) ? 1 : 2));
-    const regles::Cible cible = versLogique(etat_.cible);
-    atteinte_ = arrivee == etat_.cible.position && cible.accepte(c.pion) && axes == 3;
+    // La cible est atteinte quand la logique juge la suite de coups valide (ricochet, pion accepté, options).
+    coupsBac_.push_back(c);
+    const regles::Verdict v = regles::verifier(plateau, *departPions, versLogique(etat_.cible), coupsBac_,
+                                               regles::Regles::pourEdition(editionDe(depart_.robots)));
+    atteinte_ = v.code == regles::CodeVerdict::VALIDE;
     return deplacementDe(c, segments);
 }
 
@@ -248,7 +257,7 @@ std::vector<Deplacement> LogiqueReelle::simuler(const std::vector<Coup>& coups) 
 void LogiqueReelle::recommencer()
 {
     etat_ = depart_;
-    axes_ = {};
+    coupsBac_.clear();
     atteinte_ = false;
 }
 
@@ -275,7 +284,8 @@ partie::Resultat LogiqueReelle::jouer(const partie::Action& action, std::optiona
 
 void LogiqueReelle::nouvellePartie(const Reglages& reglages)
 {
-    const regles::Edition edition = reglages.edition == Edition::E2013 ? regles::Edition::E2013 : regles::Edition::E1999;
+    partie_.reset(); // une partie refusée par la logique ne laisse pas l'ancienne en place
+    const regles::Edition edition = versLogique(reglages.edition);
     partie::ReglagesPartie r = partie::ReglagesPartie::pourEdition(edition, graine_ + parties_++);
     r.chrono = reglages.chrono == Prereglage::Rapide ? partie::ReglagesChrono::rapide() : partie::ReglagesChrono::classique();
     // 0 : jusqu'à épuisement des cibles (frontend) ; sinon le nombre choisi à la préparation.
@@ -306,20 +316,7 @@ EtatManche LogiqueReelle::manche() const
     EtatManche e;
     e.phase = versFrontend(m.phase);
     e.numero = m.numero;
-    // L'annonce en vigueur de chaque joueur, triée par nombre de coups puis par instant de l'appui.
-    std::vector<partie::Annonce> enVigueur;
-    for (int j = 0; j < static_cast<int>(partie_->joueurs.size()); ++j) {
-        const partie::Annonce* derniere = nullptr;
-        for (const partie::Annonce& a : m.annonces)
-            if (a.joueur == j)
-                derniere = &a;
-        if (derniere)
-            enVigueur.push_back(*derniere);
-    }
-    std::ranges::sort(enVigueur, [](const partie::Annonce& a, const partie::Annonce& b) {
-        return std::tie(a.nbCoups, a.instant, a.rang) < std::tie(b.nbCoups, b.instant, b.rang);
-    });
-    for (const partie::Annonce& a : enVigueur)
+    for (const partie::Annonce& a : partie::annoncesEnVigueur(*partie_)) // dans l'ordre des démonstrations
         e.annonces.push_back(Annonce{a.joueur, a.nbCoups, origine_ + a.instant.time_since_epoch().count()});
     if (const auto echeance = partie::prochaineEcheance(*partie_))
         e.echeanceMs = origine_ + echeance->time_since_epoch().count();
@@ -381,8 +378,7 @@ void LogiqueReelle::reprendre(bool memeManche)
 
 EtatPartie LogiqueReelle::tirerPosition(Edition edition)
 {
-    return versFrontend(donnees::tirerPosition(
-        edition == Edition::E2013 ? regles::Edition::E2013 : regles::Edition::E1999, alea_));
+    return versFrontend(donnees::tirerPosition(versLogique(edition), alea_));
 }
 
 std::optional<RefusPosition> LogiqueReelle::validerPosition(const EtatPartie& p) const

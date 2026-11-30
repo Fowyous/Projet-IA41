@@ -159,10 +159,10 @@ void ModeleAtelier::appliquer(const rr::EtatPartie& p)
 
 void ModeleAtelier::effacerRefus()
 {
-    ecrireNotreRefus(nullptr);
+    ecrireRefus(nullptr);
 }
 
-void ModeleAtelier::ecrireNotreRefus(const char* source, const QVariantMap& c)
+void ModeleAtelier::ecrireRefus(const char* source, const QVariantMap& c)
 {
     if (source == refusSource_ && c == caseRefus_)
         return;
@@ -196,7 +196,7 @@ bool ModeleAtelier::essayer(const rr::EtatPartie& p)
         return true;
     }
     if (const auto refus = jeu_.validerPosition(p)) {
-        ecrireNotreRefus(texteRefus(refus->raison), refus->caseEnCause ? versCarte(*refus->caseEnCause) : QVariantMap{});
+        ecrireRefus(texteRefus(refus->raison), refus->caseEnCause ? versCarte(*refus->caseEnCause) : QVariantMap{});
         return false;
     }
     effacerRefus();
@@ -225,7 +225,7 @@ bool ModeleAtelier::collerReference(const QString& texte)
 {
     const auto p = jeu_.lireReference(texte.toStdString());
     if (!p) {
-        ecrireNotreRefus(QT_TR_NOOP("Référence illisible."));
+        ecrireRefus(QT_TR_NOOP("Référence illisible."));
         return false;
     }
     deselectionner();
@@ -427,7 +427,7 @@ bool ModeleAtelier::ecrireBibliotheque()
     QSaveFile f(chemin); // écrit à côté puis remplace : jamais de fichier à moitié écrit
     const bool ecrit = f.open(QIODevice::WriteOnly) && f.write(QJsonDocument(tableau).toJson()) >= 0 && f.commit();
     if (!ecrit)
-        ecrireNotreRefus(QT_TR_NOOP("Impossible d'enregistrer la bibliothèque."));
+        ecrireRefus(QT_TR_NOOP("Impossible d'enregistrer la bibliothèque."));
     return ecrit;
 }
 
@@ -435,7 +435,7 @@ bool ModeleAtelier::enregistrer(const QString& nom)
 {
     const QString n = nom.trimmed();
     if (n.isEmpty()) {
-        ecrireNotreRefus(QT_TR_NOOP("Donnez un nom à la planche."));
+        ecrireRefus(QT_TR_NOOP("Donnez un nom à la planche."));
         return false;
     }
     effacerRefus();

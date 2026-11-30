@@ -41,10 +41,11 @@ Item {
         required property string detail
         objectName: "edition" + annee
         implicitWidth: Math.max(104, contenu.implicitWidth + 16); implicitHeight: 56
-        checkable: true
         checked: ecran.preparation.edition === annee
         onClicked: ecran.preparation.edition = annee
         Accessible.role: Accessible.RadioButton
+        Accessible.checkable: true
+        Accessible.checked: vignette.checked
         Accessible.name: annee + ", " + detail
         background: Rectangle {
             color: Theme.papier

@@ -331,11 +331,6 @@ private slots:
         jeu->nouvellePartie(deuxJoueurs(Prereglage::Rapide));
         t_ = 180000;
         jeu->actualiser();
-        if (logique()) { // livrets : la cible est remélangée et une autre est tirée aussitôt
-            QVERIFY(jeu->manche().phase == Phase::Reflexion);
-            QCOMPARE(jeu->manche().numero, 2);
-            return;
-        }
         QVERIFY(jeu->manche().phase == Phase::Resultat);
         QVERIFY(!jeu->manche().gagnant.has_value());
     }

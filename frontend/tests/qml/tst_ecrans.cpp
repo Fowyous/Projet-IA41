@@ -256,6 +256,20 @@ private slots:
         QCOMPARE(preparation_->touches().first(), QString("S"));
     }
 
+    void editionChoisieSurLesVignettes()
+    {
+        ecran_ = charger("EcranPreparation", {{"preparation", QVariant::fromValue(preparation_.get())}});
+        QVERIFY(ecran_);
+        QVERIFY(cliquerSur("edition2013"));
+        QCOMPARE(preparation_->edition(), QString("2013"));
+        QVERIFY(cliquerSur("edition2013")); // recliquer la vignette choisie la laisse choisie
+        QVERIFY(trouver(ecran_, "edition2013")->property("checked").toBool());
+        QVERIFY(!trouver(ecran_, "edition1999")->property("checked").toBool());
+        QVERIFY(cliquerSur("edition1999"));
+        QCOMPARE(preparation_->edition(), QString("1999"));
+        QVERIFY(trouver(ecran_, "edition1999")->property("checked").toBool());
+    }
+
     void partieAnnonceAuClavier()
     {
         partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
