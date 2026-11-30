@@ -70,6 +70,7 @@ private slots:
         QVERIFY(jeu->manche().phase == Phase::Resultat);
         QCOMPARE(jeu->manche().gagnant.value_or(-1), 0);
         QCOMPARE(jeu->manche().ciblesGagnees, (std::vector<int>{1, 0}));
+        QCOMPARE(jeu->manche().coupsJoues, 3); // le bandeau du résultat affiche le nombre de coups de la solution
     }
 
     void reussirEnMoinsQueLAnnonceCompte()

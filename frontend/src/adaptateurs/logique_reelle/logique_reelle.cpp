@@ -323,10 +323,10 @@ EtatManche LogiqueReelle::manche() const
         e.annonces.push_back(Annonce{a.joueur, a.nbCoups, origine_ + a.instant.time_since_epoch().count()});
     if (const auto echeance = partie::prochaineEcheance(*partie_))
         e.echeanceMs = origine_ + echeance->time_since_epoch().count();
-    if (m.phase == partie::Phase::DEMONSTRATION) {
+    if (m.phase == partie::Phase::DEMONSTRATION)
         e.demonstrateur = m.annonceurs.front();
-        e.coupsJoues = static_cast<int>(m.coups.size());
-    }
+    if (m.phase == partie::Phase::DEMONSTRATION || m.phase == partie::Phase::RESULTAT)
+        e.coupsJoues = static_cast<int>(m.coups.size()); // gardé au résultat : le bandeau affiche la solution
     if (m.phase == partie::Phase::RESULTAT)
         e.gagnant = m.gagnant;
     if (m.phase == partie::Phase::FIN)

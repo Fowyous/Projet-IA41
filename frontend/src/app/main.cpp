@@ -4,8 +4,10 @@
 #include <QTimer>
 #include <QtQml/qqmlextensionplugin.h>
 
-#include "adaptateurs/fausse_logique/fausse_logique.hpp"
+#include <random>
+
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
+#include "adaptateurs/logique_reelle/logique_reelle.hpp"
 #include "presentation/langue.hpp"
 #include "presentation/modele_atelier.hpp"
 #include "presentation/modele_parametres.hpp"
@@ -29,8 +31,9 @@ int main(int argc, char* argv[])
         qWarning("Traduction « %s » introuvable : textes en français.", qPrintable(parametres.langue()));
     QQuickStyle::setStyle("Basic");
 
-    // Adaptateurs de développement (décision 32) ; la jonction réelle les remplacera.
-    rr::FausseLogique jeu;
+    // La vraie logique (jonction, décision 32), une graine par lancement. Le solveur reste la doublure tant que
+    // l'IA n'est pas faite : il ne connaît que les positions de test, ailleurs il ne trouve pas de solution.
+    rr::LogiqueReelle jeu(rr::horlogeSysteme(), std::random_device{}());
     rr::FauxSolveur solveur([&app](std::int64_t delaiMs, std::function<void()> action) {
         QTimer::singleShot(std::chrono::milliseconds(delaiMs), &app, std::move(action));
     });

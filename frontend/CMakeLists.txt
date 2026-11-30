@@ -145,7 +145,7 @@ rr_ajouter_test(tst_ecrans)
 set_property(TEST tst_ecrans APPEND PROPERTY ENVIRONMENT_MODIFICATION "QT_QPA_FONTDIR=set:C:/Windows/Fonts")
 
 qt_add_executable(rasende_roboter src/app/main.cpp)
-target_link_libraries(rasende_roboter PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique)
+target_link_libraries(rasende_roboter PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique rr_logique_reelle)
 set_target_properties(rasende_roboter PROPERTIES WIN32_EXECUTABLE ON)
 
 # Traductions (décision 40) : update_translations met à jour le .ts (lupdate), release_translations produit
