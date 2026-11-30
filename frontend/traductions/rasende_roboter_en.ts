@@ -170,67 +170,67 @@
         <translation>Targets</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="359"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="361"/>
         <source>Couleur</source>
         <translation>Colour</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="371"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="373"/>
         <source>Rouge</source>
         <translation>Red</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="371"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="373"/>
         <source>Vert</source>
         <translation>Green</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="371"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="373"/>
         <source>Bleu</source>
         <translation>Blue</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="371"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="373"/>
         <source>Jaune</source>
         <translation>Yellow</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="384"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="386"/>
         <source>Cliquez un robot puis une case, ou glissez-le. Au clavier : sa lettre, les flèches, Entrée. Un clic sur une cible, ou la touche C, la choisit.</source>
         <translation>Click a robot then a square, or drag it. With the keyboard: its letter, the arrow keys, Enter. Click a target, or press C, to choose it.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="385"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="387"/>
         <source>Cliquez près du bord d&apos;une case pour poser ou enlever un mur. Au clavier : les flèches, puis Maj + flèche. Le bord du plateau et le bloc central sont fixes.</source>
         <translation>Click near the edge of a square to add or remove a wall. With the keyboard: the arrows, then Shift + arrow. The board edge and the central block are fixed.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="386"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="388"/>
         <source>Cliquez une case : barrière montante, puis descendante, puis plus rien ; une barrière d&apos;une autre couleur prend d&apos;abord la couleur choisie. Au clavier : R V B J, les flèches, Entrée.</source>
         <translation>Click a square: rising barrier, then falling, then nothing; a barrier of another colour first takes the chosen colour. With the keyboard: R V B J, the arrows, Enter.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="387"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="389"/>
         <source>Cliquez une cible pour la prendre, puis la case où la poser. Au clavier : les flèches, Entrée.</source>
         <translation>Click a target to pick it up, then the square to put it on. With the keyboard: the arrows, Enter.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="401"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="403"/>
         <source>③ RÉSOUDRE</source>
         <translation>③ SOLVE</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="404"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="406"/>
         <source>Arrêter</source>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="404"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="406"/>
         <source>Faire résoudre par l&apos;IA</source>
         <translation>Let the AI solve it</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="411"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="413"/>
         <source>%Ln position(s) explorée(s)</source>
         <translation>
             <numerusform>%Ln position explored</numerusform>
@@ -238,12 +238,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="428"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="430"/>
         <source>Pas de solution trouvée.</source>
         <translation>No solution found.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="440"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="442"/>
         <source>Retour</source>
         <translation>Back</translation>
     </message>
@@ -650,62 +650,62 @@
         <translation>Square already occupied.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="207"/>
-        <source>Case à barrière diagonale.</source>
-        <translation>Square with a diagonal barrier.</translation>
+        <location filename="../src/presentation/modele_atelier.cpp" line="208"/>
+        <source>Un robot et une barrière ne partagent pas une case.</source>
+        <translation>A robot and a barrier cannot share a square.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="208"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="209"/>
         <source>Nombre de robots incorrect.</source>
         <translation>Wrong number of robots.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="209"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="210"/>
         <source>Cible inconnue sur ce plateau.</source>
         <translation>Target not on this board.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="210"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="211"/>
         <source>Il y a déjà une cible sur cette case.</source>
         <translation>There is already a target on this square.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="211"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="212"/>
         <source>Pas de cible dans le bloc central.</source>
         <translation>No target in the central block.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="212"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="213"/>
         <source>Une cible et une barrière ne partagent pas une case.</source>
         <translation>A target and a barrier cannot share a square.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="213"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="214"/>
         <source>Pas de barrière dans le bloc central.</source>
         <translation>No barrier in the central block.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="215"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="216"/>
         <source>Position refusée.</source>
         <translation>Position refused.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="290"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="291"/>
         <source>Ce mur est fixe : bord du plateau ou bloc central.</source>
         <translation>This wall is fixed: board edge or central block.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="350"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="351"/>
         <source>Référence illisible.</source>
         <translation>Unreadable reference.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="602"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="603"/>
         <source>Impossible d&apos;enregistrer la bibliothèque.</source>
         <translation>Could not save the library.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="610"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="611"/>
         <source>Donnez un nom à la planche.</source>
         <translation>Give the layout a name.</translation>
     </message>

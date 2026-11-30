@@ -204,7 +204,8 @@ const char* texteRefus(rr::RaisonRefus raison)
     case rr::RaisonRefus::HorsPlateau: return QT_TRANSLATE_NOOP("ModeleAtelier", "Hors du plateau.");
     case rr::RaisonRefus::BlocCentral: return QT_TRANSLATE_NOOP("ModeleAtelier", "Case du bloc central.");
     case rr::RaisonRefus::CaseOccupee: return QT_TRANSLATE_NOOP("ModeleAtelier", "Case déjà occupée.");
-    case rr::RaisonRefus::SurBarriere: return QT_TRANSLATE_NOOP("ModeleAtelier", "Case à barrière diagonale.");
+    // Juste dans les deux sens : un robot posé sur une barrière, ou une barrière posée sous un robot.
+    case rr::RaisonRefus::SurBarriere: return QT_TRANSLATE_NOOP("ModeleAtelier", "Un robot et une barrière ne partagent pas une case.");
     case rr::RaisonRefus::NombreDeRobots: return QT_TRANSLATE_NOOP("ModeleAtelier", "Nombre de robots incorrect.");
     case rr::RaisonRefus::CibleInconnue: return QT_TRANSLATE_NOOP("ModeleAtelier", "Cible inconnue sur ce plateau.");
     case rr::RaisonRefus::CiblesSuperposees: return QT_TRANSLATE_NOOP("ModeleAtelier", "Il y a déjà une cible sur cette case.");

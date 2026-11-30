@@ -346,8 +346,10 @@ Item {
                                     objectName: "outil_" + modelData.outil
                                     text: modelData.texte
                                     font.pixelSize: 13
-                                    // Les barrières diagonales n'existent qu'en 2013.
+                                    // Les barrières diagonales n'existent qu'en 2013 : sinon grisé, comme la vignette
+                                    // « bientôt » d'avant (le style Basic ne grise pas un bouton radio inactif).
                                     enabled: modelData.outil !== "barrieres" || ecran.atelier.edition === "2013"
+                                    opacity: enabled ? 1 : 0.4
                                     checked: ecran.atelier.outil === modelData.outil
                                     onToggled: { ecran.atelier.outil = modelData.outil; planche.forceActiveFocus() }
                                 }

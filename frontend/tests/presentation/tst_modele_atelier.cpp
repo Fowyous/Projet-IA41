@@ -14,6 +14,7 @@
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
 #include "adaptateurs/fausse_logique/position_de_test.hpp"
+#include "adaptateurs/logique_reelle/logique_reelle.hpp"
 #include "presentation/modele_atelier.hpp"
 
 using namespace rr;
@@ -542,6 +543,18 @@ private slots:
         ModeleAtelier autre(*jeu_, *solveur_);
         QVERIFY(autre.ouvrir("Libre"));
         QVERIFY(autre.position() == a_->position());
+    }
+
+    void barriereSousUnRobotRefusee()
+    {
+        // Test à l'écran : le refus « Case à barrière diagonale. » se lisait mal quand on pose la barrière.
+        LogiqueReelle logique(horlogeSysteme(), 5);
+        ModeleAtelier a(logique, *solveur_);
+        a.tirer("2013");
+        a.setOutil("barrieres");
+        const Case robot = a.position().robots.front().position;
+        QVERIFY(!a.cliquerCase(robot.colonne, robot.ligne));
+        QCOMPARE(a.refus(), QString::fromUtf8("Un robot et une barrière ne partagent pas une case."));
     }
 
     void planche2013AllerRetour()

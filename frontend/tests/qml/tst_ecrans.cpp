@@ -761,6 +761,20 @@ private slots:
         QVERIFY(spirale && spirale->isVisible());
     }
 
+    void outilBarrieresGriseEn1999()
+    {
+        // Test à l'écran : l'outil était inactif en 1999 sans que rien ne le montre.
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        QQuickItem* outil = trouver(ecran_, "outil_barrieres");
+        QVERIFY(outil);
+        QVERIFY(!outil->isEnabled());
+        QVERIFY(outil->opacity() < 0.6);
+        atelier_->tirer("2013");
+        QTRY_VERIFY(outil->isEnabled());
+        QCOMPARE(outil->opacity(), 1.0);
+    }
+
     void murAuClicDansLAtelier()
     {
         ecran_ = chargerAtelier();
