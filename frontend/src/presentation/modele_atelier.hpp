@@ -28,6 +28,10 @@ class ModeleAtelier : public QObject {
     Q_PROPERTY(QVariantMap curseur READ curseur NOTIFY selectionChanged)     // {colonne, ligne} ou vide
     Q_PROPERTY(QString refus READ refus NOTIFY refusChanged)
     Q_PROPERTY(QVariantMap caseRefus READ caseRefus NOTIFY refusChanged)     // {colonne, ligne} ou vide
+    // Édition du plateau : l'outil du clic et du clavier ; barrières en 2013 seulement.
+    Q_PROPERTY(QString outil READ outil WRITE setOutil NOTIFY outilChanged)  // robots | murs | barrieres | cibles
+    Q_PROPERTY(QString couleurBarriere READ couleurBarriere WRITE setCouleurBarriere NOTIFY outilChanged) // R V B J
+    Q_PROPERTY(int cibleSelectionnee READ cibleSelectionnee NOTIFY selectionChanged) // index de la cible prise, -1 sinon
     // « Faire résoudre par l'IA » : escalier en direct, puis la solution et la preuve.
     Q_PROPERTY(bool enRecherche READ enRecherche NOTIFY resolutionChanged)
     Q_PROPERTY(qlonglong explorees READ explorees NOTIFY resolutionChanged)
@@ -52,6 +56,11 @@ public:
     QVariantMap curseur() const { return curseur_; }
     QString refus() const { return refusSource_ ? tr(refusSource_) : QString(); } // dans la langue du moment
     QVariantMap caseRefus() const { return caseRefus_; }
+    QString outil() const { return outil_; }
+    void setOutil(const QString& outil);                         // le curseur part du coin hors « robots »
+    QString couleurBarriere() const { return couleurBarriere_; }
+    void setCouleurBarriere(const QString& lettre);
+    int cibleSelectionnee() const { return cibleSelectionnee_; }
     const rr::EtatPartie& position() const { return position_; }
     bool enRecherche() const { return recherche_ != 0; }
     qlonglong explorees() const { return explorees_; }
@@ -65,16 +74,23 @@ public:
     Q_INVOKABLE bool collerReference(const QString& texte);    // faux : raison dans refus, position inchangée
     Q_INVOKABLE void choisirRobot(const QString& lettre);      // même lettre : désélectionne
     Q_INVOKABLE bool placerRobot(const QString& lettre, int colonne, int ligne);
-    Q_INVOKABLE bool cliquerCase(int colonne, int ligne);      // robot choisi : le place ; sinon sans effet
+    // Selon l'outil : robots, place le robot choisi ; barrières, bascule la barrière ; cibles, prend puis pose.
+    Q_INVOKABLE bool cliquerCase(int colonne, int ligne);
     Q_INVOKABLE void choisirCible(int index);
-    // Clavier sur le plan (décision 37) : R V B J N, flèches (curseur), Entrée (placer), Échap (annuler) ;
-    // C passe à la cible suivante du plateau (décision 33 : tout au clavier).
-    Q_INVOKABLE bool toucheAppuyee(int codeTouche, const QString& texte);
+    // Plateau libre (la référence disparaît, la bibliothèque le garde) ; tout passe par la validation de la logique.
+    Q_INVOKABLE bool basculerMur(int colonne, int ligne, const QString& cote); // N E S O ; bord et bloc fixes
+    Q_INVOKABLE bool basculerBarriere(int colonne, int ligne); // aucune → / → \ → aucune ; d'abord la couleur
+    Q_INVOKABLE bool deplacerCible(int index, int colonne, int ligne); // la cible choisie suit son symbole
+    // Clavier sur le plan (décision 37). Robots : R V B J N, flèches (curseur), Entrée (placer), Échap (annuler),
+    // C (cible suivante). Murs : flèches, Maj + flèche (mur de ce côté). Barrières : flèches, R V B J (couleur),
+    // Entrée. Cibles : flèches, Entrée (prendre, puis poser). Décision 33 : tout au clavier.
+    Q_INVOKABLE bool toucheAppuyee(int codeTouche, const QString& texte, int modificateurs = 0);
     Q_INVOKABLE void resoudre();
     Q_INVOKABLE void arreter();                                // arrête la recherche et efface son résultat
     Q_INVOKABLE bool enregistrer(const QString& nom);          // nom vide : refusé ; nom existant : remplacé
     Q_INVOKABLE bool ouvrir(const QString& nom);
     Q_INVOKABLE void supprimer(const QString& nom);
+    Q_INVOKABLE void effacerRefus();                           // Échap, ou en quittant l'écran
 
 signals:
     void positionChanged();
@@ -82,6 +98,7 @@ signals:
     void refusChanged();
     void resolutionChanged();
     void planchesChanged();
+    void outilChanged();
 
 protected:
     rr::PortJeu& jeu_;
@@ -90,7 +107,6 @@ protected:
 private:
     bool essayer(const rr::EtatPartie& p);                     // validée par la logique, puis appliquée
     void appliquer(const rr::EtatPartie& p);
-    void effacerRefus();
     // Un refus : texte source (QT_TR_NOOP ou code de la logique traduit), traduit à chaque lecture ; case en cause.
     void ecrireRefus(const char* source, const QVariantMap& c = {});
     void deselectionner();
@@ -100,6 +116,9 @@ private:
     rr::EtatPartie position_;
     ModeleRobots robots_{this};
     QString selection_;
+    QString outil_ = QStringLiteral("robots");
+    QString couleurBarriere_ = QStringLiteral("R");
+    int cibleSelectionnee_ = -1;
     QVariantMap curseur_;
     const char* refusSource_ = nullptr; // non nul : refus traduit à chaque lecture (changement de langue, décision 41)
     QVariantMap caseRefus_;

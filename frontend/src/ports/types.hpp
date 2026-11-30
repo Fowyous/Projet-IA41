@@ -34,10 +34,19 @@ struct Diagonale {
     bool operator==(const Diagonale&) const = default;
 };
 
-// Un octet de murs par case, index = ligne * 16 + colonne ; diagonales en 2013.
+struct Cible {
+    Couleur couleur;
+    Forme forme;
+    Case position;
+    bool operator==(const Cible&) const = default;
+};
+
+// Un octet de murs par case, index = ligne * 16 + colonne ; diagonales en 2013 ; les 17 cibles, car l'Atelier peut
+// les déplacer : un plateau modifié ne se retrouve plus d'après ses faces. Vide : à retrouver (ancienne planche).
 struct Plateau {
     std::array<std::uint8_t, 256> murs{};
     std::vector<Diagonale> diagonales;
+    std::vector<Cible> cibles;
     bool operator==(const Plateau&) const = default;
 };
 
@@ -45,13 +54,6 @@ struct Robot {
     Couleur couleur;
     Case position;
     bool operator==(const Robot&) const = default;
-};
-
-struct Cible {
-    Couleur couleur;
-    Forme forme;
-    Case position;
-    bool operator==(const Cible&) const = default;
 };
 
 struct Coup {

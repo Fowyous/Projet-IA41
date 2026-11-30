@@ -108,6 +108,7 @@ ApplicationWindow {
             atelier: fenetre.atelier
             onRetour: {
                 fenetre.atelier.arreter()
+                fenetre.atelier.effacerRefus() // un refus ne survit pas au retour
                 pile.pop()
             }
         }

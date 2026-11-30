@@ -761,6 +761,23 @@ private slots:
         QVERIFY(spirale && spirale->isVisible());
     }
 
+    void murAuClicDansLAtelier()
+    {
+        ecran_ = chargerAtelier();
+        QVERIFY(ecran_);
+        QVERIFY(cliquerSur("outil_murs"));
+        QTRY_COMPARE(atelier_->outil(), QString("murs"));
+        QQuickItem* c0 = trouver(ecran_, "cible0"); // le carré rouge, en (3,5) : l'échelle et l'origine du plan
+        QVERIFY(c0);
+        const qreal t = c0->width();
+        const QPointF origine = c0->mapToScene(QPointF(0, 0)) - QPointF(3 * t, 5 * t);
+        // Près du bord est de la case (4,4) : ce mur-là, des deux côtés.
+        QTest::mouseClick(fenetre_.get(), Qt::LeftButton, Qt::NoModifier, (origine + QPointF(4.9 * t, 4.5 * t)).toPoint());
+        QTRY_VERIFY(atelier_->position().plateau.murs[4 * 16 + 4] & rr::mur::Est);
+        QVERIFY(atelier_->position().plateau.murs[4 * 16 + 5] & rr::mur::Ouest);
+        QCOMPARE(atelier_->reference(), QString());
+    }
+
     void diagonales2013DansLAtelier()
     {
         ecran_ = chargerAtelier();

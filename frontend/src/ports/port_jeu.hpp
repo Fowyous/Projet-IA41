@@ -12,7 +12,11 @@ namespace rr {
 
 // Refus d'une position par la logique (Atelier) : la raison, en code que le frontend traduit (décision B7 de la
 // logique), et la case en cause s'il y en a une.
-enum class RaisonRefus { HorsPlateau, BlocCentral, CaseOccupee, SurBarriere, NombreDeRobots, CibleInconnue };
+enum class RaisonRefus {
+    HorsPlateau, BlocCentral, CaseOccupee, SurBarriere, NombreDeRobots, CibleInconnue,
+    // Plateau modifié à la main (Atelier)
+    CiblesSuperposees, CibleDansBlocCentral, CibleSurBarriere, BarriereDansBlocCentral,
+};
 
 struct RefusPosition {
     RaisonRefus raison;
@@ -61,6 +65,7 @@ public:
     virtual std::optional<RefusPosition> validerPosition(const EtatPartie& p) const = 0; // nullopt : valide
     virtual std::string reference(const EtatPartie& p) const = 0;
     virtual std::optional<EtatPartie> lireReference(const std::string& texte) const = 0; // nullopt : illisible
+    // Les cibles du plateau : les siennes, ou, s'il n'en porte pas (ancienne planche), retrouvées d'après ses murs.
     virtual std::vector<Cible> ciblesDuPlateau(const Plateau& plateau) const = 0;
     // Rejoue des coups depuis une position donnée, sans changer l'état ; s'arrête au premier coup nul.
     virtual std::vector<Deplacement> simulerDepuis(const EtatPartie& depart, const std::vector<Coup>& coups) const = 0;

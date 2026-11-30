@@ -50,6 +50,7 @@ EtatPartie positionDeTest()
     };
     for (const auto& m : interieurs)
         poserMur(p, m.colonne, m.ligne, m.cote);
+    p.cibles = ciblesDeTest();
 
     return EtatPartie{
         p,

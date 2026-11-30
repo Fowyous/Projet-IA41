@@ -66,6 +66,8 @@ std::optional<RefusPosition> FausseLogique::validerPosition(const EtatPartie& p)
 
 std::string FausseLogique::reference(const EtatPartie& p) const
 {
+    if (p.plateau != positionDeTest().plateau && p.plateau != positionDeTest2013().plateau)
+        return {}; // plateau modifié dans l'Atelier : pas de référence
     std::string t = p.plateau.diagonales.empty() ? "99-" : "13-";
     char tampon[3];
     for (const Robot& r : p.robots) {
@@ -118,6 +120,8 @@ std::optional<EtatPartie> FausseLogique::lireReference(const std::string& texte)
 
 std::vector<Cible> FausseLogique::ciblesDuPlateau(const Plateau& plateau) const
 {
+    if (!plateau.cibles.empty())
+        return plateau.cibles;
     return plateau.murs == positionDeTest().plateau.murs ? ciblesDeTest() : std::vector<Cible>{};
 }
 

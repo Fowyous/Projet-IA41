@@ -141,6 +141,72 @@ private slots:
         QVERIFY(d[0].coudes[0] == (Case{4, 4}));
     }
 
+    void lePlateauPorteSesCibles()
+    {
+        LogiqueReelle j = jeu();
+        for (const Edition e : {Edition::E1999, Edition::E2013}) {
+            const EtatPartie p = j.tirerPosition(e);
+            QCOMPARE(p.plateau.cibles.size(), std::size_t{17});
+            QVERIFY(j.ciblesDuPlateau(p.plateau) == p.plateau.cibles);
+            QVERIFY(*j.lireReference(j.reference(p)) == p);
+        }
+    }
+
+    void unPlateauModifieNAPasDeReference()
+    {
+        LogiqueReelle j = jeu();
+        const EtatPartie p = j.tirerPosition(Edition::E2013);
+        QVERIFY(!j.reference(p).empty());
+
+        EtatPartie murs = p;
+        murs.plateau.murs[5 * 16 + 5] ^= mur::Est;
+        murs.plateau.murs[5 * 16 + 6] ^= mur::Ouest;
+        QCOMPARE(j.reference(murs), std::string());
+
+        EtatPartie cibles = p;
+        auto& autre = cibles.plateau.cibles[0] == p.cible ? cibles.plateau.cibles[1] : cibles.plateau.cibles[0];
+        autre.position = {0, 0};
+        QCOMPARE(j.reference(cibles), std::string());
+
+        EtatPartie barrieres = p;
+        barrieres.plateau.diagonales.front().montante = !barrieres.plateau.diagonales.front().montante;
+        QCOMPARE(j.reference(barrieres), std::string());
+    }
+
+    void plateauLibreValideParLaLogique()
+    {
+        LogiqueReelle j = jeu();
+        const EtatPartie p = j.tirerPosition(Edition::E2013);
+        const std::size_t autre = p.plateau.cibles[0] == p.cible ? 1 : 0;
+
+        EtatPartie q = p;
+        q.plateau.cibles[autre].position = {7, 8};
+        QVERIFY(raison(j, q) == RaisonRefus::CibleDansBlocCentral);
+        QVERIFY(j.validerPosition(q)->caseEnCause == (Case{7, 8}));
+
+        q = p;
+        q.plateau.cibles[autre].position = p.cible.position;
+        QVERIFY(raison(j, q) == RaisonRefus::CiblesSuperposees);
+
+        q = p;
+        q.plateau.diagonales.front().position = p.plateau.cibles[autre].position;
+        QVERIFY(raison(j, q) == RaisonRefus::CibleSurBarriere);
+
+        q = p;
+        q.plateau.diagonales.front().position = {8, 8};
+        QVERIFY(raison(j, q) == RaisonRefus::BarriereDansBlocCentral);
+    }
+
+    void unMurRetireLaissePasser()
+    {
+        EtatPartie p = positionDeTest();
+        // Le rouge (2,1) vers le sud s'arrête en (2,12) contre le mur nord de (2,13) ; sans ce mur, il va au bord.
+        QVERIFY(jeu().simulerDepuis(p, {{Couleur::Rouge, Direction::Sud}})[0].arrivee == (Case{2, 12}));
+        p.plateau.murs[12 * 16 + 2] &= static_cast<std::uint8_t>(~mur::Sud);
+        p.plateau.murs[13 * 16 + 2] &= static_cast<std::uint8_t>(~mur::Nord);
+        QVERIFY(jeu().simulerDepuis(p, {{Couleur::Rouge, Direction::Sud}})[0].arrivee == (Case{2, 15}));
+    }
+
     void partieSurUnVraiPlateau()
     {
         std::int64_t t = 0;

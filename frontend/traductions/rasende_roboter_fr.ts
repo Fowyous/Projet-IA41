@@ -4,7 +4,7 @@
 <context>
     <name>EcranAtelier</name>
     <message numerus="yes">
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="317"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="411"/>
         <source>%Ln position(s) explorée(s)</source>
         <translation>
             <numerusform>%Ln position explorée</numerusform>

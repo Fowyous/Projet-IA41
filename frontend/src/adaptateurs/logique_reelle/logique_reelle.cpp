@@ -72,7 +72,22 @@ Plateau versFrontend(const regles::Plateau& p)
         if (const auto d = p.diagonale(c))
             r.diagonales.push_back(Diagonale{versFrontend(c), versFrontend(d->couleur), d->pente == regles::Pente::MONTANTE});
     }
+    for (const regles::Cible& c : p.cibles())
+        r.cibles.push_back(versFrontend(c));
     return r;
+}
+
+// Même plateau, à l'ordre près des diagonales et des cibles (un plateau du frontend peut venir d'un fichier).
+bool memePlateau(Plateau a, Plateau b)
+{
+    const auto ordre = [](const auto& x, const auto& y) {
+        return std::tie(x.position.ligne, x.position.colonne) < std::tie(y.position.ligne, y.position.colonne);
+    };
+    std::ranges::sort(a.diagonales, ordre);
+    std::ranges::sort(b.diagonales, ordre);
+    std::ranges::sort(a.cibles, ordre);
+    std::ranges::sort(b.cibles, ordre);
+    return a == b;
 }
 
 // Les pions du frontend (dans n'importe quel ordre) en Etat de la logique : 4 ou 5 pions, une couleur chacun, de
@@ -164,6 +179,10 @@ RaisonRefus versFrontend(donnees::CodeRefusPosition code)
     case donnees::CodeRefusPosition::PIONS_SUPERPOSES: return RaisonRefus::CaseOccupee;
     case donnees::CodeRefusPosition::PION_SUR_BARRIERE: return RaisonRefus::SurBarriere;
     case donnees::CodeRefusPosition::CIBLE_ABSENTE: return RaisonRefus::CibleInconnue;
+    case donnees::CodeRefusPosition::CIBLES_SUPERPOSEES: return RaisonRefus::CiblesSuperposees;
+    case donnees::CodeRefusPosition::CIBLE_DANS_BLOC_CENTRAL: return RaisonRefus::CibleDansBlocCentral;
+    case donnees::CodeRefusPosition::CIBLE_SUR_BARRIERE: return RaisonRefus::CibleSurBarriere;
+    case donnees::CodeRefusPosition::BARRIERE_DANS_BLOC_CENTRAL: return RaisonRefus::BarriereDansBlocCentral;
     }
     return RaisonRefus::CibleInconnue;
 }
@@ -406,6 +425,11 @@ std::string LogiqueReelle::reference(const EtatPartie& p) const
     const auto pions = versLogique(p.robots);
     if (!disposition || !pions || !estValide(p.cible.position))
         return {}; // un plateau fait d'aucune de nos faces n'a pas de référence
+    Plateau officiel = versFrontend(disposition->plateau);
+    if (p.plateau.cibles.empty())
+        officiel.cibles.clear(); // ancienne planche, sans ses cibles : comparée sur les murs et les barrières
+    if (!memePlateau(officiel, p.plateau))
+        return {}; // murs, barrières ou cibles modifiés dans l'Atelier
     const regles::Cible cible = versLogique(p.cible);
     return donnees::ecrireNotation(donnees::Position{editionDe(p.robots), disposition->faces, *pions,
                                                      donnees::Symbole{cible.couleur(), cible.forme()}});
@@ -430,6 +454,8 @@ std::optional<EtatPartie> LogiqueReelle::lireReference(const std::string& texte)
 
 std::vector<Cible> LogiqueReelle::ciblesDuPlateau(const Plateau& plateau) const
 {
+    if (!plateau.cibles.empty())
+        return plateau.cibles;
     if (departImpose_ && !ciblesImposees_.empty() && plateau == depart_.plateau)
         return ciblesImposees_;
     if (const auto disposition = donnees::reconnaitre(versLogique(plateau, {})))

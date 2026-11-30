@@ -50,6 +50,25 @@ QString cheminBibliotheque()
     return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/planches.json");
 }
 
+QJsonObject cibleVersJson(const rr::Cible& c)
+{
+    return {{"lettre", QString(QChar(rr::lettre(c.couleur)))},
+            {"forme", nomForme(c.forme)},
+            {"colonne", c.position.colonne},
+            {"ligne", c.position.ligne}};
+}
+
+std::optional<rr::Cible> cibleDepuisJson(const QJsonObject& o)
+{
+    static const QStringList formes{"cercle", "triangle", "carre", "hexagone", "vortex"};
+    const QString l = o.value("lettre").toString();
+    const auto c = l.size() == 1 ? rr::couleurDepuisLettre(l[0].toLatin1()) : std::nullopt;
+    const qsizetype f = formes.indexOf(o.value("forme").toString());
+    if (!c || f < 0)
+        return std::nullopt;
+    return rr::Cible{*c, static_cast<rr::Forme>(f), {o.value("colonne").toInt(-1), o.value("ligne").toInt(-1)}};
+}
+
 // Format du fichier (décision 37) : la position complète, indépendante du format de référence de la logique.
 QJsonObject versJson(const rr::EtatPartie& p)
 {
@@ -67,18 +86,18 @@ QJsonObject versJson(const rr::EtatPartie& p)
                                       {"colonne", d.position.colonne},
                                       {"ligne", d.position.ligne},
                                       {"montante", d.montante}});
+    QJsonArray cibles;
+    for (const rr::Cible& c : p.plateau.cibles)
+        cibles.append(cibleVersJson(c));
     return {{"murs", murs},
             {"diagonales", diagonales}, // édition 2013 ; absent ou vide : 1999
+            {"cibles", cibles},         // absent (planche d'avant l'édition du plateau) : retrouvées par la logique
             {"robots", robots},
-            {"cible", QJsonObject{{"lettre", QString(QChar(rr::lettre(p.cible.couleur)))},
-                                  {"forme", nomForme(p.cible.forme)},
-                                  {"colonne", p.cible.position.colonne},
-                                  {"ligne", p.cible.position.ligne}}}};
+            {"cible", cibleVersJson(p.cible)}};
 }
 
 std::optional<rr::EtatPartie> depuisJson(const QJsonObject& o)
 {
-    static const QStringList formes{"cercle", "triangle", "carre", "hexagone", "vortex"};
     rr::EtatPartie p;
     const QJsonArray murs = o.value("murs").toArray();
     if (murs.size() != 256)
@@ -101,13 +120,16 @@ std::optional<rr::EtatPartie> depuisJson(const QJsonObject& o)
             return std::nullopt;
         p.robots.push_back({*c, {v.toObject().value("colonne").toInt(-1), v.toObject().value("ligne").toInt(-1)}});
     }
-    const QJsonObject cible = o.value("cible").toObject();
-    const QString l = cible.value("lettre").toString();
-    const auto c = l.size() == 1 ? rr::couleurDepuisLettre(l[0].toLatin1()) : std::nullopt;
-    const qsizetype f = formes.indexOf(cible.value("forme").toString());
-    if (!c || f < 0 || p.robots.empty())
+    for (const QJsonValue& v : o.value("cibles").toArray()) {
+        const auto c = cibleDepuisJson(v.toObject());
+        if (!c)
+            return std::nullopt;
+        p.plateau.cibles.push_back(*c);
+    }
+    const auto cible = cibleDepuisJson(o.value("cible").toObject());
+    if (!cible || p.robots.empty())
         return std::nullopt;
-    p.cible = {*c, static_cast<rr::Forme>(f), {cible.value("colonne").toInt(-1), cible.value("ligne").toInt(-1)}};
+    p.cible = *cible;
     return p;
 }
 
@@ -142,7 +164,7 @@ QVariantList ModeleAtelier::cibles() const
 
 QString ModeleAtelier::edition() const
 {
-    return position_.plateau.diagonales.empty() ? QStringLiteral("1999") : QStringLiteral("2013");
+    return position_.robots.size() == 5 ? QStringLiteral("2013") : QStringLiteral("1999");
 }
 
 QVariantList ModeleAtelier::diagonales() const { return diagonalesVersQml(position_.plateau); }
@@ -155,6 +177,8 @@ void ModeleAtelier::appliquer(const rr::EtatPartie& p)
     position_ = p;
     robots_.mettreAJour(p.robots);
     emit positionChanged();
+    if (outil_ == QLatin1String("barrieres") && edition() != QLatin1String("2013"))
+        setOutil(QStringLiteral("robots")); // plus de barrière possible
 }
 
 void ModeleAtelier::effacerRefus()
@@ -183,6 +207,10 @@ const char* texteRefus(rr::RaisonRefus raison)
     case rr::RaisonRefus::SurBarriere: return QT_TRANSLATE_NOOP("ModeleAtelier", "Case à barrière diagonale.");
     case rr::RaisonRefus::NombreDeRobots: return QT_TRANSLATE_NOOP("ModeleAtelier", "Nombre de robots incorrect.");
     case rr::RaisonRefus::CibleInconnue: return QT_TRANSLATE_NOOP("ModeleAtelier", "Cible inconnue sur ce plateau.");
+    case rr::RaisonRefus::CiblesSuperposees: return QT_TRANSLATE_NOOP("ModeleAtelier", "Il y a déjà une cible sur cette case.");
+    case rr::RaisonRefus::CibleDansBlocCentral: return QT_TRANSLATE_NOOP("ModeleAtelier", "Pas de cible dans le bloc central.");
+    case rr::RaisonRefus::CibleSurBarriere: return QT_TRANSLATE_NOOP("ModeleAtelier", "Une cible et une barrière ne partagent pas une case.");
+    case rr::RaisonRefus::BarriereDansBlocCentral: return QT_TRANSLATE_NOOP("ModeleAtelier", "Pas de barrière dans le bloc central.");
     }
     return QT_TRANSLATE_NOOP("ModeleAtelier", "Position refusée.");
 }
@@ -206,11 +234,105 @@ bool ModeleAtelier::essayer(const rr::EtatPartie& p)
 
 void ModeleAtelier::deselectionner()
 {
-    if (selection_.isEmpty() && curseur_.isEmpty())
+    const bool garderCurseur = outil_ != QLatin1String("robots"); // le curseur d'édition reste où il est
+    if (selection_.isEmpty() && cibleSelectionnee_ < 0 && (garderCurseur || curseur_.isEmpty()))
         return;
     selection_.clear();
-    curseur_.clear();
+    cibleSelectionnee_ = -1;
+    if (!garderCurseur)
+        curseur_.clear();
     emit selectionChanged();
+}
+
+void ModeleAtelier::setOutil(const QString& outil)
+{
+    static const QStringList outils{"robots", "murs", "barrieres", "cibles"};
+    if (outil == outil_ || !outils.contains(outil) ||
+        (outil == QLatin1String("barrieres") && edition() != QLatin1String("2013")))
+        return;
+    outil_ = outil;
+    selection_.clear();
+    cibleSelectionnee_ = -1;
+    curseur_ = outil == QLatin1String("robots") ? QVariantMap{} : versCarte({0, 0});
+    effacerRefus();
+    emit outilChanged();
+    emit selectionChanged();
+}
+
+void ModeleAtelier::setCouleurBarriere(const QString& lettre)
+{
+    static const QStringList couleurs{"R", "V", "B", "J"}; // le robot noir n'a pas de barrière
+    const QString l = lettre.toUpper();
+    if (l == couleurBarriere_ || !couleurs.contains(l))
+        return;
+    couleurBarriere_ = l;
+    emit outilChanged();
+}
+
+namespace {
+
+bool surLePlateau(int colonne, int ligne) { return colonne >= 0 && colonne < 16 && ligne >= 0 && ligne < 16; }
+bool dansLeBloc(int colonne, int ligne) { return (colonne == 7 || colonne == 8) && (ligne == 7 || ligne == 8); }
+
+} // namespace
+
+bool ModeleAtelier::basculerMur(int colonne, int ligne, const QString& cote)
+{
+    static const QStringList cotes{"N", "E", "S", "O"};
+    static constexpr int dc[] = {0, 1, 0, -1};
+    static constexpr int dl[] = {-1, 0, 1, 0};
+    static constexpr std::uint8_t bit[] = {rr::mur::Nord, rr::mur::Est, rr::mur::Sud, rr::mur::Ouest};
+    const auto i = static_cast<int>(cotes.indexOf(cote));
+    if (i < 0 || !surLePlateau(colonne, ligne))
+        return false;
+    const int c = colonne + dc[i], l = ligne + dl[i];
+    if (!surLePlateau(c, l) || dansLeBloc(colonne, ligne) || dansLeBloc(c, l)) {
+        ecrireRefus(QT_TR_NOOP("Ce mur est fixe : bord du plateau ou bloc central."));
+        return false;
+    }
+    rr::EtatPartie p = position_;
+    auto& ici = p.plateau.murs[static_cast<std::size_t>(ligne * 16 + colonne)];
+    auto& voisine = p.plateau.murs[static_cast<std::size_t>(l * 16 + c)];
+    const auto opposee = bit[(i + 2) % 4];
+    if (ici & bit[i]) { // un mur se pose ou s'enlève des deux côtés à la fois
+        ici = static_cast<std::uint8_t>(ici & ~bit[i]);
+        voisine = static_cast<std::uint8_t>(voisine & ~opposee);
+    } else {
+        ici = static_cast<std::uint8_t>(ici | bit[i]);
+        voisine = static_cast<std::uint8_t>(voisine | opposee);
+    }
+    return essayer(p);
+}
+
+bool ModeleAtelier::basculerBarriere(int colonne, int ligne)
+{
+    if (edition() != QLatin1String("2013") || !surLePlateau(colonne, ligne))
+        return false;
+    const rr::Couleur couleur = *rr::couleurDepuisLettre(couleurBarriere_[0].toLatin1());
+    rr::EtatPartie p = position_;
+    auto& barrieres = p.plateau.diagonales;
+    const auto d = std::ranges::find(barrieres, rr::Case{colonne, ligne}, &rr::Diagonale::position);
+    if (d == barrieres.end())
+        barrieres.push_back({{colonne, ligne}, couleur, true});
+    else if (d->couleur != couleur)
+        d->couleur = couleur;
+    else if (d->montante)
+        d->montante = false;
+    else
+        barrieres.erase(d);
+    return essayer(p);
+}
+
+bool ModeleAtelier::deplacerCible(int index, int colonne, int ligne)
+{
+    if (index < 0 || index >= static_cast<int>(position_.plateau.cibles.size()) || !surLePlateau(colonne, ligne))
+        return false;
+    rr::EtatPartie p = position_;
+    rr::Cible& cible = p.plateau.cibles[static_cast<std::size_t>(index)];
+    if (cible == p.cible)
+        p.cible.position = {colonne, ligne};
+    cible.position = {colonne, ligne};
+    return essayer(p);
 }
 
 void ModeleAtelier::tirer(const QString& edition)
@@ -262,7 +384,24 @@ bool ModeleAtelier::placerRobot(const QString& lettre, int colonne, int ligne)
 
 bool ModeleAtelier::cliquerCase(int colonne, int ligne)
 {
-    return !selection_.isEmpty() && placerRobot(selection_, colonne, ligne);
+    if (outil_ == QLatin1String("barrieres"))
+        return basculerBarriere(colonne, ligne);
+    if (outil_ == QLatin1String("cibles")) {
+        if (cibleSelectionnee_ >= 0) {
+            if (!deplacerCible(cibleSelectionnee_, colonne, ligne))
+                return false;
+            deselectionner();
+            return true;
+        }
+        const auto& cibles = position_.plateau.cibles;
+        const auto prise = std::ranges::find(cibles, rr::Case{colonne, ligne}, &rr::Cible::position);
+        if (prise == cibles.end())
+            return false;
+        cibleSelectionnee_ = static_cast<int>(prise - cibles.begin());
+        emit selectionChanged();
+        return true;
+    }
+    return outil_ == QLatin1String("robots") && !selection_.isEmpty() && placerRobot(selection_, colonne, ligne);
 }
 
 void ModeleAtelier::choisirCible(int index)
@@ -275,11 +414,41 @@ void ModeleAtelier::choisirCible(int index)
     essayer(p);
 }
 
-bool ModeleAtelier::toucheAppuyee(int code, const QString& texte)
+bool ModeleAtelier::toucheAppuyee(int code, const QString& texte, int modificateurs)
 {
     static const QHash<int, QPoint> fleches{{Qt::Key_Left, {-1, 0}}, {Qt::Key_Right, {1, 0}},
                                             {Qt::Key_Up, {0, -1}},   {Qt::Key_Down, {0, 1}}};
     const QString t = texte.toUpper();
+    if (outil_ != QLatin1String("robots")) {
+        const int colonne = curseur_.value("colonne").toInt(), ligne = curseur_.value("ligne").toInt();
+        if (fleches.contains(code)) {
+            static const QHash<int, QString> cotes{{Qt::Key_Left, "O"}, {Qt::Key_Right, "E"}, {Qt::Key_Up, "N"},
+                                                   {Qt::Key_Down, "S"}};
+            if (outil_ == QLatin1String("murs") && (modificateurs & Qt::ShiftModifier)) {
+                basculerMur(colonne, ligne, cotes.value(code));
+                return true;
+            }
+            const QPoint d = fleches.value(code);
+            curseur_ = versCarte({std::clamp(colonne + d.x(), 0, 15), std::clamp(ligne + d.y(), 0, 15)});
+            emit selectionChanged();
+            return true;
+        }
+        if ((code == Qt::Key_Return || code == Qt::Key_Enter || code == Qt::Key_Space) &&
+            outil_ != QLatin1String("murs")) {
+            cliquerCase(colonne, ligne);
+            return true;
+        }
+        if (outil_ == QLatin1String("barrieres") && QStringList{"R", "V", "B", "J"}.contains(t)) {
+            setCouleurBarriere(t);
+            return true;
+        }
+        if (code == Qt::Key_Escape && (cibleSelectionnee_ >= 0 || refusSource_)) {
+            deselectionner();
+            effacerRefus();
+            return true;
+        }
+        return false;
+    }
     if (t.size() == 1) {
         const auto couleur = rr::couleurDepuisLettre(t[0].toLatin1());
         const auto robot = couleur ? std::ranges::find(position_.robots, *couleur, &rr::Robot::couleur)
@@ -311,8 +480,9 @@ bool ModeleAtelier::toucheAppuyee(int code, const QString& texte)
         choisirCible(static_cast<int>(i));
         return true;
     }
-    if (code == Qt::Key_Escape && !selection_.isEmpty()) {
+    if (code == Qt::Key_Escape && (!selection_.isEmpty() || refusSource_)) {
         deselectionner();
+        effacerRefus();
         return true;
     }
     return false;
@@ -399,7 +569,9 @@ void ModeleAtelier::lireBibliotheque()
     fichierAbime_ = erreur.error != QJsonParseError::NoError || !doc.isArray();
     for (const QJsonValue& v : doc.array()) {
         const QString nom = v.toObject().value("nom").toString().trimmed();
-        const auto p = depuisJson(v.toObject().value("position").toObject());
+        auto p = depuisJson(v.toObject().value("position").toObject());
+        if (p && p->plateau.cibles.empty())
+            p->plateau.cibles = jeu_.ciblesDuPlateau(p->plateau); // planche d'avant l'édition du plateau
         if (!nom.isEmpty() && p && !jeu_.validerPosition(*p))
             planches_.append({nom, *p});
         else

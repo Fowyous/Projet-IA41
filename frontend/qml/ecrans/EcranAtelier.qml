@@ -33,7 +33,7 @@ Item {
             // Le clavier du plan (décision 37) n'agit que si le plan a le focus : ce qu'on tape dans les
             // champs du cartouche ne déplace jamais un robot.
             activeFocusOnTab: true
-            Keys.onPressed: (event) => { event.accepted = ecran.atelier.toucheAppuyee(event.key, event.text) }
+            Keys.onPressed: (event) => { event.accepted = ecran.atelier.toucheAppuyee(event.key, event.text, event.modifiers) }
 
             Murs { valeurs: ecran.atelier.murs; tailleCase: planche.tailleCase }
             Diagonales { valeurs: ecran.atelier.diagonales; tailleCase: planche.tailleCase }
@@ -48,16 +48,35 @@ Item {
                 border.width: 3
             }
 
-            // Un clic sur une case vide : y placer le robot choisi.
+            // Un clic sur le plan, selon l'outil : placer le robot choisi, basculer une barrière, prendre ou poser
+            // une cible ; avec l'outil « Murs », le bord de la case le plus proche du clic.
             Item {
+                id: surface
                 anchors.fill: parent
+
+                function bord(p) {
+                    const t = planche.tailleCase
+                    const c = Math.min(15, Math.max(0, Math.floor(p.x / t)))
+                    const l = Math.min(15, Math.max(0, Math.floor(p.y / t)))
+                    const fx = p.x / t - c, fy = p.y / t - l
+                    const proche = [[fy, "N"], [1 - fx, "E"], [1 - fy, "S"], [fx, "O"]].sort((a, b) => a[0] - b[0])[0]
+                    return { colonne: c, ligne: l, cote: proche[1] }
+                }
+
                 TapHandler {
                     onTapped: (point) => {
-                        ecran.atelier.cliquerCase(Math.floor(point.position.x / planche.tailleCase),
-                                                  Math.floor(point.position.y / planche.tailleCase))
+                        const p = point.position
+                        if (ecran.atelier.outil === "murs") {
+                            const b = surface.bord(p)
+                            ecran.atelier.basculerMur(b.colonne, b.ligne, b.cote)
+                        } else {
+                            ecran.atelier.cliquerCase(Math.floor(p.x / planche.tailleCase),
+                                                      Math.floor(p.y / planche.tailleCase))
+                        }
                         planche.forceActiveFocus()
                     }
                 }
+                HoverHandler { id: survol; enabled: ecran.atelier.outil === "murs" }
             }
 
             // Toutes les cibles du plateau ; la cible choisie sur l'aplat d'accent. Un clic la choisit
@@ -73,6 +92,9 @@ Item {
                     width: planche.tailleCase
                     height: width
                     color: modelData.choisie ? Theme.accent : "transparent"
+                    // La cible prise avec l'outil « Cibles », en attente d'une case.
+                    border.color: Theme.accent
+                    border.width: caseCible.index === ecran.atelier.cibleSelectionnee ? Math.max(3, planche.tailleCase * 0.1) : 0
                     Cible {
                         objectName: "cible" + caseCible.index
                         anchors.fill: parent
@@ -81,6 +103,7 @@ Item {
                         auTrait: !caseCible.modelData.choisie
                     }
                     TapHandler {
+                        enabled: ecran.atelier.outil === "robots" // les autres outils passent par la surface
                         onTapped: {
                             if (ecran.atelier.robotSelectionne !== "")
                                 ecran.atelier.cliquerCase(caseCible.modelData.colonne, caseCible.modelData.ligne)
@@ -106,14 +129,32 @@ Item {
                 delegate: Robot {
                     id: robot
                     tailleCase: planche.tailleCase
-                    deplacable: true
+                    // Hors de l'outil « Robots », un clic sur un robot vise la case dessous (barrière, cible).
+                    enabled: ecran.atelier.outil === "robots"
+                    deplacable: enabled
                     selectionne: robot.lettre === ecran.atelier.robotSelectionne
                     onChoisi: (l) => { ecran.atelier.choisirRobot(l); planche.forceActiveFocus() }
                     onDepose: (c, l) => { ecran.atelier.placerRobot(robot.lettre, c, l); planche.forceActiveFocus() }
                 }
             }
 
-            // Curseur du clavier : la case où Entrée posera le robot.
+            // Outil « Murs » : le bord que le clic basculera, sous la souris.
+            Rectangle {
+                id: bordSurvole
+                objectName: "bordSurvole"
+                readonly property var b: survol.hovered ? surface.bord(survol.point.position) : null
+                readonly property real e: Math.max(4, planche.tailleCase * 0.16)
+                readonly property bool vertical: b !== null && (b.cote === "E" || b.cote === "O")
+                visible: ecran.atelier.outil === "murs" && b !== null
+                color: Theme.accent
+                opacity: 0.8
+                width: vertical ? e : planche.tailleCase + e
+                height: vertical ? planche.tailleCase + e : e
+                x: b === null ? 0 : (b.colonne + (b.cote === "E" ? 1 : 0)) * planche.tailleCase - e / 2
+                y: b === null ? 0 : (b.ligne + (b.cote === "S" ? 1 : 0)) * planche.tailleCase - e / 2
+            }
+
+            // Curseur du clavier : la case où Entrée posera le robot (ou agira, selon l'outil).
             Rectangle {
                 visible: ecran.atelier.curseur.colonne !== undefined
                 x: (ecran.atelier.curseur.colonne ?? 0) * planche.tailleCase
@@ -175,6 +216,8 @@ Item {
                         Layout.fillWidth: true
                         readOnly: true
                         text: ecran.atelier.reference
+                        // Murs, barrières ou cibles modifiés : plus de référence, la bibliothèque garde le plan.
+                        placeholderText: qsTr("Plan modifié : gardez-le dans la bibliothèque")
                         onTextChanged: cursorPosition = 0 // le début (l'édition) reste visible
                         font.family: Theme.lettrage
                     }
@@ -182,6 +225,7 @@ Item {
                         text: qsTr("Copier")
                         implicitWidth: 84
                         font.pixelSize: 13
+                        enabled: ecran.atelier.reference !== ""
                         onClicked: { reference.selectAll(); reference.copy(); reference.deselect() }
                     }
                 }
@@ -290,8 +334,58 @@ Item {
                         }
 
                         Titre { text: qsTr("② MODIFIER") }
+                        // L'outil du clic et du clavier : robots et cible choisie, ou le plateau lui-même.
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            Repeater {
+                                model: [{ outil: "robots", texte: qsTr("Robots") }, { outil: "murs", texte: qsTr("Murs") },
+                                        { outil: "barrieres", texte: qsTr("Barrières") }, { outil: "cibles", texte: qsTr("Cibles") }]
+                                delegate: RadioButton {
+                                    required property var modelData
+                                    objectName: "outil_" + modelData.outil
+                                    text: modelData.texte
+                                    font.pixelSize: 13
+                                    // Les barrières diagonales n'existent qu'en 2013.
+                                    enabled: modelData.outil !== "barrieres" || ecran.atelier.edition === "2013"
+                                    checked: ecran.atelier.outil === modelData.outil
+                                    onToggled: { ecran.atelier.outil = modelData.outil; planche.forceActiveFocus() }
+                                }
+                            }
+                        }
+                        RowLayout {   // couleur de la prochaine barrière
+                            visible: ecran.atelier.outil === "barrieres"
+                            spacing: 6
+                            Text { text: qsTr("Couleur"); color: Theme.encre; font.pixelSize: 13 }
+                            Repeater {
+                                model: ["R", "V", "B", "J"]
+                                delegate: AbstractButton {
+                                    id: pastille
+                                    required property string modelData
+                                    objectName: "couleurBarriere_" + modelData
+                                    implicitWidth: 28; implicitHeight: 28
+                                    checked: ecran.atelier.couleurBarriere === modelData
+                                    Accessible.role: Accessible.RadioButton
+                                    Accessible.checkable: true
+                                    Accessible.checked: pastille.checked
+                                    Accessible.name: ({R: qsTr("Rouge"), V: qsTr("Vert"), B: qsTr("Bleu"), J: qsTr("Jaune")})[modelData]
+                                    onClicked: ecran.atelier.couleurBarriere = modelData
+                                    background: Rectangle {
+                                        radius: width / 2
+                                        color: Theme.couleurRobot(pastille.modelData)
+                                        border.color: pastille.checked || pastille.visualFocus ? Theme.accent : Theme.encre
+                                        border.width: pastille.checked ? 4 : 1
+                                    }
+                                }
+                            }
+                        }
                         Text {
-                            text: qsTr("Cliquez un robot puis une case, ou glissez-le. Au clavier : sa lettre, les flèches, Entrée. Un clic sur une cible, ou la touche C, la choisit.")
+                            text: ({
+                                robots: qsTr("Cliquez un robot puis une case, ou glissez-le. Au clavier : sa lettre, les flèches, Entrée. Un clic sur une cible, ou la touche C, la choisit."),
+                                murs: qsTr("Cliquez près du bord d'une case pour poser ou enlever un mur. Au clavier : les flèches, puis Maj + flèche. Le bord du plateau et le bloc central sont fixes."),
+                                barrieres: qsTr("Cliquez une case : barrière montante, puis descendante, puis plus rien ; une barrière d'une autre couleur prend d'abord la couleur choisie. Au clavier : R V B J, les flèches, Entrée."),
+                                cibles: qsTr("Cliquez une cible pour la prendre, puis la case où la poser. Au clavier : les flèches, Entrée.")
+                            })[ecran.atelier.outil]
                             color: Theme.encre; font.pixelSize: 13
                             wrapMode: Text.WordWrap
                             Layout.fillWidth: true

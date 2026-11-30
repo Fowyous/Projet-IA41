@@ -75,97 +75,162 @@
 <context>
     <name>EcranAtelier</name>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="163"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="204"/>
         <source>ATELIER</source>
         <translation>WORKSHOP</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="169"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="210"/>
         <source>PLAN N°</source>
         <translation>PLAN No.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="182"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="220"/>
+        <source>Plan modifié : gardez-le dans la bibliothèque</source>
+        <translation>Modified board: keep it in the library</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="225"/>
         <source>Copier</source>
         <translation>Copy</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="206"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="250"/>
         <source>① POSITION</source>
         <translation>① POSITION</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="210"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="254"/>
         <source>Édition</source>
         <translation>Edition</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="231"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="275"/>
         <source>Tirer une position</source>
         <translation>Draw a position</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="241"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="285"/>
         <source>Coller une référence</source>
         <translation>Paste a reference</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="245"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="289"/>
         <source>Charger</source>
         <translation>Load</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="258"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="302"/>
         <source>Bibliothèque vide</source>
         <translation>Empty library</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="261"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="305"/>
         <source>Ouvrir</source>
         <translation>Open</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="271"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="315"/>
         <source>Supprimer cette planche</source>
         <translation>Delete this layout</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="281"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="325"/>
         <source>Nom de la planche</source>
         <translation>Layout name</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="285"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="329"/>
         <source>Enregistrer</source>
         <translation>Save</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="292"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="336"/>
         <source>② MODIFIER</source>
         <translation>② EDIT</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="294"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="342"/>
+        <source>Robots</source>
+        <translation>Robots</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="342"/>
+        <source>Murs</source>
+        <translation>Walls</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="343"/>
+        <source>Barrières</source>
+        <translation>Barriers</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="343"/>
+        <source>Cibles</source>
+        <translation>Targets</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="359"/>
+        <source>Couleur</source>
+        <translation>Colour</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="371"/>
+        <source>Rouge</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="371"/>
+        <source>Vert</source>
+        <translation>Green</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="371"/>
+        <source>Bleu</source>
+        <translation>Blue</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="371"/>
+        <source>Jaune</source>
+        <translation>Yellow</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="384"/>
         <source>Cliquez un robot puis une case, ou glissez-le. Au clavier : sa lettre, les flèches, Entrée. Un clic sur une cible, ou la touche C, la choisit.</source>
         <translation>Click a robot then a square, or drag it. With the keyboard: its letter, the arrow keys, Enter. Click a target, or press C, to choose it.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="307"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="385"/>
+        <source>Cliquez près du bord d&apos;une case pour poser ou enlever un mur. Au clavier : les flèches, puis Maj + flèche. Le bord du plateau et le bloc central sont fixes.</source>
+        <translation>Click near the edge of a square to add or remove a wall. With the keyboard: the arrows, then Shift + arrow. The board edge and the central block are fixed.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="386"/>
+        <source>Cliquez une case : barrière montante, puis descendante, puis plus rien ; une barrière d&apos;une autre couleur prend d&apos;abord la couleur choisie. Au clavier : R V B J, les flèches, Entrée.</source>
+        <translation>Click a square: rising barrier, then falling, then nothing; a barrier of another colour first takes the chosen colour. With the keyboard: R V B J, the arrows, Enter.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="387"/>
+        <source>Cliquez une cible pour la prendre, puis la case où la poser. Au clavier : les flèches, Entrée.</source>
+        <translation>Click a target to pick it up, then the square to put it on. With the keyboard: the arrows, Enter.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="401"/>
         <source>③ RÉSOUDRE</source>
         <translation>③ SOLVE</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="310"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="404"/>
         <source>Arrêter</source>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="310"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="404"/>
         <source>Faire résoudre par l&apos;IA</source>
         <translation>Let the AI solve it</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="317"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="411"/>
         <source>%Ln position(s) explorée(s)</source>
         <translation>
             <numerusform>%Ln position explored</numerusform>
@@ -173,12 +238,12 @@
         </translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="334"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="428"/>
         <source>Pas de solution trouvée.</source>
         <translation>No solution found.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAtelier.qml" line="346"/>
+        <location filename="../qml/ecrans/EcranAtelier.qml" line="440"/>
         <source>Retour</source>
         <translation>Back</translation>
     </message>
@@ -423,117 +488,117 @@
 <context>
     <name>EcranPreparation</name>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="67"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="71"/>
         <source>PRÉPARATION DE LA PARTIE</source>
         <translation>GAME SETUP</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="88"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="92"/>
         <source>1 · ÉDITION</source>
         <translation>1 · EDITION</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="91"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="95"/>
         <source>4 robots</source>
         <translation>4 robots</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="92"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="96"/>
         <source>5 robots, barrières</source>
         <translation>5 robots, barriers</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="104"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="108"/>
         <source>3 · CHRONO</source>
         <translation>3 · TIMER</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="106"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="110"/>
         <source>Classique : sablier de 60 s</source>
         <translation>Classic: 60 s hourglass</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="111"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="115"/>
         <source>Rapide : réflexion 3 min, sablier 30 s, démonstration 60 s</source>
         <translation>Quick: 3 min thinking, 30 s hourglass, 60 s demonstration</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="124"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="128"/>
         <source>4 · CIBLES POUR GAGNER</source>
         <translation>4 · TARGETS TO WIN</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="134"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="138"/>
         <source>jusqu&apos;à épuisement des cibles</source>
         <translation>until the targets run out</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="135"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="139"/>
         <source>cibles gagnées pour finir</source>
         <translation>targets won to finish</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="151"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="155"/>
         <source>2 · ÉQUIPAGE</source>
         <translation>2 · CREW</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="199"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="203"/>
         <source>IA</source>
         <translation>AI</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="203"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="207"/>
         <source>Facile</source>
         <translation>Easy</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="208"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="212"/>
         <source>Moyen</source>
         <translation>Medium</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="213"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="217"/>
         <source>Difficile</source>
         <translation>Hard</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="226"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="230"/>
         <source>Touche de %1</source>
         <translation>%1&apos;s key</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="245"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="249"/>
         <source>Prénom</source>
         <translation>First name</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="253"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="257"/>
         <source>Retirer ce joueur</source>
         <translation>Remove this player</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="260"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="264"/>
         <source>Appuyez sur votre touche</source>
         <translation>Press your key</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="273"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="277"/>
         <source>+ Ajouter un joueur</source>
         <translation>+ Add a player</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="278"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="282"/>
         <source>+ Ajouter une IA</source>
         <translation>+ Add an AI</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="289"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="293"/>
         <source>Retour</source>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="298"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="302"/>
         <source>Lancer la partie</source>
         <translation>Start the game</translation>
     </message>
@@ -570,52 +635,77 @@
 <context>
     <name>ModeleAtelier</name>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="180"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="204"/>
         <source>Hors du plateau.</source>
         <translation>Off the board.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="181"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="205"/>
         <source>Case du bloc central.</source>
         <translation>Central block square.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="182"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="206"/>
         <source>Case déjà occupée.</source>
         <translation>Square already occupied.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="183"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="207"/>
         <source>Case à barrière diagonale.</source>
         <translation>Square with a diagonal barrier.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="184"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="208"/>
         <source>Nombre de robots incorrect.</source>
         <translation>Wrong number of robots.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="185"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="209"/>
         <source>Cible inconnue sur ce plateau.</source>
         <translation>Target not on this board.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="187"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="210"/>
+        <source>Il y a déjà une cible sur cette case.</source>
+        <translation>There is already a target on this square.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="211"/>
+        <source>Pas de cible dans le bloc central.</source>
+        <translation>No target in the central block.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="212"/>
+        <source>Une cible et une barrière ne partagent pas une case.</source>
+        <translation>A target and a barrier cannot share a square.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="213"/>
+        <source>Pas de barrière dans le bloc central.</source>
+        <translation>No barrier in the central block.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="215"/>
         <source>Position refusée.</source>
         <translation>Position refused.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="228"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="290"/>
+        <source>Ce mur est fixe : bord du plateau ou bloc central.</source>
+        <translation>This wall is fixed: board edge or central block.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="350"/>
         <source>Référence illisible.</source>
         <translation>Unreadable reference.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="430"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="602"/>
         <source>Impossible d&apos;enregistrer la bibliothèque.</source>
         <translation>Could not save the library.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="438"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="610"/>
         <source>Donnez un nom à la planche.</source>
         <translation>Give the layout a name.</translation>
     </message>

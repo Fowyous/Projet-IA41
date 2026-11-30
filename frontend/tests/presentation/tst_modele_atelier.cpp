@@ -127,6 +127,20 @@ private slots:
         QVERIFY(a_->caseRefus().isEmpty());
     }
 
+    void echapEffaceLeRefus()
+    {
+        // Revue à l'écran : le refus restait affiché après Échap, et en revenant dans l'Atelier.
+        QVERIFY(!a_->placerRobot("V", 2, 1));
+        QVERIFY(a_->toucheAppuyee(Qt::Key_Escape, ""));
+        QCOMPARE(a_->refus(), QString());
+        QVERIFY(a_->caseRefus().isEmpty());
+        QVERIFY(!a_->toucheAppuyee(Qt::Key_Escape, "")); // plus rien à effacer : la touche n'est pas prise
+
+        QVERIFY(!a_->placerRobot("V", 2, 1));
+        a_->effacerRefus(); // en quittant l'écran
+        QCOMPARE(a_->refus(), QString());
+    }
+
     void refusDeLaLogiqueTraduit()
     {
         // La logique refuse par un code (B7) ; le texte suit la langue, la case en cause reste.
@@ -399,6 +413,135 @@ private slots:
         a_->tirer("1999");
         QCOMPARE(a_->robots()->rowCount(), 4);
         QVERIFY(a_->diagonales().isEmpty());
+    }
+
+    // --- Édition du plateau : murs, barrières, cibles (plateau libre, bibliothèque seulement) ---
+
+    bool murEn(int c, int l, std::uint8_t cote) const { return (a_->position().plateau.murs[l * 16 + c] & cote) != 0; }
+    std::optional<Diagonale> barriereEn(Case c) const
+    {
+        for (const Diagonale& d : a_->position().plateau.diagonales)
+            if (d.position == c)
+                return d;
+        return std::nullopt;
+    }
+
+    void murPoseEtEnleveDesDeuxCotes()
+    {
+        const QString ref = a_->reference();
+        QVERIFY(a_->basculerMur(4, 4, "E"));
+        QVERIFY(murEn(4, 4, mur::Est) && murEn(5, 4, mur::Ouest));
+        QCOMPARE(a_->reference(), QString()); // plan modifié : pas de référence (bibliothèque seulement)
+        QVERIFY(a_->basculerMur(5, 4, "O"));  // le même mur, vu de la case voisine
+        QVERIFY(!murEn(4, 4, mur::Est) && !murEn(5, 4, mur::Ouest));
+        QCOMPARE(a_->reference(), ref);
+    }
+
+    void mursFixes()
+    {
+        const EtatPartie avant = a_->position();
+        QVERIFY(!a_->basculerMur(0, 3, "O")); // bord du plateau
+        QVERIFY(!a_->basculerMur(7, 6, "S")); // pourtour du bloc central
+        QVERIFY(a_->position() == avant);
+        QCOMPARE(a_->refus(), QString::fromUtf8("Ce mur est fixe : bord du plateau ou bloc central."));
+        QVERIFY(!a_->basculerMur(3, 3, "X"));
+        QVERIFY(!a_->basculerMur(16, 3, "N"));
+    }
+
+    void barrieresEn2013()
+    {
+        QVERIFY(!a_->basculerBarriere(4, 4)); // 1999 : pas de barrière
+        a_->tirer("2013");
+        const auto n = a_->position().plateau.diagonales.size();
+        a_->setCouleurBarriere("V");
+        QVERIFY(a_->basculerBarriere(4, 4)); // aucune → montante, de la couleur choisie
+        QVERIFY(barriereEn({4, 4}) && barriereEn({4, 4})->montante && barriereEn({4, 4})->couleur == Couleur::Vert);
+        QCOMPARE(a_->reference(), QString());
+        QVERIFY(a_->basculerBarriere(4, 4)); // → descendante
+        QVERIFY(barriereEn({4, 4}) && !barriereEn({4, 4})->montante);
+        a_->setCouleurBarriere("J");
+        QVERIFY(a_->basculerBarriere(4, 4)); // autre couleur choisie : elle change de couleur d'abord
+        QVERIFY(barriereEn({4, 4})->couleur == Couleur::Jaune && !barriereEn({4, 4})->montante);
+        QVERIFY(a_->basculerBarriere(4, 4)); // → aucune
+        QCOMPARE(a_->position().plateau.diagonales.size(), n);
+        a_->setCouleurBarriere("N");           // pas de barrière noire
+        QCOMPARE(a_->couleurBarriere(), QString("J"));
+    }
+
+    void deplacerUneCible()
+    {
+        QVERIFY(a_->deplacerCible(0, 0, 4)); // la cible choisie (carré rouge, index 0) suit son symbole
+        QCOMPARE(a_->cible(), (QVariantMap{{"colonne", 0}, {"ligne", 4}, {"forme", "carre"}, {"lettre", "R"}}));
+        QCOMPARE(a_->cibles()[0].toMap().value("colonne").toInt(), 0);
+        QCOMPARE(a_->reference(), QString());
+        QVERIFY(a_->deplacerCible(1, 0, 6)); // une autre : la cible choisie ne bouge pas
+        QCOMPARE(a_->cible().value("ligne").toInt(), 4);
+        QVERIFY(!a_->deplacerCible(17, 1, 1));
+    }
+
+    void outilsALaSouris()
+    {
+        a_->setOutil("cibles");
+        QVERIFY(!a_->cliquerCase(0, 0)); // case sans cible : rien à prendre
+        QVERIFY(a_->cliquerCase(12, 6)); // prend le triangle jaune (index 1)
+        QCOMPARE(a_->cibleSelectionnee(), 1);
+        QVERIFY(a_->cliquerCase(0, 6));  // le pose
+        QCOMPARE(a_->cibleSelectionnee(), -1);
+        QVERIFY(a_->position().plateau.cibles[1].position == (Case{0, 6}));
+
+        a_->setOutil("barrieres"); // 1999 : outil indisponible
+        QCOMPARE(a_->outil(), QString("cibles"));
+        a_->tirer("2013");
+        a_->setOutil("barrieres");
+        QVERIFY(a_->cliquerCase(4, 4));
+        QVERIFY(barriereEn({4, 4}).has_value());
+        a_->tirer("1999"); // plus de barrière possible : retour aux robots
+        QCOMPARE(a_->outil(), QString("robots"));
+    }
+
+    void outilsAuClavier()
+    {
+        a_->setOutil("murs"); // le curseur part du coin
+        QCOMPARE(a_->curseur(), carte(0, 0));
+        QVERIFY(a_->toucheAppuyee(Qt::Key_Right, ""));
+        for (int i = 0; i < 4; ++i)
+            a_->toucheAppuyee(Qt::Key_Down, "");
+        QCOMPARE(a_->curseur(), carte(1, 4));
+        QVERIFY(a_->toucheAppuyee(Qt::Key_Right, "", Qt::ShiftModifier)); // Maj + flèche : le mur de ce côté
+        QVERIFY(murEn(1, 4, mur::Est));
+        QCOMPARE(a_->curseur(), carte(1, 4));
+        QVERIFY(!a_->toucheAppuyee(Qt::Key_R, "r")); // les lettres ne choisissent pas de robot ici
+
+        a_->setOutil("cibles"); // prendre le triangle jaune (12,6), le poser une case à gauche
+        for (int i = 0; i < 12; ++i)
+            a_->toucheAppuyee(Qt::Key_Right, "");
+        for (int i = 0; i < 6; ++i)
+            a_->toucheAppuyee(Qt::Key_Down, "");
+        QVERIFY(a_->toucheAppuyee(Qt::Key_Return, "\r"));
+        QCOMPARE(a_->cibleSelectionnee(), 1);
+        a_->toucheAppuyee(Qt::Key_Left, "");
+        QVERIFY(a_->toucheAppuyee(Qt::Key_Return, "\r"));
+        QVERIFY(a_->position().plateau.cibles[1].position == (Case{11, 6}));
+
+        a_->tirer("2013");
+        a_->setOutil("barrieres");
+        for (int i = 0; i < 4; ++i) {
+            a_->toucheAppuyee(Qt::Key_Right, "");
+            a_->toucheAppuyee(Qt::Key_Down, "");
+        }
+        QVERIFY(a_->toucheAppuyee(Qt::Key_B, "b")); // la couleur de la barrière
+        QVERIFY(a_->toucheAppuyee(Qt::Key_Return, "\r"));
+        QVERIFY(barriereEn({4, 4}) && barriereEn({4, 4})->couleur == Couleur::Bleu);
+    }
+
+    void plateauModifieDansLaBibliotheque()
+    {
+        QVERIFY(a_->basculerMur(4, 4, "E"));
+        QVERIFY(a_->deplacerCible(1, 0, 6));
+        QVERIFY(a_->enregistrer("Libre"));
+        ModeleAtelier autre(*jeu_, *solveur_);
+        QVERIFY(autre.ouvrir("Libre"));
+        QVERIFY(autre.position() == a_->position());
     }
 
     void planche2013AllerRetour()
