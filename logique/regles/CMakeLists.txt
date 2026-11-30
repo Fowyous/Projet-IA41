@@ -1,6 +1,7 @@
 # Couche 1, regles : le cœur pur (plateau, déplacements, jugement d'une solution). Ne dépend de rien.
 add_library(rr_regles STATIC
     src/plateau.cpp
+    src/deplacement.cpp
 )
 target_include_directories(rr_regles PUBLIC include)
 rr_avertissements(rr_regles)
@@ -13,6 +14,9 @@ if(RR_LOGIQUE_TESTS)
         tests/test_case.cpp
         tests/test_cible.cpp
         tests/test_plateau.cpp
+        tests/test_etat.cpp
+        tests/test_deplacement.cpp
+        tests/test_diagonales.cpp
     )
     target_link_libraries(test_regles PRIVATE rr::regles rr::doctest)
     rr_avertissements(test_regles)

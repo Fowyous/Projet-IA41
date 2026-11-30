@@ -7,7 +7,7 @@ Choix et architecture : [`../docs/logique/brainstorming.md`](../docs/logique/bra
 
 | Dossier | Contenu |
 |---|---|
-| `regles/` | Couche 1 : le cœur pur (directions, cases, cibles, plateau ; déplacements et jugement d'une solution à venir). Ne dépend de rien. |
+| `regles/` | Couche 1 : le cœur pur. Cases, cibles, plateau ; pions (`Etat`), coups, options de règle par édition ; déplacements (glissade, barrières diagonales de 2013, coups possibles, `destinationsPossibles`). Le jugement d'une solution est à venir. Ne dépend de rien. |
 | `donnees/` | Couche 2 : les 16 faces de plateau (`faces/*.json`, sources dans `faces/SOURCES.md`), leur assemblage en plateau, le contrôle des invariants. |
 | `outils/generer_faces.ps1` | Génère `donnees/src/faces_donnees.cpp` depuis les fichiers JSON (à relancer seulement si une face change). |
 | `externe/doctest/` | doctest 2.5.3, un seul en-tête (licence MIT, `LICENSE.txt`). |
