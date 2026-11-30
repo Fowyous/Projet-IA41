@@ -79,3 +79,42 @@ TEST_CASE("le nombre de pions doit être celui de l'édition ; la cible doit êt
     REQUIRE(refus.has_value());
     CHECK(refus->code == CodeRefusPosition::CIBLE_ABSENTE);
 }
+
+namespace {
+
+// Plateau libre (Atelier) : les cibles et barrières données, sans mur intérieur.
+PositionPosee libre(std::initializer_list<Cible> cibles, std::initializer_list<std::pair<Case, Diagonale>> barrieres = {})
+{
+    ConstructeurPlateau c;
+    for (const Cible& x : cibles)
+        c.ajouterCible(x);
+    for (const auto& [position, d] : barrieres)
+        c.ajouterDiagonale(position, d);
+    const Edition e = barrieres.size() ? Edition::E2013 : Edition::E1999;
+    const Etat pions = e == Edition::E2013 ? Etat{std::array{Case{0, 0}, Case{1, 0}, Case{2, 0}, Case{3, 0}, Case{4, 0}}}
+                                           : Etat{std::array{Case{0, 0}, Case{1, 0}, Case{2, 0}, Case{3, 0}}};
+    return PositionPosee{Regles::pourEdition(e), {}, c.construire(), pions, *cibles.begin()};
+}
+
+const Cible ROUGE_5_5 = Cible::coloree(Couleur::ROUGE, Forme::CERCLE, Case{5, 5});
+constexpr Diagonale BARRIERE{Pente::MONTANTE, Couleur::BLEU};
+
+void refuse(const PositionPosee& p, CodeRefusPosition code, Case c)
+{
+    const auto refus = validerPosition(p);
+    REQUIRE(refus.has_value());
+    CHECK(refus->code == code);
+    CHECK(refus->caseEnCause == c);
+}
+
+} // namespace
+
+TEST_CASE("plateau libre (Atelier) : cibles et barrières déplacées à la main")
+{
+    CHECK_FALSE(validerPosition(libre({ROUGE_5_5, Cible::vortex(Case{9, 4})}, {{Case{10, 10}, BARRIERE}})).has_value());
+
+    refuse(libre({ROUGE_5_5, Cible::vortex(Case{5, 5})}), CodeRefusPosition::CIBLES_SUPERPOSEES, Case{5, 5});
+    refuse(libre({ROUGE_5_5, Cible::vortex(Case{8, 7})}), CodeRefusPosition::CIBLE_DANS_BLOC_CENTRAL, Case{8, 7});
+    refuse(libre({ROUGE_5_5}, {{Case{5, 5}, BARRIERE}}), CodeRefusPosition::CIBLE_SUR_BARRIERE, Case{5, 5});
+    refuse(libre({ROUGE_5_5}, {{Case{7, 8}, BARRIERE}}), CodeRefusPosition::BARRIERE_DANS_BLOC_CENTRAL, Case{7, 8});
+}

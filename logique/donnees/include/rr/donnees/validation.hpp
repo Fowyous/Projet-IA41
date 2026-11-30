@@ -17,6 +17,11 @@ enum class CodeRefusPosition : std::uint8_t {
     PIONS_SUPERPOSES,
     PION_SUR_BARRIERE,
     CIBLE_ABSENTE,          // la cible n'est pas, à cette case, une cible de ce plateau
+    // Plateau modifié à la main (Atelier) : cibles et barrières déplacées.
+    CIBLES_SUPERPOSEES,
+    CIBLE_DANS_BLOC_CENTRAL,
+    CIBLE_SUR_BARRIERE,
+    BARRIERE_DANS_BLOC_CENTRAL,
 };
 
 struct RefusPosition {
@@ -25,7 +30,8 @@ struct RefusPosition {
     friend bool operator==(const RefusPosition&, const RefusPosition&) = default;
 };
 
-// Le premier refus trouvé (nombre de pions, puis chaque pion dans l'ordre des couleurs, puis la cible), ou rien.
+// Le premier refus trouvé (nombre de pions, puis chaque pion dans l'ordre des couleurs, puis le plateau : cibles
+// et barrières, puis la cible), ou rien.
 std::optional<RefusPosition> validerPosition(const PositionPosee& position);
 
 } // namespace rr::donnees

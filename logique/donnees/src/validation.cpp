@@ -21,6 +21,23 @@ std::optional<RefusPosition> validerPosition(const PositionPosee& p)
             return RefusPosition{CodeRefusPosition::PION_SUR_BARRIERE, c};
     }
 
+    const auto cibles = p.plateau.cibles();
+    for (std::size_t i = 0; i < cibles.size(); ++i) {
+        const regles::Case c = cibles[i].position();
+        if (regles::Plateau::estBlocCentral(c))
+            return RefusPosition{CodeRefusPosition::CIBLE_DANS_BLOC_CENTRAL, c};
+        for (std::size_t j = 0; j < i; ++j)
+            if (cibles[j].position() == c)
+                return RefusPosition{CodeRefusPosition::CIBLES_SUPERPOSEES, c};
+        if (p.plateau.diagonale(c))
+            return RefusPosition{CodeRefusPosition::CIBLE_SUR_BARRIERE, c};
+    }
+    for (int i = 0; i < regles::Case::TAILLE * regles::Case::TAILLE; ++i) {
+        const regles::Case c = regles::Case::depuisIndex(i);
+        if (regles::Plateau::estBlocCentral(c) && p.plateau.diagonale(c))
+            return RefusPosition{CodeRefusPosition::BARRIERE_DANS_BLOC_CENTRAL, c};
+    }
+
     if (std::ranges::find(p.plateau.cibles(), p.cible) == p.plateau.cibles().end())
         return RefusPosition{CodeRefusPosition::CIBLE_ABSENTE, std::nullopt};
     return std::nullopt;
