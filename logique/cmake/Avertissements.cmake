@@ -1,0 +1,15 @@
+# Avertissements stricts pour notre code (jamais pour doctest, inclus en SYSTEM).
+function(rr_avertissements cible)
+    if(MSVC)
+        target_compile_options(${cible} PRIVATE /W4 /permissive- /utf-8)
+        if(RR_AVERTISSEMENTS_BLOQUANTS)
+            target_compile_options(${cible} PRIVATE /WX)
+        endif()
+    else()
+        target_compile_options(${cible} PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion
+                                                -Wold-style-cast -Wnon-virtual-dtor -Woverloaded-virtual)
+        if(RR_AVERTISSEMENTS_BLOQUANTS)
+            target_compile_options(${cible} PRIVATE -Werror)
+        endif()
+    endif()
+endfunction()

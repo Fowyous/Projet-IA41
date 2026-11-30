@@ -1,0 +1,32 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "mingw-debug",
+            "displayName": "MinGW de Qt (Windows, Debug)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/mingw-debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_CXX_COMPILER": "C:/Qt/Tools/mingw1310_64/bin/g++.exe",
+                "CMAKE_MAKE_PROGRAM": "C:/Qt/Tools/Ninja/ninja.exe"
+            },
+            "environment": { "PATH": "C:/Qt/Tools/mingw1310_64/bin;$penv{PATH}" }
+        },
+        {
+            "name": "linux-debug",
+            "displayName": "g++ (Linux, Debug)",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build/linux-debug",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "CMAKE_CXX_COMPILER": "g++" }
+        }
+    ],
+    "buildPresets": [
+        { "name": "mingw-debug", "configurePreset": "mingw-debug" },
+        { "name": "linux-debug", "configurePreset": "linux-debug" }
+    ],
+    "testPresets": [
+        { "name": "mingw-debug", "configurePreset": "mingw-debug", "output": { "outputOnFailure": true } },
+        { "name": "linux-debug", "configurePreset": "linux-debug", "output": { "outputOnFailure": true } }
+    ]
+}
