@@ -142,9 +142,10 @@ void ModelePartie::recommencer()
 }
 
 void ModelePartie::nouvellePartie(const QStringList& prenoms, const QStringList& touches, const QString& chrono,
-                                  int ciblesPourGagner, const QStringList& niveaux)
+                                  int ciblesPourGagner, const QStringList& niveaux, const QString& edition)
 {
     rr::Reglages r;
+    r.edition = edition == QLatin1String("2013") ? rr::Edition::E2013 : rr::Edition::E1999;
     for (const QString& p : prenoms)
         r.joueurs.push_back(p.toStdString());
     r.chrono = chrono == QLatin1String("rapide") ? rr::Prereglage::Rapide : rr::Prereglage::Classique;

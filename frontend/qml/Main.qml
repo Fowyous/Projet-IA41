@@ -85,7 +85,7 @@ ApplicationWindow {
                 fenetre.preparation.memoriser()
                 fenetre.partie.nouvellePartie(fenetre.preparation.prenoms(), fenetre.preparation.touches(),
                                               fenetre.preparation.chrono, fenetre.preparation.ciblesPourGagner,
-                                              fenetre.preparation.niveaux())
+                                              fenetre.preparation.niveaux(), fenetre.preparation.edition)
                 pile.push(partieEcran)
             }
         }
@@ -130,7 +130,7 @@ ApplicationWindow {
                 pile.pop()
                 fenetre.partie.nouvellePartie(fenetre.preparation.prenoms(), fenetre.preparation.touches(),
                                               fenetre.preparation.chrono, fenetre.preparation.ciblesPourGagner,
-                                              fenetre.preparation.niveaux())
+                                              fenetre.preparation.niveaux(), fenetre.preparation.edition)
             }
         }
     }

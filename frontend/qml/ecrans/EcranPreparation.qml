@@ -34,6 +34,33 @@ Item {
         }
     }
 
+    // Vignette d'édition (décision 22) : un choix exclusif, au clic ou au clavier (Tab puis Espace).
+    component Vignette: AbstractButton {
+        id: vignette
+        required property string annee
+        required property string detail
+        objectName: "edition" + annee
+        implicitWidth: Math.max(104, contenu.implicitWidth + 16); implicitHeight: 56
+        checkable: true
+        checked: ecran.preparation.edition === annee
+        onClicked: ecran.preparation.edition = annee
+        Accessible.role: Accessible.RadioButton
+        Accessible.name: annee + ", " + detail
+        background: Rectangle {
+            color: Theme.papier
+            border.color: vignette.checked || vignette.visualFocus ? Theme.accent : Theme.encre
+            border.width: vignette.checked ? 3 : 1
+        }
+        contentItem: Item {
+            Column {
+                id: contenu
+                anchors.centerIn: parent
+                Text { text: vignette.annee; color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 20; anchors.horizontalCenter: parent.horizontalCenter }
+                Text { text: vignette.detail; color: Theme.encre; font.pixelSize: 12; anchors.horizontalCenter: parent.horizontalCenter }
+            }
+        }
+    }
+
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: Math.min(ecran.width, ecran.height) * 0.04
@@ -64,25 +91,8 @@ Item {
                         Titre { text: qsTr("1 · ÉDITION") }
                         RowLayout {
                             spacing: 8
-                            Rectangle {
-                                implicitWidth: 104; implicitHeight: 56
-                                color: Theme.papier; border.color: Theme.accent; border.width: 3
-                                Column {
-                                    anchors.centerIn: parent
-                                    Text { text: "1999"; color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 20 }
-                                    Text { text: qsTr("4 robots"); color: Theme.encre; font.pixelSize: 12 }
-                                }
-                            }
-                            Rectangle {
-                                implicitWidth: 104; implicitHeight: 56; opacity: 0.4
-                                enabled: false // 2013 pas encore jouable (décision 38) : option inactive, grisée
-                                color: Theme.papier; border.color: Theme.encre; border.width: 1
-                                Column {
-                                    anchors.centerIn: parent
-                                    Text { text: "2013"; color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 20 }
-                                    Text { text: qsTr("bientôt"); color: Theme.encre; font.pixelSize: 12 }
-                                }
-                            }
+                            Vignette { annee: "1999"; detail: qsTr("4 robots") }
+                            Vignette { annee: "2013"; detail: qsTr("5 robots, barrières") }
                         }
                     }
                 }

@@ -11,6 +11,7 @@ class ModelePreparation : public QAbstractListModel {
     QML_UNCREATABLE("fourni par l'application")
 
     Q_PROPERTY(QString chrono READ chrono WRITE setChrono NOTIFY changed)               // "classique" | "rapide"
+    Q_PROPERTY(QString edition READ edition WRITE setEdition NOTIFY changed)            // "1999" | "2013"
     Q_PROPERTY(int ciblesPourGagner READ ciblesPourGagner WRITE setCiblesPourGagner NOTIFY changed)
     Q_PROPERTY(bool valide READ valide NOTIFY changed)
     Q_PROPERTY(bool peutAjouter READ peutAjouter NOTIFY changed)
@@ -28,6 +29,8 @@ public:
 
     QString chrono() const { return chrono_; }
     void setChrono(const QString& chrono);
+    QString edition() const { return edition_; }
+    void setEdition(const QString& edition);
     int ciblesPourGagner() const { return cibles_; }
     void setCiblesPourGagner(int n);
     bool valide() const { return raisonInvalide().isEmpty(); }
@@ -64,6 +67,7 @@ private:
 
     QList<Ligne> lignes_;
     QString chrono_ = "classique";
+    QString edition_ = "1999";
     int cibles_ = 8;
     bool ciblesModifiees_ = false;
 };

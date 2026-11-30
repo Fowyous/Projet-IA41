@@ -423,117 +423,117 @@
 <context>
     <name>EcranPreparation</name>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="43"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="67"/>
         <source>PRÉPARATION DE LA PARTIE</source>
         <translation>GAME SETUP</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="64"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="88"/>
         <source>1 · ÉDITION</source>
         <translation>1 · EDITION</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="73"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="91"/>
         <source>4 robots</source>
         <translation>4 robots</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="83"/>
-        <source>bientôt</source>
-        <translation>soon</translation>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="92"/>
+        <source>5 robots, barrières</source>
+        <translation>5 robots, barriers</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="97"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="104"/>
         <source>3 · CHRONO</source>
         <translation>3 · TIMER</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="99"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="106"/>
         <source>Classique : sablier de 60 s</source>
         <translation>Classic: 60 s hourglass</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="104"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="111"/>
         <source>Rapide : réflexion 3 min, sablier 30 s, démonstration 60 s</source>
         <translation>Quick: 3 min thinking, 30 s hourglass, 60 s demonstration</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="117"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="124"/>
         <source>4 · CIBLES POUR GAGNER</source>
         <translation>4 · TARGETS TO WIN</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="127"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="134"/>
         <source>jusqu&apos;à épuisement des cibles</source>
         <translation>until the targets run out</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="128"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="135"/>
         <source>cibles gagnées pour finir</source>
         <translation>targets won to finish</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="144"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="151"/>
         <source>2 · ÉQUIPAGE</source>
         <translation>2 · CREW</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="192"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="199"/>
         <source>IA</source>
         <translation>AI</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="196"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="203"/>
         <source>Facile</source>
         <translation>Easy</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="201"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="208"/>
         <source>Moyen</source>
         <translation>Medium</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="206"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="213"/>
         <source>Difficile</source>
         <translation>Hard</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="219"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="226"/>
         <source>Touche de %1</source>
         <translation>%1&apos;s key</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="238"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="245"/>
         <source>Prénom</source>
         <translation>First name</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="246"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="253"/>
         <source>Retirer ce joueur</source>
         <translation>Remove this player</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="253"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="260"/>
         <source>Appuyez sur votre touche</source>
         <translation>Press your key</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="266"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="273"/>
         <source>+ Ajouter un joueur</source>
         <translation>+ Add a player</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="271"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="278"/>
         <source>+ Ajouter une IA</source>
         <translation>+ Add an AI</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="282"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="289"/>
         <source>Retour</source>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="291"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="298"/>
         <source>Lancer la partie</source>
         <translation>Start the game</translation>
     </message>
@@ -634,12 +634,12 @@
 <context>
     <name>ModelePartie</name>
     <message>
-        <location filename="../src/presentation/modele_partie.cpp" line="226"/>
+        <location filename="../src/presentation/modele_partie.cpp" line="227"/>
         <source>Optimal ✓</source>
         <translation>Optimal ✓</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/presentation/modele_partie.cpp" line="227"/>
+        <location filename="../src/presentation/modele_partie.cpp" line="228"/>
         <source>Optimum : %n coup(s)</source>
         <translation>
             <numerusform>Optimum: %n move</numerusform>
@@ -647,17 +647,17 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_partie.cpp" line="362"/>
+        <location filename="../src/presentation/modele_partie.cpp" line="363"/>
         <source>On ne peut que baisser son annonce.</source>
         <translation>You can only lower your bid.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_partie.cpp" line="363"/>
+        <location filename="../src/presentation/modele_partie.cpp" line="364"/>
         <source>Annonce de 1 à 99 coups.</source>
         <translation>Bid from 1 to 99 moves.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_partie.cpp" line="365"/>
+        <location filename="../src/presentation/modele_partie.cpp" line="366"/>
         <source>Ce n&apos;est pas le moment d&apos;annoncer.</source>
         <translation>This is not the time to bid.</translation>
     </message>
@@ -680,47 +680,47 @@
         <translation>medium</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="123"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="132"/>
         <source>Il faut au moins un joueur humain.</source>
         <translation>At least one human player is needed.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="126"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="135"/>
         <source>Chaque joueur doit avoir un prénom.</source>
         <translation>Each player needs a first name.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="129"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="138"/>
         <source>Chaque joueur doit avoir une touche.</source>
         <translation>Each player needs a key.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="222"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="231"/>
         <source>Touche réservée au jeu.</source>
         <translation>Key reserved for the game.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="224"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="233"/>
         <source>Choisissez une touche de lettre.</source>
         <translation>Choose a letter key.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="228"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="237"/>
         <source>un autre joueur</source>
         <translation>another player</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="229"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="238"/>
         <source>Touche déjà prise par %1.</source>
         <translation>Key already taken by %1.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="248"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="257"/>
         <source>IA · %1</source>
         <translation>AI · %1</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_preparation.cpp" line="250"/>
+        <location filename="../src/presentation/modele_preparation.cpp" line="259"/>
         <source>IA %1 · %2</source>
         <translation>AI %1 · %2</translation>
     </message>

@@ -5,6 +5,7 @@
 #include "../commun/planificateur_manuel.hpp"
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
+#include "adaptateurs/logique_reelle/logique_reelle.hpp"
 #include "presentation/modele_joueurs.hpp"
 #include "presentation/modele_partie.hpp"
 #include "presentation/modele_robots.hpp"
@@ -340,6 +341,16 @@ private slots:
     void toucheInconnueNonPrise()
     {
         QVERIFY(!p_->toucheAppuyee(Qt::Key_X, "x"));
+    }
+
+    void editionTransmiseALaLogique()
+    {
+        LogiqueReelle logique([this] { return t_; }, 3);
+        ModelePartie p(logique, solveur_, false);
+        p.nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0, {}, "2013");
+        QCOMPARE(p.robots()->rowCount(), 5);
+        p.nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0, {}, "1999");
+        QCOMPARE(p.robots()->rowCount(), 4);
     }
 };
 

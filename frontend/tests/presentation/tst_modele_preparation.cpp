@@ -212,6 +212,21 @@ private slots:
         QCOMPARE(relu.chrono(), QString("rapide"));
         QVERIFY(relu.valide());
     }
+
+    void editionChoisieEtMemorisee()
+    {
+        {
+            ModelePreparation m;
+            QCOMPARE(m.edition(), QString("1999"));
+            QSignalSpy change(&m, &ModelePreparation::changed);
+            m.setEdition("2013");
+            QCOMPARE(change.count(), 1);
+            m.setEdition("2020"); // inconnue : ignorée
+            QCOMPARE(m.edition(), QString("2013"));
+            m.memoriser();
+        }
+        QCOMPARE(ModelePreparation().edition(), QString("2013"));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestModelePreparation)

@@ -59,7 +59,7 @@
 <context>
     <name>ModelePartie</name>
     <message numerus="yes">
-        <location filename="../src/presentation/modele_partie.cpp" line="227"/>
+        <location filename="../src/presentation/modele_partie.cpp" line="228"/>
         <source>Optimum : %n coup(s)</source>
         <translation>
             <numerusform>Optimum : %n coup</numerusform>

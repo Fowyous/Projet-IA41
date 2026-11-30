@@ -65,6 +65,7 @@ ModelePreparation::ModelePreparation(QObject* parent) : QAbstractListModel(paren
     while (lignes_.size() < 2)
         lignes_.append(Ligne{});
     chrono_ = s.value("chrono", "classique").toString();
+    setEdition(s.value("edition", "1999").toString());
     ciblesModifiees_ = s.value("ciblesModifiees", false).toBool();
     cibles_ = ciblesModifiees_ ? s.value("cibles", 8).toInt() : ciblesSelonLaRegle(static_cast<int>(lignes_.size()));
 }
@@ -99,6 +100,14 @@ void ModelePreparation::setChrono(const QString& chrono)
     if (chrono == chrono_ || (chrono != "classique" && chrono != "rapide"))
         return;
     chrono_ = chrono;
+    emit changed();
+}
+
+void ModelePreparation::setEdition(const QString& edition)
+{
+    if (edition == edition_ || (edition != "1999" && edition != "2013"))
+        return;
+    edition_ = edition;
     emit changed();
 }
 
@@ -276,6 +285,7 @@ void ModelePreparation::memoriser()
     s.setValue("touches", touches());
     s.setValue("niveaux", niveaux());
     s.setValue("chrono", chrono_);
+    s.setValue("edition", edition_);
     s.setValue("cibles", cibles_);
     s.setValue("ciblesModifiees", ciblesModifiees_);
 }
