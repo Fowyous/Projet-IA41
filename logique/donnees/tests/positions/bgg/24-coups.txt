@@ -1,0 +1,31 @@
+# Solution à 24 coups publiée sur BoardGameGeek (T13, choix C35).
+# Source : fil « Hardest Ricochet Robots problem », message « here's the 24 move solution »,
+#   https://boardgamegeek.com/thread/308557/hardest-ricochet-robots-problem
+# Le fil ne donne la position qu'en image. Position utilisée : kevincox/games/24-dhansel.txt
+# (David Hansel, auteur dans ce fil) : plateau, 4 robots, cible du robot bleu en (3,9).
+# Un coup par ligne : couleur, puis direction (N, E, S, O). Traduit de l'anglais :
+# red / green / blue / yellow → rouge / vert / bleu / jaune ; up / right / down / left → N / E / S / O.
+rouge E
+rouge S
+rouge O
+rouge S
+rouge E
+jaune S
+jaune O
+vert S
+bleu S
+bleu O
+bleu N
+bleu E
+bleu S
+bleu O
+bleu S
+jaune S
+rouge O
+bleu N
+vert N
+vert O
+vert S
+bleu O
+bleu S
+bleu E

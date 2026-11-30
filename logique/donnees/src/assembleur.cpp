@@ -104,17 +104,19 @@ regles::Plateau assembler(const std::array<Face, 4>& faces)
     return constructeur.construire();
 }
 
+bool sertEn(const Face& face, regles::Edition edition)
+{
+    // Une face sert en 2013 si elle y est marquée, ou si elle sert en 1999 (les faces A et B servent aux deux).
+    const auto marquee = [&](regles::Edition e) { return std::ranges::find(face.editions, e) != face.editions.end(); };
+    return marquee(edition) || (edition == regles::Edition::E2013 && marquee(regles::Edition::E1999));
+}
+
 Quarts quartsDe(regles::Edition edition)
 {
     Quarts quarts;
-    for (const Face& f : facesLivrees()) {
-        // Une face sert en 2013 si elle y est marquée, ou si elle sert en 1999 (les faces A et B servent aux deux).
-        const bool sert = std::ranges::find(f.editions, edition) != f.editions.end() ||
-                          (edition == regles::Edition::E2013 &&
-                           std::ranges::find(f.editions, regles::Edition::E1999) != f.editions.end());
-        if (sert)
+    for (const Face& f : facesLivrees())
+        if (sertEn(f, edition))
             quarts[static_cast<std::size_t>(f.id[0] - '1')].push_back(f);
-    }
     return quarts;
 }
 

@@ -4,27 +4,20 @@
 // son coin central (7,7) arrive au centre ; une diagonale tourne avec elle et change de sens à chaque quart.
 // Le bord et le bloc central sont ajoutés par ConstructeurPlateau::construire().
 
+#include <rr/donnees/erreur.hpp>
 #include <rr/donnees/face.hpp>
 #include <rr/regles/edition.hpp>
 #include <rr/regles/plateau.hpp>
 
 #include <array>
-#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
 
 namespace rr::donnees {
 
-enum class CodeErreur : std::uint8_t {
-    DISPOSITION_INVALIDE, // deux faces de même marque
-    MURS_ASYMETRIQUES,    // un mur d'une face sans son vis-à-vis
-};
-
-struct ErreurDonnees {
-    CodeErreur code;
-    std::string detail; // où et quoi, par exemple « 1A et 4A ont la même marque »
-};
+// La face sert-elle dans cette édition ? Les faces A et B servent aux deux éditions, C et D seulement en 2013.
+bool sertEn(const Face& face, regles::Edition edition);
 
 // Contrôle de frontière : ce qui empêche d'assembler ces 4 faces, ou rien si elles sont assemblables.
 std::optional<ErreurDonnees> erreurAssemblage(const std::array<Face, 4>& faces);

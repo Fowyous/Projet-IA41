@@ -8,10 +8,13 @@ Choix et architecture : [`../docs/logique/brainstorming.md`](../docs/logique/bra
 | Dossier | Contenu |
 |---|---|
 | `regles/` | Couche 1 : le cœur pur. Cases, cibles, plateau ; pions (`Etat`), coups, options de règle par édition ; déplacements (glissade, barrières diagonales de 2013, coups possibles, `destinationsPossibles`) ; jugement d'une solution (`verifier`, verdicts), avec le `RuleEngine` de l'équipe pour les règles de chaque coup. Ne dépend de rien. |
-| `donnees/` | Couche 2 : les 16 faces de plateau (`faces/*.json`, sources dans `faces/SOURCES.md`), leur assemblage en plateau, le contrôle des invariants. |
+| `donnees/` | Couche 2 : les 16 faces de plateau (`faces/*.json`, sources dans `faces/SOURCES.md`), leur assemblage en plateau, le contrôle des invariants ; notation (référence) d'une position et pose sur les faces ; validation d'une position (Atelier) ; tirage reproductible (aléa portable). |
+| `donnees/tests/positions/` | Positions publiées pour la conformité : Kevin Cox (Apache-2.0, `kevincox/NOTICE.md`), solution à 24 coups de BoardGameGeek. Lues par un support de test (`tests/conformite/`), hors de la bibliothèque. |
 | `outils/generer_faces.ps1` | Génère `donnees/src/faces_donnees.cpp` depuis les fichiers JSON (à relancer seulement si une face change). |
 | `externe/doctest/` | doctest 2.5.3, un seul en-tête (licence MIT, `LICENSE.txt`). |
 | `cmake/` | Avertissements stricts (`-Werror`, `/WX`) pour notre code. |
+
+**Conformité :** les 7 solutions de Kevin Cox et Fogleman, ses 15 solutions à barrières et la solution à 24 coups de BoardGameGeek sont VALIDE au nombre de coups publié ; les 8 grilles publiées de 1999 et 14 de 2013 sont retrouvées parmi nos dispositions, écarts expliqués. **Portabilité :** une graine donne la même position sous MinGW et g++ Linux (test de référence).
 
 **Fidélité des données :** l'empreinte FNV-1a des faces générées est identique à celle de l'ancien moteur (`0xd9b2cc01fc016c5a` pour 1999, `0xc1d92d20968818c4` pour les 16 faces), et les 384 plateaux de 1999 et 6 144 de 2013 passent tous le contrôle (17 cibles dont 1 vortex, chaque symbole une fois, cibles en coin, diagonales hors des cibles).
 

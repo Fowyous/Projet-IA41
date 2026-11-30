@@ -5,6 +5,9 @@ add_library(rr_donnees STATIC
     src/faces_donnees.cpp
     src/assembleur.cpp
     src/controleur.cpp
+    src/notation.cpp
+    src/validation.cpp
+    src/tirage.cpp
 )
 target_include_directories(rr_donnees PUBLIC include)
 target_link_libraries(rr_donnees PUBLIC rr::regles)
@@ -18,7 +21,15 @@ if(RR_LOGIQUE_TESTS)
         tests/test_assembleur.cpp
         tests/test_controleur.cpp
         tests/test_dispositions.cpp
+        tests/test_notation.cpp
+        tests/test_conformite.cpp
+        tests/test_validation.cpp
+        tests/test_tirage.cpp
+        tests/conformite/kevin_cox.cpp
     )
+    target_include_directories(test_donnees PRIVATE tests)
+    # Positions publiées (Kevin Cox, Apache-2.0 ; BGG) : lues par les tests de conformité.
+    target_compile_definitions(test_donnees PRIVATE RR_DOSSIER_POSITIONS="${CMAKE_CURRENT_SOURCE_DIR}/tests/positions")
     target_link_libraries(test_donnees PRIVATE rr::donnees rr::doctest)
     rr_avertissements(test_donnees)
     add_test(NAME donnees COMMAND test_donnees)
