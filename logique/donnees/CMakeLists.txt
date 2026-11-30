@@ -25,6 +25,7 @@ if(RR_LOGIQUE_TESTS)
         tests/test_conformite.cpp
         tests/test_validation.cpp
         tests/test_tirage.cpp
+        tests/test_reconnaissance.cpp
         tests/conformite/kevin_cox.cpp
     )
     target_include_directories(test_donnees PRIVATE tests)

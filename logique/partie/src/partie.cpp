@@ -255,10 +255,11 @@ struct Actions {
             return CodeRefus::ANNONCE_HORS_LIMITES;
         if (const Annonce* avant = annonceEnVigueur(m, a.joueur); avant && a.nbCoups >= avant->nbCoups)
             return CodeRefus::ANNONCE_PAS_PLUS_BASSE;
-        m.annonces.push_back(Annonce{a.joueur, a.nbCoups, t, static_cast<int>(m.annonces.size())});
+        const Instant appui = std::min(a.appui.value_or(t), t);
+        m.annonces.push_back(Annonce{a.joueur, a.nbCoups, appui, static_cast<int>(m.annonces.size())});
         if (m.phase == Phase::REFLEXION) { // la première annonce retourne le sablier (livrets)
             m.phase = Phase::SABLIER;
-            m.finSablier = t + e.reglages.chrono.sablier;
+            m.finSablier = appui + e.reglages.chrono.sablier;
         }
         return std::nullopt;
     }
@@ -385,13 +386,8 @@ std::variant<EtatPartie, Refus> nouvelle(const ReglagesPartie& reglages, std::sp
     std::vector<Cible> pioche;
     std::optional<Cible> premiere;
     if (reglages.depart) {
-        if (reglages.depart->edition != reglages.regles.edition)
-            return Refus{CodeRefus::DEPART_INVALIDE};
-        auto r = donnees::poser(*reglages.depart);
-        if (!std::holds_alternative<donnees::PositionPosee>(r))
-            return Refus{CodeRefus::DEPART_INVALIDE};
-        posee = std::get<donnees::PositionPosee>(std::move(r));
-        if (donnees::validerPosition(*posee))
+        posee = *reglages.depart;
+        if (posee->regles.edition != reglages.regles.edition || donnees::validerPosition(*posee))
             return Refus{CodeRefus::DEPART_INVALIDE};
         premiere = posee->cible;
         for (const Cible& c : posee->plateau.cibles())

@@ -120,6 +120,21 @@ Quarts quartsDe(regles::Edition edition)
     return quarts;
 }
 
+std::optional<Disposition> reconnaitre(const regles::Plateau& plateau)
+{
+    static const std::vector<Disposition> toutes = dispositions(quartsDe(regles::Edition::E2013)); // 1999 incluse
+    const auto memesMurs = [&](const Disposition& d) {
+        for (int i = 0; i < Case::TAILLE * Case::TAILLE; ++i) {
+            const Case c = Case::depuisIndex(i);
+            if (d.plateau.murs(c) != plateau.murs(c) || d.plateau.diagonale(c) != plateau.diagonale(c))
+                return false;
+        }
+        return true;
+    };
+    const auto trouvee = std::ranges::find_if(toutes, memesMurs);
+    return trouvee == toutes.end() ? std::nullopt : std::optional{*trouvee};
+}
+
 std::vector<Disposition> dispositions(const Quarts& quarts)
 {
     // shortcut: autant de faces dans chaque quart (vrai pour les deux éditions) ; à généraliser sinon

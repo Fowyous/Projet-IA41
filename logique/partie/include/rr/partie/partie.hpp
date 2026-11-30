@@ -64,7 +64,9 @@ struct ReglagesPartie {
     ReglagesChrono chrono;
     Departage departage;
     std::optional<int> jetonsPourGagner;     // vide : 8 / 6 / 5 pour 2 / 3 / 4 joueurs, sinon les 17
-    std::optional<donnees::Position> depart; // vide : tout est tiré avec la graine
+    // Vide : tout est tiré avec la graine. Sinon, une position posée (faite de nos faces ou non, par exemple depuis
+    // l'Atelier) : ses pions, sa cible en première manche, et les autres cibles de son plateau en pioche.
+    std::optional<donnees::PositionPosee> depart;
     std::uint64_t graine;
 
     static ReglagesPartie pourEdition(regles::Edition edition, std::uint64_t graine);
@@ -150,7 +152,9 @@ struct Refus {
 
 // Les actions. Un joueur = son indice dans la partie. Sans joueur, Deplacer et Abandonner visent l'annonceur courant.
 struct Tic {};                                   // le temps passe : traite les échéances
-struct Annoncer { int joueur; int nbCoups; };
+// appui : instant de l'appui sur le buzzer, qui date l'annonce (départage, sablier) ; il peut précéder une annonce
+// déjà validée. Vide : l'instant de l'action. Un appui après l'action est ramené à l'instant de l'action.
+struct Annoncer { int joueur; int nbCoups; std::optional<Instant> appui = std::nullopt; };
 struct Deplacer { std::optional<int> joueur; regles::Coup coup; };
 struct Abandonner { std::optional<int> joueur; };
 struct Suivante {};                              // RÉSULTAT → manche suivante sans attendre

@@ -90,12 +90,29 @@ TEST_CASE("une partie impossible est refusée, avec un code")
     }
 
     auto r = reglages;
-    r.depart = std::get<rr::donnees::Position>(
-        rr::donnees::lireNotation("1999 | 1A 2B 3A 4B | R:7,7 V:12,3 B:0,15 J:9,9 | cible:B-triangle"));
+    r.depart = posee("1999 | 1A 2B 3A 4B | R:7,7 V:12,3 B:0,15 J:9,9 | cible:B-triangle");
     CHECK(refus(r, {"A", "B"}) == CodeRefus::DEPART_INVALIDE); // pion dans le bloc central
-    r.depart = std::get<rr::donnees::Position>(
-        rr::donnees::lireNotation("2013 | 1A 2B 3A 4B | R:4,1 V:12,3 B:0,15 J:9,9 N:5,5 | cible:B-triangle"));
+    r.depart = posee("2013 | 1A 2B 3A 4B | R:4,1 V:12,3 B:0,15 J:9,9 N:5,5 | cible:B-triangle");
     CHECK(refus(r, {"A", "B"}) == CodeRefus::DEPART_INVALIDE); // départ d'une autre édition
+}
+
+TEST_CASE("départ sur un plateau quelconque (pas fait de faces) : ses cibles forment la pioche")
+{
+    ConstructeurPlateau c;
+    const Cible rouge = Cible::coloree(Couleur::ROUGE, Forme::CERCLE, Case{15, 0});
+    const Cible vert = Cible::coloree(Couleur::VERT, Forme::TRIANGLE, Case{0, 15});
+    const Cible vortex = Cible::vortex(Case{10, 10});
+    c.ajouterCible(rouge).ajouterCible(vert).ajouterCible(vortex);
+    const Regles regles = Regles::pourEdition(Edition::E1999);
+    auto reglages = ReglagesPartie::pourEdition(Edition::E1999, 3);
+    reglages.depart = rr::donnees::PositionPosee{
+        regles, {"", "", "", ""}, c.construire(), Etat{std::array{Case{3, 5}, Case{5, 5}, Case{9, 3}, Case{2, 12}}}, vert};
+    const auto r = nouvelle(reglages, std::vector<std::string>{"A", "B"});
+    REQUIRE(std::holds_alternative<EtatPartie>(r));
+    const EtatPartie& e = std::get<EtatPartie>(r);
+    CHECK(e.manche.cible == vert);
+    CHECK(e.pioche.size() == 2);
+    CHECK(e.pions.position(Couleur::ROUGE) == Case{3, 5});
 }
 
 TEST_CASE("réglages par édition : départage et préréglages de chrono")

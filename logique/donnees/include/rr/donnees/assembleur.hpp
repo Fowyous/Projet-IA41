@@ -39,4 +39,9 @@ struct Disposition {
 // Précondition : des faces assemblables (c'est le cas des faces livrées, contrôlé par les tests).
 std::vector<Disposition> dispositions(const Quarts& quarts);
 
+// La disposition (faces et plateau complet, cibles comprises) dont ce plateau a les murs et les barrières ; rien
+// s'il n'est fait d'aucune de nos faces. Les cibles du plateau donné sont ignorées. Les 6 144 dispositions ont toutes
+// des murs différents (test_reconnaissance.cpp), donc la réponse est unique.
+std::optional<Disposition> reconnaitre(const regles::Plateau& plateau);
+
 } // namespace rr::donnees

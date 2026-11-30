@@ -106,6 +106,20 @@ TEST_CASE("ordre des démonstrations : plus petite annonce, puis départage de l
     }
 }
 
+TEST_CASE("l'instant de l'appui (buzzer) date l'annonce et départage, même s'il précède une annonce déjà validée")
+{
+    EtatPartie e = ok(partie(3, ReglagesChrono::classique(), Edition::E2013), a(2s), Annoncer{1, 6});
+    e = ok(e, a(2s), Annoncer{0, 6, a(1500ms)}); // validée après, mais appuyée avant
+    CHECK(e.manche.annonces[1].instant == a(1500ms));
+    CHECK(ok(e, a(62s), Tic{}).manche.annonceurs == std::vector<int>{0, 1});
+
+    // la première annonce retourne le sablier à l'instant de l'appui
+    const EtatPartie f = ok(partie(), a(5s), Annoncer{0, 7, a(4s)});
+    CHECK(f.manche.finSablier == a(64s));
+    // un appui « dans le futur » est ramené à l'instant de l'action
+    CHECK(ok(partie(), a(5s), Annoncer{0, 7, a(9s)}).manche.annonces[0].instant == a(5s));
+}
+
 TEST_CASE("Classique : sablier automatique après 5 min sans annonce ; fini sans annonce, la cible est remélangée")
 {
     const EtatPartie e = partie();

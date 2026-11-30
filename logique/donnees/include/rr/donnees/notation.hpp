@@ -45,6 +45,7 @@ struct PositionPosee {
     regles::Plateau plateau;
     regles::Etat pions;
     regles::Cible cible;
+    friend bool operator==(const PositionPosee&, const PositionPosee&) = default;
 };
 
 // Erreur si une face est inconnue ou n'appartient pas à l'édition, si les faces ne s'assemblent pas, ou si le
