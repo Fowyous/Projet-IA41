@@ -21,6 +21,10 @@ QtObject {
 
     readonly property string lettrage: "Bahnschrift"   // DIN 1451 sous Windows
 
+    // Texte secondaire (phases inactives, en-têtes, aide des champs) : l'encre la plus voilée qui garde 4,5:1
+    // (WCAG 1.4.3) dans les deux thèmes, sur le papier comme sur le fond (5,0:1 au pire, en Calque sur le fond).
+    readonly property real voile: 0.75
+
     // L'encre, plus ou moins voilée (survol, texte d'aide) : suit le thème.
     function encreVoilee(opacite) {
         return Qt.rgba(encre.r, encre.g, encre.b, opacite)

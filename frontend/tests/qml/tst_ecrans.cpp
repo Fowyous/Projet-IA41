@@ -2,6 +2,9 @@
 // touches ou de vrais clics, et tout message d'avertissement QML fait échouer le test.
 #include <QQmlApplicationEngine>
 #include <QQmlComponent>
+#include <QQmlContext>
+#include <QQmlExpression>
+#include <cmath>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QFont>
@@ -63,6 +66,48 @@ void collecter(QtMsgType type, const QMessageLogContext&, const QString& message
 {
     if (type != QtDebugMsg && type != QtInfoMsg)
         avertissements.append(message);
+}
+
+// Contraste WCAG 2.x entre deux couleurs opaques.
+double contraste(const QColor& a, const QColor& b)
+{
+    const auto lum = [](const QColor& c) {
+        const auto f = [](double v) { return v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(c.redF()) + 0.7152 * f(c.greenF()) + 0.0722 * f(c.blueF());
+    };
+    const double x = lum(a), y = lum(b);
+    return (std::max(x, y) + 0.05) / (std::min(x, y) + 0.05);
+}
+
+// Contraste de l'encre posée avec une opacité donnée, sur le pire des deux fonds (papier ou fond de fenêtre).
+double contrasteEncre(const QColor& encre, double opacite, const QColor& papier, const QColor& fond)
+{
+    const auto sur = [&](const QColor& dessous) {
+        const QColor vu = QColor::fromRgbF(opacite * encre.redF() + (1 - opacite) * dessous.redF(),
+                                           opacite * encre.greenF() + (1 - opacite) * dessous.greenF(),
+                                           opacite * encre.blueF() + (1 - opacite) * dessous.blueF());
+        return contraste(vu, dessous);
+    };
+    return std::min(sur(papier), sur(fond));
+}
+
+// Relève les textes visibles et actifs à l'encre dont l'opacité cumulée les rend illisibles (WCAG 1.4.3 : 4,5:1).
+// Les éléments désactivés (« bientôt ») en sont exemptés par la norme.
+void textesPales(QQuickItem* item, double opacite, const QColor& encre, const QColor& papier, const QColor& fond,
+                 QStringList& fautes)
+{
+    if (!item->isVisible() || !item->isEnabled())
+        return;
+    opacite *= item->opacity();
+    if (item->inherits("QQuickText") && !item->property("text").toString().isEmpty()) {
+        const QColor c = item->property("color").value<QColor>();
+        const bool aLEncre = c.red() == encre.red() && c.green() == encre.green() && c.blue() == encre.blue();
+        const double r = contrasteEncre(encre, opacite * c.alphaF(), papier, fond);
+        if (aLEncre && r < 4.5)
+            fautes.append(QString("« %1 » : %2:1").arg(item->property("text").toString()).arg(r, 0, 'f', 2));
+    }
+    for (QQuickItem* enfant : item->childItems())
+        textesPales(enfant, opacite, encre, papier, fond, fautes);
 }
 
 } // namespace
@@ -1121,6 +1166,72 @@ private slots:
         QVERIFY(!pile->property("busy").toBool());     // aucune transition en cours
         QTest::keyClick(fenetre, Qt::Key_Escape);
         QVERIFY(!pile->property("busy").toBool());
+    }
+
+    void textesSecondairesLisibles_data()
+    {
+        QTest::addColumn<bool>("sombre");
+        QTest::newRow("Calque") << false;
+        QTest::newRow("Cyanotype") << true;
+    }
+
+    void textesSecondairesLisibles()
+    {
+        // Les textes voilés (phases inactives, en-têtes, aides) gardent 4,5:1 dans les deux thèmes (WCAG 1.4.3).
+        QFETCH(bool, sombre);
+        auto* theme = moteur_->singletonInstance<QObject*>("RasendeRoboter", "Theme");
+        QVERIFY(theme);
+        theme->setProperty("sombre", sombre);
+        const auto remettre = qScopeGuard([theme] { theme->setProperty("sombre", false); });
+        const QColor encre = theme->property("encre").value<QColor>();
+        const QColor papier = theme->property("papier").value<QColor>();
+        const QColor fond = theme->property("fond").value<QColor>();
+        QStringList fautes;
+
+        // Partie au résultat : bande des phases, nomenclature, numéro de manche.
+        partie_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 0);
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        QVERIFY(ecran_);
+        touche(Qt::Key_S);
+        touche(Qt::Key_3);
+        touche(Qt::Key_Return);
+        avancerA(60000);
+        touche(Qt::Key_R);
+        touche(Qt::Key_Right);
+        touche(Qt::Key_Down);
+        touche(Qt::Key_Left);
+        QCOMPARE(partie_->phase(), QString("resultat"));
+        textesPales(ecran_, 1, encre, papier, fond, fautes);
+        delete ecran_;
+        // Partie contre l'IA : panneau de recherche de l'IA.
+        partieContreIA();
+        ecran_ = charger("EcranPartie", {{"partie", QVariant::fromValue(partie_.get())}});
+        textesPales(ecran_, 1, encre, papier, fond, fautes);
+        delete ecran_;
+        for (const auto& [nom, proprietes] : std::initializer_list<std::pair<const char*, QVariantMap>>{
+                 {"EcranAtelier", {{"atelier", QVariant::fromValue(atelier_.get())}}},
+                 {"EcranParametres", {{"parametres", QVariant::fromValue(parametres_.get())}}},
+                 {"EcranPreparation", {{"preparation", QVariant::fromValue(preparation_.get())}}}}) {
+            ecran_ = charger(nom, proprietes);
+            QVERIFY(ecran_);
+            textesPales(ecran_, 1, encre, papier, fond, fautes);
+            delete ecran_;
+        }
+        ecran_ = nullptr;
+        QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
+
+        // Le texte d'aide des champs vient de la palette de la fenêtre.
+        parametres_->setSombre(sombre);
+        QQmlApplicationEngine moteur;
+        moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"atelier", QVariant::fromValue(atelier_.get())},
+                                     {"preparation", QVariant::fromValue(preparation_.get())},
+                                     {"parametres", QVariant::fromValue(parametres_.get())}});
+        moteur.loadFromModule("RasendeRoboter", "Main");
+        QObject* fenetre = moteur.rootObjects().first();
+        const QColor aide = QQmlExpression(moteur.rootContext(), fenetre, "palette.placeholderText").evaluate().value<QColor>();
+        const double r = contrasteEncre(encre, aide.alphaF(), papier, fond);
+        QVERIFY2(r >= 4.5, qPrintable(QString("texte d'aide des champs : %1:1").arg(r, 0, 'f', 2)));
     }
 
     void themeCyanotypeChangeLaFenetre()

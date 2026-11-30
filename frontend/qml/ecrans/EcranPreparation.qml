@@ -75,6 +75,7 @@ Item {
                             }
                             Rectangle {
                                 implicitWidth: 104; implicitHeight: 56; opacity: 0.4
+                                enabled: false // 2013 pas encore jouable (décision 38) : option inactive, grisée
                                 color: Theme.papier; border.color: Theme.encre; border.width: 1
                                 Column {
                                     anchors.centerIn: parent

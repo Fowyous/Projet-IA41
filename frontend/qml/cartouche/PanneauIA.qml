@@ -15,7 +15,7 @@ ColumnLayout {
 
     Text {
         text: qsTr("RECHERCHE DE L'IA")
-        color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 14; font.letterSpacing: 1; opacity: 0.7
+        color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 14; font.letterSpacing: 1; opacity: Theme.voile
     }
     Text {
         visible: !panneau.ia.escalierVisible

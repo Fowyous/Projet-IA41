@@ -23,7 +23,7 @@ Flow {
             Text {
                 visible: etape.index > 0
                 text: "▸"
-                color: Theme.encre; opacity: 0.5; font.pixelSize: 13
+                color: Theme.encre; opacity: Theme.voile; font.pixelSize: 13
                 anchors.verticalCenter: parent.verticalCenter
             }
             Rectangle {
@@ -36,7 +36,7 @@ Flow {
                     anchors.centerIn: parent
                     text: etape.modelData.nom
                     color: parent.active ? Theme.encreSurAccent : Theme.encre
-                    opacity: parent.active ? 1 : 0.55
+                    opacity: parent.active ? 1 : Theme.voile
                     font.family: Theme.lettrage; font.pixelSize: 13; font.letterSpacing: 1
                 }
             }

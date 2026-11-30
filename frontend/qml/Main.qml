@@ -25,7 +25,7 @@ ApplicationWindow {
     palette.base: Theme.papier
     palette.alternateBase: Theme.fond
     palette.text: Theme.encre
-    palette.placeholderText: Theme.encreVoilee(0.55)
+    palette.placeholderText: Theme.encreVoilee(Theme.voile)
     palette.button: Theme.papier
     palette.buttonText: Theme.encre
     palette.brightText: Theme.papier

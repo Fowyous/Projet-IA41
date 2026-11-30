@@ -56,7 +56,7 @@ Rectangle {
                 objectName: "etatIA" + ligne.index
                 visible: ligne.texteIA !== ""
                 text: ligne.texteIA
-                color: ligne.encreTexte; font.pixelSize: 12; opacity: 0.75
+                color: ligne.encreTexte; font.pixelSize: 12; opacity: Theme.voile
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }

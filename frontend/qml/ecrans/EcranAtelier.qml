@@ -167,7 +167,7 @@ Item {
                     Layout.fillWidth: true
                     Text {
                         text: qsTr("PLAN N°")
-                        color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 13; opacity: 0.7
+                        color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 13; opacity: Theme.voile
                     }
                     TextField {
                         id: reference

@@ -38,7 +38,7 @@ Column {
 
     Ligne {
         textes: nomenclature.entetes
-        opaciteTexte: 0.6
+        opaciteTexte: Theme.voile
         taille: 12
     }
 

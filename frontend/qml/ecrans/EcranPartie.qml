@@ -138,7 +138,7 @@ Item {
                     Layout.fillWidth: true
                     Text {
                         text: qsTr("MANCHE %1").arg(ecran.partie.numeroManche)
-                        color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 16; opacity: 0.7
+                        color: Theme.encre; font.family: Theme.lettrage; font.pixelSize: 16; opacity: Theme.voile
                         Layout.fillWidth: true
                     }
                     Text {
