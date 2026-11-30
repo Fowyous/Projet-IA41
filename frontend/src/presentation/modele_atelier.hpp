@@ -50,7 +50,7 @@ public:
     QVariantList diagonales() const;
     QString robotSelectionne() const { return selection_; }
     QVariantMap curseur() const { return curseur_; }
-    QString refus() const { return refusSource_ ? tr(refusSource_) : refus_; }   // nos textes : dans la langue du moment
+    QString refus() const { return refusSource_ ? tr(refusSource_) : QString(); } // dans la langue du moment
     QVariantMap caseRefus() const { return caseRefus_; }
     const rr::EtatPartie& position() const { return position_; }
     bool enRecherche() const { return recherche_ != 0; }
@@ -90,8 +90,9 @@ protected:
 private:
     bool essayer(const rr::EtatPartie& p);                     // validée par la logique, puis appliquée
     void appliquer(const rr::EtatPartie& p);
-    void ecrireRefus(const QString& raison, const QVariantMap& c = {});   // raison de la logique, telle quelle
-    void ecrireNotreRefus(const char* source);                            // un de nos textes (QT_TR_NOOP)
+    void effacerRefus();
+    // Un refus : texte source (QT_TR_NOOP ou code de la logique traduit), traduit à chaque lecture ; case en cause.
+    void ecrireNotreRefus(const char* source, const QVariantMap& c = {});
     void deselectionner();
     void lireBibliotheque();
     bool ecrireBibliotheque();                                  // faux : fichier impossible à écrire
@@ -100,7 +101,6 @@ private:
     ModeleRobots robots_{this};
     QString selection_;
     QVariantMap curseur_;
-    QString refus_;
     const char* refusSource_ = nullptr; // non nul : refus traduit à chaque lecture (changement de langue, décision 41)
     QVariantMap caseRefus_;
     int recherche_ = 0;

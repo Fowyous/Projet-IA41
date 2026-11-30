@@ -127,6 +127,16 @@ private slots:
         QVERIFY(a_->caseRefus().isEmpty());
     }
 
+    void refusDeLaLogiqueTraduit()
+    {
+        // La logique refuse par un code (B7) ; le texte suit la langue, la case en cause reste.
+        const auto remettre = qScopeGuard([] { installerTraduction(*QCoreApplication::instance(), "fr"); });
+        QVERIFY(!a_->placerRobot("V", 2, 1));
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), "en"));
+        QCOMPARE(a_->refus(), QString("Square already occupied."));
+        QCOMPARE(a_->caseRefus(), carte(2, 1));
+    }
+
     void choisirCible()
     {
         a_->choisirCible(1);

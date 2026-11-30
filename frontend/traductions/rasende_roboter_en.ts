@@ -438,102 +438,102 @@
         <translation>4 robots</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="82"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="83"/>
         <source>bientôt</source>
         <translation>soon</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="96"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="97"/>
         <source>3 · CHRONO</source>
         <translation>3 · TIMER</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="98"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="99"/>
         <source>Classique : sablier de 60 s</source>
         <translation>Classic: 60 s hourglass</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="103"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="104"/>
         <source>Rapide : réflexion 3 min, sablier 30 s, démonstration 60 s</source>
         <translation>Quick: 3 min thinking, 30 s hourglass, 60 s demonstration</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="116"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="117"/>
         <source>4 · CIBLES POUR GAGNER</source>
         <translation>4 · TARGETS TO WIN</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="126"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="127"/>
         <source>jusqu&apos;à épuisement des cibles</source>
         <translation>until the targets run out</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="127"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="128"/>
         <source>cibles gagnées pour finir</source>
         <translation>targets won to finish</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="143"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="144"/>
         <source>2 · ÉQUIPAGE</source>
         <translation>2 · CREW</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="191"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="192"/>
         <source>IA</source>
         <translation>AI</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="195"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="196"/>
         <source>Facile</source>
         <translation>Easy</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="200"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="201"/>
         <source>Moyen</source>
         <translation>Medium</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="205"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="206"/>
         <source>Difficile</source>
         <translation>Hard</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="218"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="219"/>
         <source>Touche de %1</source>
         <translation>%1&apos;s key</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="237"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="238"/>
         <source>Prénom</source>
         <translation>First name</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="245"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="246"/>
         <source>Retirer ce joueur</source>
         <translation>Remove this player</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="252"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="253"/>
         <source>Appuyez sur votre touche</source>
         <translation>Press your key</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="265"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="266"/>
         <source>+ Ajouter un joueur</source>
         <translation>+ Add a player</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="270"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="271"/>
         <source>+ Ajouter une IA</source>
         <translation>+ Add an AI</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="281"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="282"/>
         <source>Retour</source>
         <translation>Back</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranPreparation.qml" line="290"/>
+        <location filename="../qml/ecrans/EcranPreparation.qml" line="291"/>
         <source>Lancer la partie</source>
         <translation>Start the game</translation>
     </message>
@@ -570,17 +570,52 @@
 <context>
     <name>ModeleAtelier</name>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="217"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="180"/>
+        <source>Hors du plateau.</source>
+        <translation>Off the board.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="181"/>
+        <source>Case du bloc central.</source>
+        <translation>Central block square.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="182"/>
+        <source>Case déjà occupée.</source>
+        <translation>Square already occupied.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="183"/>
+        <source>Case à barrière diagonale.</source>
+        <translation>Square with a diagonal barrier.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="184"/>
+        <source>Nombre de robots incorrect.</source>
+        <translation>Wrong number of robots.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="185"/>
+        <source>Cible inconnue sur ce plateau.</source>
+        <translation>Target not on this board.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="187"/>
+        <source>Position refusée.</source>
+        <translation>Position refused.</translation>
+    </message>
+    <message>
+        <location filename="../src/presentation/modele_atelier.cpp" line="228"/>
         <source>Référence illisible.</source>
         <translation>Unreadable reference.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="419"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="430"/>
         <source>Impossible d&apos;enregistrer la bibliothèque.</source>
         <translation>Could not save the library.</translation>
     </message>
     <message>
-        <location filename="../src/presentation/modele_atelier.cpp" line="427"/>
+        <location filename="../src/presentation/modele_atelier.cpp" line="438"/>
         <source>Donnez un nom à la planche.</source>
         <translation>Give the layout a name.</translation>
     </message>

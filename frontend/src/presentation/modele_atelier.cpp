@@ -157,38 +157,49 @@ void ModeleAtelier::appliquer(const rr::EtatPartie& p)
     emit positionChanged();
 }
 
-void ModeleAtelier::ecrireRefus(const QString& raison, const QVariantMap& c)
+void ModeleAtelier::effacerRefus()
 {
-    if (!refusSource_ && raison == refus_ && c == caseRefus_)
+    ecrireNotreRefus(nullptr);
+}
+
+void ModeleAtelier::ecrireNotreRefus(const char* source, const QVariantMap& c)
+{
+    if (source == refusSource_ && c == caseRefus_)
         return;
-    refusSource_ = nullptr;
-    refus_ = raison;
+    refusSource_ = source;
     caseRefus_ = c;
     emit refusChanged();
 }
 
-void ModeleAtelier::ecrireNotreRefus(const char* source)
+namespace {
+
+// La raison d'un refus de la logique, en texte traduit par ModeleAtelier::refus() (décision 40).
+const char* texteRefus(rr::RaisonRefus raison)
 {
-    if (source == refusSource_ && caseRefus_.isEmpty())
-        return;
-    refusSource_ = source;
-    refus_.clear();
-    caseRefus_.clear();
-    emit refusChanged();
+    switch (raison) {
+    case rr::RaisonRefus::HorsPlateau: return QT_TRANSLATE_NOOP("ModeleAtelier", "Hors du plateau.");
+    case rr::RaisonRefus::BlocCentral: return QT_TRANSLATE_NOOP("ModeleAtelier", "Case du bloc central.");
+    case rr::RaisonRefus::CaseOccupee: return QT_TRANSLATE_NOOP("ModeleAtelier", "Case déjà occupée.");
+    case rr::RaisonRefus::SurBarriere: return QT_TRANSLATE_NOOP("ModeleAtelier", "Case à barrière diagonale.");
+    case rr::RaisonRefus::NombreDeRobots: return QT_TRANSLATE_NOOP("ModeleAtelier", "Nombre de robots incorrect.");
+    case rr::RaisonRefus::CibleInconnue: return QT_TRANSLATE_NOOP("ModeleAtelier", "Cible inconnue sur ce plateau.");
+    }
+    return QT_TRANSLATE_NOOP("ModeleAtelier", "Position refusée.");
 }
+
+} // namespace
 
 bool ModeleAtelier::essayer(const rr::EtatPartie& p)
 {
     if (p == position_) { // rien ne change : le résultat de l'IA reste valable
-        ecrireRefus({});
+        effacerRefus();
         return true;
     }
     if (const auto refus = jeu_.validerPosition(p)) {
-        ecrireRefus(QString::fromStdString(refus->raison),
-                    refus->caseEnCause ? versCarte(*refus->caseEnCause) : QVariantMap{});
+        ecrireNotreRefus(texteRefus(refus->raison), refus->caseEnCause ? versCarte(*refus->caseEnCause) : QVariantMap{});
         return false;
     }
-    ecrireRefus({});
+    effacerRefus();
     appliquer(p);
     return true;
 }
@@ -206,7 +217,7 @@ void ModeleAtelier::tirer(const QString& edition)
 {
     const QString e = edition.isEmpty() ? this->edition() : edition;
     deselectionner();
-    ecrireRefus({});
+    effacerRefus();
     appliquer(jeu_.tirerPosition(e == QLatin1String("2013") ? rr::Edition::E2013 : rr::Edition::E1999));
 }
 
@@ -427,7 +438,7 @@ bool ModeleAtelier::enregistrer(const QString& nom)
         ecrireNotreRefus(QT_TR_NOOP("Donnez un nom à la planche."));
         return false;
     }
-    ecrireRefus({});
+    effacerRefus();
     const auto existante = std::ranges::find(planches_, n, &QPair<QString, rr::EtatPartie>::first);
     if (existante != planches_.end())
         existante->second = position_;

@@ -11,11 +11,11 @@ using namespace rr;
 class TestPortAtelier : public QObject {
     Q_OBJECT
 
-    static void verifierRefus(const PortJeu& jeu, const EtatPartie& p, const char* raison, std::optional<Case> c)
+    static void verifierRefus(const PortJeu& jeu, const EtatPartie& p, RaisonRefus raison, std::optional<Case> c)
     {
         const auto refus = jeu.validerPosition(p);
         QVERIFY(refus.has_value());
-        QCOMPARE(refus->raison, std::string(raison));
+        QVERIFY(refus->raison == raison);
         QVERIFY(refus->caseEnCause == c);
     }
 
@@ -34,28 +34,28 @@ private slots:
     {
         EtatPartie p = positionDeTest();
         p.robots[0].position = {16, 3};
-        verifierRefus(FausseLogique(), p, "Hors du plateau.", Case{16, 3});
+        verifierRefus(FausseLogique(), p, RaisonRefus::HorsPlateau, Case{16, 3});
     }
 
     void refusBlocCentral()
     {
         EtatPartie p = positionDeTest();
         p.robots[1].position = {7, 8};
-        verifierRefus(FausseLogique(), p, "Case du bloc central.", Case{7, 8});
+        verifierRefus(FausseLogique(), p, RaisonRefus::BlocCentral, Case{7, 8});
     }
 
     void refusCaseOccupee()
     {
         EtatPartie p = positionDeTest();
         p.robots[1].position = p.robots[0].position;
-        verifierRefus(FausseLogique(), p, "Case déjà occupée.", Case{2, 1});
+        verifierRefus(FausseLogique(), p, RaisonRefus::CaseOccupee, Case{2, 1});
     }
 
     void refusCibleInconnue()
     {
         EtatPartie p = positionDeTest();
         p.cible = {Couleur::Vert, Forme::Triangle, {0, 0}};
-        verifierRefus(FausseLogique(), p, "Cible inconnue sur ce plateau.", std::nullopt);
+        verifierRefus(FausseLogique(), p, RaisonRefus::CibleInconnue, std::nullopt);
     }
 
     void referenceAllerRetour()

@@ -10,9 +10,12 @@
 
 namespace rr {
 
-// Refus d'une position par la logique (Atelier) : la raison, et la case en cause s'il y en a une.
+// Refus d'une position par la logique (Atelier) : la raison, en code que le frontend traduit (décision B7 de la
+// logique), et la case en cause s'il y en a une.
+enum class RaisonRefus { HorsPlateau, BlocCentral, CaseOccupee, SurBarriere, NombreDeRobots, CibleInconnue };
+
 struct RefusPosition {
-    std::string raison;
+    RaisonRefus raison;
     std::optional<Case> caseEnCause;
 };
 

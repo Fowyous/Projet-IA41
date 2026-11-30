@@ -50,17 +50,17 @@ std::optional<RefusPosition> FausseLogique::validerPosition(const EtatPartie& p)
 {
     for (const Robot& r : p.robots)
         if (!surLePlateau(r.position))
-            return RefusPosition{"Hors du plateau.", r.position};
+            return RefusPosition{RaisonRefus::HorsPlateau, r.position};
     for (const Robot& r : p.robots)
         if (dansLeBloc(r.position))
-            return RefusPosition{"Case du bloc central.", r.position};
+            return RefusPosition{RaisonRefus::BlocCentral, r.position};
     for (std::size_t i = 1; i < p.robots.size(); ++i)
         for (std::size_t j = 0; j < i; ++j)
             if (p.robots[i].position == p.robots[j].position)
-                return RefusPosition{"Case déjà occupée.", p.robots[i].position};
+                return RefusPosition{RaisonRefus::CaseOccupee, p.robots[i].position};
     const auto cibles = ciblesDuPlateau(p.plateau);
     if (std::ranges::find(cibles, p.cible) == cibles.end())
-        return RefusPosition{"Cible inconnue sur ce plateau.", std::nullopt};
+        return RefusPosition{RaisonRefus::CibleInconnue, std::nullopt};
     return std::nullopt;
 }
 
