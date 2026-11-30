@@ -33,12 +33,24 @@ Cible tirerDeLaPioche(EtatPartie& e)
     return c;
 }
 
+// Une manche qui commence en réflexion à l'instant debut.
+Manche mancheEnReflexion(int numero, const Cible& cible, const regles::Etat& depart, Instant debut)
+{
+    return Manche{numero, cible, depart, Phase::REFLEXION, debut, {}, std::nullopt, {}, {}, {},
+                  std::nullopt, std::nullopt, std::nullopt, std::nullopt};
+}
+
 // Une nouvelle manche à l'instant t : pions là où la précédente les a laissés, cible tirée de la pioche.
 void nouvelleCible(EtatPartie& e, Instant t)
 {
     const Cible cible = tirerDeLaPioche(e);
-    e.manche = Manche{e.manche.numero + 1, cible, e.pions, Phase::REFLEXION, t, {}, std::nullopt, {}, {}, {},
-                      std::nullopt, std::nullopt, std::nullopt, std::nullopt};
+    e.manche = mancheEnReflexion(e.manche.numero + 1, cible, e.pions, t);
+}
+
+// Fin de la phase RÉSULTAT commencée à t (aucune si la manche suivante se lance à la main).
+std::optional<Instant> finDuResultat(const EtatPartie& e, Instant t)
+{
+    return e.reglages.chrono.mancheSuivante ? std::optional{t + *e.reglages.chrono.mancheSuivante} : std::nullopt;
 }
 
 // La cible en cours retourne dans la pioche (à une place tirée).
@@ -93,6 +105,18 @@ std::vector<int> ordreDesDemonstrations(const EtatPartie& e)
 
 // --- Démonstration ---
 
+// Personne ne réussit (tous ont échoué, ou le temps de réflexion est fini sans annonce) : la cible retourne dans la
+// pioche (livrets) et la manche finit sans gagnant.
+void personneNaReussi(EtatPartie& e, Instant t)
+{
+    Manche& m = e.manche;
+    remettreLaCible(e);
+    m.phase = Phase::RESULTAT;
+    m.gagnant.reset();
+    m.finDemo.reset();
+    m.finResultat = finDuResultat(e, t);
+}
+
 void demarrerDemonstration(EtatPartie& e, Instant t)
 {
     Manche& m = e.manche;
@@ -100,13 +124,8 @@ void demarrerDemonstration(EtatPartie& e, Instant t)
     m.coups.clear();
     m.axes = {};
     m.dernierCoup.reset();
-    if (m.annonceurs.empty()) { // personne ne réussit : la cible retourne dans la pioche (livrets)
-        remettreLaCible(e);
-        m.phase = Phase::RESULTAT;
-        m.gagnant.reset();
-        m.finDemo.reset();
-        m.finResultat = e.reglages.chrono.mancheSuivante ? std::optional{t + *e.reglages.chrono.mancheSuivante}
-                                                         : std::nullopt;
+    if (m.annonceurs.empty()) {
+        personneNaReussi(e, t);
         return;
     }
     m.phase = Phase::DEMONSTRATION;
@@ -128,8 +147,7 @@ void reussite(EtatPartie& e, Instant t)
     m.gagnant = joueur;
     m.phase = Phase::RESULTAT;
     m.finDemo.reset();
-    m.finResultat = e.reglages.chrono.mancheSuivante ? std::optional{t + *e.reglages.chrono.mancheSuivante}
-                                                     : std::nullopt;
+    m.finResultat = finDuResultat(e, t);
 }
 
 // Un pion accepté par la cible y est-il arrêté, ricochet fait s'il est obligatoire ?
@@ -191,7 +209,7 @@ void traiterEcheance(EtatPartie& e, Instant t)
     switch (m.phase) {
     case Phase::REFLEXION:
         if (c.plafondReflexion && t == m.debut + *c.plafondReflexion) // le plafond l'emporte à égalité
-            remelanger(e, t);
+            personneNaReussi(e, t);
         else {
             m.phase = Phase::SABLIER;
             m.finSablier = t + c.sablier;
@@ -199,10 +217,7 @@ void traiterEcheance(EtatPartie& e, Instant t)
         return;
     case Phase::SABLIER:
         m.annonceurs = ordreDesDemonstrations(e);
-        if (m.annonceurs.empty())
-            remelanger(e, t); // sablier automatique fini sans annonce : la cible est remélangée (livrets)
-        else
-            demarrerDemonstration(e, t);
+        demarrerDemonstration(e, t); // sans annonce : personne n'a réussi
         return;
     case Phase::DEMONSTRATION: echec(e, t); return;
     case Phase::RESULTAT: mancheSuivante(e, t); return;
@@ -355,12 +370,12 @@ struct Actions {
 
 ReglagesChrono ReglagesChrono::classique()
 {
-    return ReglagesChrono{std::nullopt, Duree{5min}, Duree{60s}, std::nullopt, Duree{15s}};
+    return ReglagesChrono{std::nullopt, Duree{5min}, Duree{60s}, std::nullopt, std::nullopt};
 }
 
 ReglagesChrono ReglagesChrono::rapide()
 {
-    return ReglagesChrono{Duree{3min}, std::nullopt, Duree{30s}, Duree{60s}, Duree{15s}};
+    return ReglagesChrono{Duree{3min}, std::nullopt, Duree{30s}, Duree{60s}, std::nullopt};
 }
 
 ReglagesPartie ReglagesPartie::pourEdition(regles::Edition edition, std::uint64_t graine)
@@ -410,8 +425,7 @@ std::variant<EtatPartie, Refus> nouvelle(const ReglagesPartie& reglages, std::sp
                                                  : CIBLES;
 
     EtatPartie e{reglages, posee->faces, posee->plateau, posee->pions, std::move(joueurs), jetons,
-                 Manche{0, posee->cible, posee->pions, Phase::REFLEXION, Instant{}, {}, std::nullopt, {}, {}, {},
-                        std::nullopt, std::nullopt, std::nullopt, std::nullopt},
+                 mancheEnReflexion(0, posee->cible, posee->pions, Instant{}),
                  std::move(pioche), alea, Instant{}, std::nullopt};
     if (premiere)
         e.manche.numero = 1;
@@ -454,6 +468,14 @@ std::optional<Instant> prochaineEcheance(const EtatPartie& etat)
     if (etat.debutPause)
         return std::nullopt;
     return echeanceSuivante(etat);
+}
+
+std::vector<Annonce> annoncesEnVigueur(const EtatPartie& etat)
+{
+    std::vector<Annonce> v;
+    for (const int joueur : ordreDesDemonstrations(etat))
+        v.push_back(*annonceEnVigueur(etat.manche, joueur));
+    return v;
 }
 
 std::vector<Classement> classement(const EtatPartie& etat)

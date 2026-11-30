@@ -119,7 +119,7 @@ Quatre couches, chacune une bibliothèque CMake qui ne dépend que des précéde
  frontend Qt ──► adaptateur PortJeu (dans le dépôt du frontend)
                         │
    ┌────────────────────▼─────────────────────┐
-   │ 3. partie   Jeux (déroulement pur), Tour (manche), Joueur,
+   │ 3. partie   EtatPartie (déroulement pur), Manche, Joueur,
    │             Annonce, actions datées, refus par codes, horloge
    ├──────────────────────────────────────────┤
    │ 2. donnees  faces 1999/2013 (tables), assemblage des quarts,
@@ -139,7 +139,7 @@ Quatre couches, chacune une bibliothèque CMake qui ne dépend que des précéde
 | Robot | `Pion` | `Couleur` dans un `Etat` | `Pion` (nom de l'équipe) pour l'API ; positions groupées dans un `Etat` compact pour l'IA |
 | Déplacement | `deplacer`, `destinationsPossibles` | `trajet`, `glissade`, `coupsPossibles` | `trajet` (segments, diagonales) ; `destinationsPossibles` garde son nom, corrigé (le pion ne se bloque plus sur lui-même) |
 | Jugement d'une solution | `RuleEngine` + `Rule` | `verifier` → `Verdict` | `RuleEngine` de l'équipe, dont chaque règle rend un code du verdict de l'ancien moteur |
-| Partie | `Jeux`, `Tour`, `Coup`, `ExecuteurCoup` + applicateurs | `nouvelle`, `appliquer(etat, instant, action)` | `Jeux` pur ; `appliquer` choisit l'applicateur de l'action (le découpage de l'équipe), comme `ExecuteurCoup` |
+| Partie | `Jeux`, `Tour`, `Coup`, `ExecuteurCoup` + applicateurs | `nouvelle`, `appliquer(etat, instant, action)` | `EtatPartie` (valeur pure, sans horloge) et `Manche` : **écart aux noms de l'équipe**, consigné en T8 (30/11). `Jeux` et `Tour` gardaient l'horloge et des pointeurs vers les joueurs ; le déroulement pur (B5) en fait d'autres objets, et « manche » est le mot des livrets et du frontend. `appliquer` choisit l'applicateur de l'action (le découpage de l'équipe), comme `ExecuteurCoup` |
 | Scores | `PointsJoueurs` | jetons par joueur | jetons dans `Joueur` |
 
 **Preuves de qualité attendues :** tests unitaires de chaque comportement ; conformité aux 8 solutions publiées (Kevin Cox, BGG) et aux 15 positions à barrières ; tests de contrat du frontend rejoués sur la vraie logique ; compilation sans avertissement avec g++ (Linux), MinGW et MSVC.

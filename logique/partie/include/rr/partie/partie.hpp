@@ -48,13 +48,14 @@ enum class Departage : std::uint8_t { MOINS_DE_JETONS_PUIS_ORDRE, ORDRE_DES_ANNO
 
 // Durées d'une manche ; une durée absente veut dire « pas de limite ».
 struct ReglagesChrono {
-    std::optional<Duree> plafondReflexion;   // réflexion trop longue → cible remélangée
+    std::optional<Duree> plafondReflexion;   // réflexion trop longue → personne n'a réussi (RÉSULTAT)
     std::optional<Duree> sablierAutomatique; // réflexion sans annonce → le sablier part seul (livrets : 4 à 5 min)
     Duree sablier;                           // après la première annonce (livrets : environ 1 min)
     std::optional<Duree> demonstration;      // temps maximal d'une démonstration
-    std::optional<Duree> mancheSuivante;     // RÉSULTAT → manche suivante d'elle-même
+    std::optional<Duree> mancheSuivante;     // RÉSULTAT → manche suivante d'elle-même ; vide : on attend Suivante
 
-    static ReglagesChrono classique();       // réflexion libre, sablier auto 5 min, sablier 60 s, démo libre
+    static ReglagesChrono classique();       // réflexion libre, sablier auto 5 min, sablier 60 s, démo libre ;
+                                             // les préréglages attendent Suivante au résultat (analyse)
     static ReglagesChrono rapide();          // plafond 3 min, sablier 30 s, démonstration 60 s
     friend bool operator==(const ReglagesChrono&, const ReglagesChrono&) = default;
 };
@@ -177,6 +178,9 @@ Resultat appliquer(const EtatPartie& etat, Instant instant, const Action& action
 // Prochaine échéance (fin du sablier, sablier automatique, plafond, fin de démonstration, manche suivante) ;
 // rien en pause, en fin de partie, ou s'il n'y en a pas.
 std::optional<Instant> prochaineEcheance(const EtatPartie& etat);
+
+// La dernière annonce de chaque joueur dans la manche, dans l'ordre où ils démontreraient (départage compris).
+std::vector<Annonce> annoncesEnVigueur(const EtatPartie& etat);
 
 // Classement : jetons décroissants, puis ordre des joueurs ; ex aequo = même rang (victoire partagée, B12).
 struct Classement {

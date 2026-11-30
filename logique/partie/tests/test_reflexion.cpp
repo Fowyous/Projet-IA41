@@ -106,6 +106,21 @@ TEST_CASE("ordre des démonstrations : plus petite annonce, puis départage de l
     }
 }
 
+TEST_CASE("annoncesEnVigueur : la dernière annonce de chaque joueur, dans l'ordre des démonstrations")
+{
+    EtatPartie e = partie(); // 1999
+    e.joueurs[0].jetons.push_back(e.pioche.back());
+    e = ok(e, a(1s), Annoncer{0, 7});
+    e = ok(e, a(2s), Annoncer{1, 5});
+    e = ok(e, a(3s), Annoncer{0, 5}); // le joueur 0 baisse ; à égalité, il a plus de jetons
+    const std::vector<Annonce> v = annoncesEnVigueur(e);
+    REQUIRE(v.size() == 2);
+    CHECK(v[0].joueur == 1);
+    CHECK(v[1].joueur == 0);
+    CHECK(v[1].nbCoups == 5);
+    CHECK(annoncesEnVigueur(partie()).empty());
+}
+
 TEST_CASE("l'instant de l'appui (buzzer) date l'annonce et départage, même s'il précède une annonce déjà validée")
 {
     EtatPartie e = ok(partie(3, ReglagesChrono::classique(), Edition::E2013), a(2s), Annoncer{1, 6});
@@ -120,7 +135,7 @@ TEST_CASE("l'instant de l'appui (buzzer) date l'annonce et départage, même s'i
     CHECK(ok(partie(), a(5s), Annoncer{0, 7, a(9s)}).manche.annonces[0].instant == a(5s));
 }
 
-TEST_CASE("Classique : sablier automatique après 5 min sans annonce ; fini sans annonce, la cible est remélangée")
+TEST_CASE("Classique : sablier automatique après 5 min sans annonce ; fini sans annonce, personne n'a réussi")
 {
     const EtatPartie e = partie();
     const EtatPartie f = ok(e, a(300s), Tic{});
@@ -128,30 +143,48 @@ TEST_CASE("Classique : sablier automatique après 5 min sans annonce ; fini sans
     CHECK(f.manche.finSablier == a(360s));
     CHECK(ok(f, a(330s), Annoncer{0, 12}).manche.annonces.size() == 1); // on peut encore annoncer
 
+    // Comme un échec de tous : RÉSULTAT sans gagnant, la cible retourne dans la pioche, on attend « Suivante ».
     const EtatPartie g = ok(f, a(360s), Tic{});
-    CHECK(g.manche.phase == Phase::REFLEXION);
-    CHECK(g.manche.numero == 2);
-    CHECK(g.manche.debut == a(360s));
-    CHECK(g.pioche.size() == 16); // l'ancienne cible est revenue dans la pioche, une autre en est sortie
+    CHECK(g.manche.phase == Phase::RESULTAT);
+    CHECK(!g.manche.gagnant.has_value());
+    CHECK(g.pioche.size() == 17);
+    CHECK(prochaineEcheance(g) == std::nullopt);
+
+    const EtatPartie h = ok(g, a(370s), Suivante{});
+    CHECK(h.manche.phase == Phase::REFLEXION);
+    CHECK(h.manche.numero == 2);
+    CHECK(h.manche.debut == a(370s));
+    CHECK(h.pioche.size() == 16);
 }
 
-TEST_CASE("Rapide : 3 min sans annonce → cible remélangée ; une annonce lance un sablier de 30 s")
+TEST_CASE("Rapide : 3 min sans annonce → personne n'a réussi ; une annonce lance un sablier de 30 s")
 {
     const EtatPartie e = partie(3, ReglagesChrono::rapide());
     const EtatPartie f = ok(e, a(180s), Tic{});
-    CHECK(f.manche.phase == Phase::REFLEXION);
-    CHECK(f.manche.numero == 2);
-    CHECK(f.manche.debut == a(180s));
-    CHECK(ok(f, a(200s), Annoncer{0, 4}).manche.finSablier == a(230s));
+    CHECK(f.manche.phase == Phase::RESULTAT);
+    CHECK(!f.manche.gagnant.has_value());
+    const EtatPartie g = ok(f, a(190s), Suivante{});
+    CHECK(g.manche.numero == 2);
+    CHECK(g.manche.debut == a(190s));
+    CHECK(ok(g, a(200s), Annoncer{0, 4}).manche.finSablier == a(230s));
+}
+
+TEST_CASE("les préréglages attendent les joueurs au résultat ; l'option mancheSuivante enchaîne seule")
+{
+    CHECK(!ReglagesChrono::classique().mancheSuivante.has_value());
+    CHECK(!ReglagesChrono::rapide().mancheSuivante.has_value());
 }
 
 TEST_CASE("les échéances tombent à leur propre instant, quel que soit l'instant du Tic")
 {
-    // un seul Tic très tard : sablier automatique à 300 s, puis remélange à 360 s, puis nouveau sablier automatique
-    const EtatPartie f = ok(partie(), a(700s), Tic{});
+    // Un seul Tic très tard : sablier automatique à 300 s, résultat à 360 s, manche 2 à 375 s, sablier automatique
+    // à 675 s qui finira à 735 s.
+    ReglagesChrono chrono = ReglagesChrono::classique();
+    chrono.mancheSuivante = Duree{15s};
+    const EtatPartie f = ok(partie(3, chrono), a(700s), Tic{});
     CHECK(f.manche.numero == 2);
-    CHECK(f.manche.debut == a(360s));
+    CHECK(f.manche.debut == a(375s));
     CHECK(f.manche.phase == Phase::SABLIER);
-    CHECK(f.manche.finSablier == a(720s));
-    CHECK(prochaineEcheance(f) == a(720s));
+    CHECK(f.manche.finSablier == a(735s));
+    CHECK(prochaineEcheance(f) == a(735s));
 }

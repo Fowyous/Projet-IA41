@@ -3,7 +3,8 @@
 // RuleEngine standard (coup nul, rebond) ; puis réussite dès que le pion qui vient de bouger est accepté par la
 // cible, s'y arrête et a fait son ricochet (s'il est obligatoire). Le ricochet est suivi pion par pion, sur les
 // axes de tous les segments (une déviation par une barrière compte, décision B10). 0 coup n'est jamais valide.
-// La comparaison avec le nombre annoncé (au plus ou exactement) est faite par la démonstration (couche partie).
+// En 2013 (coupsExacts, B11), arriver avant le dernier coup n'est pas une faute : seul compte l'état final, comme
+// dans la démonstration. La comparaison avec le nombre annoncé est faite par la démonstration (couche partie).
 
 #include <rr/regles/cible.hpp>
 #include <rr/regles/coup.hpp>

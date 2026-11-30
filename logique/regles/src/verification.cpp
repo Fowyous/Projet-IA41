@@ -47,9 +47,17 @@ Verdict verifier(const Plateau& plateau, const Etat& etatDepart, const Cible& ci
             (estVerticale(s.direction) ? vertical : horizontal)[p] = true;
         const bool ricochetFait = vertical[p] && horizontal[p];
 
-        if (cible.accepte(coup.pion) && etat.position(coup.pion) == cible.position() &&
+        if (!regles.coupsExacts && cible.accepte(coup.pion) && etat.position(coup.pion) == cible.position() &&
             (ricochetFait || !regles.ricochetObligatoire))
             return Verdict{i + 1 < nbCoups ? CodeVerdict::COUPS_EN_TROP : CodeVerdict::VALIDE, i + 1};
+    }
+    // 2013, exactement N coups (B11) : arriver plus tôt n'est pas une faute ; seul compte l'état après le dernier coup.
+    if (regles.coupsExacts && nbCoups > 0) {
+        const auto occupant = etat.pionEn(cible.position());
+        const auto p = occupant ? static_cast<std::size_t>(*occupant) : 0;
+        if (occupant && cible.accepte(*occupant) &&
+            ((vertical[p] && horizontal[p]) || !regles.ricochetObligatoire))
+            return Verdict{CodeVerdict::VALIDE, nbCoups};
     }
     if (regles.ricochetObligatoire && cibleOccupeeParUnPionAccepte(etat, cible))
         return Verdict{CodeVerdict::SANS_RICOCHET, nbCoups};

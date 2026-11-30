@@ -90,6 +90,17 @@ TEST_CASE("des coups après l'arrivée réussie : COUPS_EN_TROP, rang = coup d'a
     CHECK(verifier(p, rougeEn(Case{3, 5}), ROUGE_NE, coups, R1999) == Verdict{CodeVerdict::COUPS_EN_TROP, 2});
 }
 
+TEST_CASE("2013, exactement N coups (B11) : arriver avant la fin n'est pas une erreur, il faut y finir")
+{
+    const Plateau p = ConstructeurPlateau{}.construire();
+    // NORD (3,0), EST (15,0) : cible atteinte au coup 2 ; SUD (15,15) ; NORD (15,0) : de retour au coup 4
+    const std::vector<Coup> quatre{{Couleur::ROUGE, Directions::NORD}, {Couleur::ROUGE, Directions::EST},
+                                   {Couleur::ROUGE, Directions::SUD}, {Couleur::ROUGE, Directions::NORD}};
+    CHECK(verifier(p, rougeEn(Case{3, 5}), ROUGE_NE, quatre, R2013) == Verdict{CodeVerdict::VALIDE, 4});
+    const std::vector<Coup> trois(quatre.begin(), quatre.begin() + 3); // finit en (15,15)
+    CHECK(verifier(p, rougeEn(Case{3, 5}), ROUGE_NE, trois, R2013) == Verdict{CodeVerdict::CIBLE_NON_ATTEINTE, 3});
+}
+
 TEST_CASE("un coup qui ne déplace pas son pion : COUP_NUL, rang = ce coup")
 {
     const Plateau p = ConstructeurPlateau{}.construire();

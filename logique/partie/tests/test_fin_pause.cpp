@@ -34,12 +34,10 @@ TEST_CASE("RÉSULTAT : manche suivante sur Suivante, ou d'elle-même 15 s après
         CHECK(f.manche.depart == f.pions);
         CHECK(f.pioche.size() == pioche - 1);
     }
-    SUBCASE("échéance")
+    SUBCASE("sans Suivante, le résultat reste affiché (préréglages : le temps d'analyser)")
     {
-        CHECK(ok(e, a(77s), Tic{}).manche.phase == Phase::RESULTAT);
-        const EtatPartie f = ok(e, a(78s), Tic{});
-        CHECK(f.manche.phase == Phase::REFLEXION);
-        CHECK(f.manche.debut == a(78s));
+        CHECK(prochaineEcheance(e) == std::nullopt);
+        CHECK(ok(e, a(1000s), Tic{}).manche.phase == Phase::RESULTAT);
     }
     refuse(e, a(64s), Annoncer{1, 3}, CodeRefus::PHASE_INTERDITE);
 }
