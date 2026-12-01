@@ -2,6 +2,8 @@
 
 #include <QSettings>
 
+#include <algorithm>
+
 namespace {
 
 QSettings reglages() { return {QSettings::IniFormat, QSettings::UserScope, "RasendeRoboter", "Frontend"}; }
@@ -29,6 +31,27 @@ ModeleParametres::ModeleParametres(const QString& langueParDefaut, QObject* pare
     moinsAnimations_ = s.value(QStringLiteral("moinsAnimations"), false).toBool();
     const QString solveur = s.value(QStringLiteral("solveur")).toString();
     solveur_ = solveurValide(solveur) ? solveur : QStringLiteral("prolog");
+    volumeEffets_ = std::clamp(s.value(QStringLiteral("volumeEffets"), volumeParDefaut).toInt(), 0, 100);
+    sonCoupe_ = s.value(QStringLiteral("sonCoupe"), false).toBool();
+}
+
+void ModeleParametres::setVolumeEffets(int volume)
+{
+    volume = std::clamp(volume, 0, 100);
+    if (volume == volumeEffets_)
+        return;
+    volumeEffets_ = volume;
+    memoriser(QStringLiteral("volumeEffets"), volumeEffets_);
+    emit sonChanged();
+}
+
+void ModeleParametres::setSonCoupe(bool coupe)
+{
+    if (coupe == sonCoupe_)
+        return;
+    sonCoupe_ = coupe;
+    memoriser(QStringLiteral("sonCoupe"), sonCoupe_);
+    emit sonChanged();
 }
 
 void ModeleParametres::setLangue(const QString& langue)
@@ -105,5 +128,10 @@ void ModeleParametres::retablir()
     if (solveur_ != QLatin1String("prolog")) {
         solveur_ = QStringLiteral("prolog");
         emit solveurChanged();
+    }
+    if (volumeEffets_ != volumeParDefaut || sonCoupe_) {
+        volumeEffets_ = volumeParDefaut;
+        sonCoupe_ = false;
+        emit sonChanged();
     }
 }

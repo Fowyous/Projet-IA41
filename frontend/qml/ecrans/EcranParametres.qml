@@ -3,9 +3,9 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-// Paramètres (décisions 36 et 41) : langue, affichage, solveur de l'IA. Chaque choix est appliqué aussitôt
+// Paramètres (décisions 36 et 41) : langue, affichage, son, solveur de l'IA. Chaque choix est appliqué aussitôt
 // (l'écran change sous vos yeux) et mémorisé automatiquement ; « Rétablir » remet les valeurs d'origine.
-// Son, taille du texte et contraste viendront avec leurs fonctions (rien ici ne reste sans effet).
+// Taille du texte et contraste viendront avec leurs fonctions (rien ici ne reste sans effet).
 Item {
     id: ecran
     objectName: "ecranParametres"
@@ -125,6 +125,35 @@ Item {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         color: Theme.encre; opacity: 0.8; font.pixelSize: 14
+                    }
+                }
+
+                // Son (décisions 25 et 27) : bruitages seulement, pas de musique ; coupés, rien n'est joué.
+                CarteReglage {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 100
+                    Layout.alignment: Qt.AlignTop
+                    Layout.row: cartes.deuxColonnes ? 2 : 3
+                    Layout.column: cartes.deuxColonnes ? 1 : 0
+                    titre: qsTr("Son")
+                    description: qsTr("Bruitages de la partie : annonces, coups, réussite. Pas de musique, pour ne pas gêner la réflexion.")
+                    Segments {
+                        objectName: "son"
+                        Layout.fillWidth: true
+                        valeur: ecran.parametres.sonCoupe ? "coupe" : "active"
+                        options: [{cle: "active", texte: qsTr("Activé")}, {cle: "coupe", texte: qsTr("Coupé")}]
+                        onChoisi: (cle) => ecran.parametres.sonCoupe = (cle === "coupe")
+                    }
+                    Sous { text: qsTr("Volume des effets : %1 %").arg(ecran.parametres.volumeEffets); Layout.topMargin: 4 }
+                    Slider {
+                        objectName: "volume"
+                        Layout.fillWidth: true
+                        enabled: !ecran.parametres.sonCoupe
+                        opacity: enabled ? 1 : 0.4
+                        from: 0; to: 100; stepSize: 5
+                        value: ecran.parametres.volumeEffets
+                        Accessible.name: qsTr("Volume des effets")
+                        onMoved: ecran.parametres.volumeEffets = Math.round(value)
                     }
                 }
             }

@@ -117,6 +117,29 @@ private slots:
         QVERIFY(!relu.sombre());
         QCOMPARE(relu.solveur(), QString("prolog"));
     }
+
+    void son()
+    {
+        // Décision 25 : volume des effets et « couper le son » (pas de musique, décision 27 précisée le 01/12).
+        {
+            ModeleParametres m("fr");
+            QCOMPARE(m.volumeEffets(), 70);
+            QVERIFY(!m.sonCoupe());
+            QSignalSpy son(&m, &ModeleParametres::sonChanged);
+            m.setVolumeEffets(40);
+            m.setSonCoupe(true);
+            QCOMPARE(son.count(), 2);
+            m.setVolumeEffets(150); // borné
+            QCOMPARE(m.volumeEffets(), 100);
+            m.setVolumeEffets(40);
+        }
+        ModeleParametres relu("fr");
+        QCOMPARE(relu.volumeEffets(), 40);
+        QVERIFY(relu.sonCoupe());
+        relu.retablir();
+        QCOMPARE(relu.volumeEffets(), 70);
+        QVERIFY(!relu.sonCoupe());
+    }
 };
 
 QTEST_MAIN(TestModeleParametres)

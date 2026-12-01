@@ -1,5 +1,5 @@
 #pragma once
-// Modèle de vue de l'écran Paramètres (décision 41) : langue, thème, animations, solveur.
+// Modèle de vue de l'écran Paramètres (décision 41) : langue, thème, animations, son, solveur.
 // Chaque changement est mémorisé aussitôt (réglages de l'utilisateur) et signalé ; l'application applique la langue.
 
 #include <QObject>
@@ -15,6 +15,8 @@ class ModeleParametres : public QObject {
     Q_PROPERTY(bool sombre READ sombre WRITE setSombre NOTIFY sombreChanged)                    // faux : Calque, vrai : Cyanotype
     Q_PROPERTY(bool moinsAnimations READ moinsAnimations WRITE setMoinsAnimations NOTIFY moinsAnimationsChanged)
     Q_PROPERTY(QString solveur READ solveur WRITE setSolveur NOTIFY solveurChanged)             // "prolog" | "python"
+    Q_PROPERTY(int volumeEffets READ volumeEffets WRITE setVolumeEffets NOTIFY sonChanged)      // 0 à 100
+    Q_PROPERTY(bool sonCoupe READ sonCoupe WRITE setSonCoupe NOTIFY sonChanged)
     Q_PROPERTY(bool solveurBranche READ solveurBranche NOTIFY solveurChanged)                   // faux tant que la jonction n'est pas faite
 
 public:
@@ -29,6 +31,10 @@ public:
     void setMoinsAnimations(bool moins);
     QString solveur() const { return solveur_; }
     void setSolveur(const QString& solveur);
+    int volumeEffets() const { return volumeEffets_; }
+    void setVolumeEffets(int volume);       // borné à 0..100
+    bool sonCoupe() const { return sonCoupe_; }
+    void setSonCoupe(bool coupe);
     bool solveurBranche() const { return solveurBranche_; }
     void setSolveurBranche(bool branche);   // la jonction l'appellera quand le vrai solveur répond
 
@@ -42,6 +48,7 @@ signals:
     void sombreChanged();
     void moinsAnimationsChanged();
     void solveurChanged();
+    void sonChanged();
 
 private:
     QString langueParDefaut_;
@@ -49,5 +56,8 @@ private:
     bool sombre_ = false;
     bool moinsAnimations_ = false;
     QString solveur_ = QStringLiteral("prolog");
+    int volumeEffets_ = volumeParDefaut;
+    bool sonCoupe_ = false;
+    static constexpr int volumeParDefaut = 70;
     bool solveurBranche_ = false;
 };

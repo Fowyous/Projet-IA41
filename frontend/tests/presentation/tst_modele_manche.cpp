@@ -6,6 +6,7 @@
 #include "adaptateurs/fausse_logique/fausse_logique.hpp"
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
 #include "adaptateurs/logique_reelle/logique_reelle.hpp"
+#include "presentation/bruitages.hpp"
 #include "presentation/modele_joueurs.hpp"
 #include "presentation/modele_partie.hpp"
 #include "presentation/modele_robots.hpp"
@@ -341,6 +342,25 @@ private slots:
     void toucheInconnueNonPrise()
     {
         QVERIFY(!p_->toucheAppuyee(Qt::Key_X, "x"));
+    }
+
+    void bruitagesSuiventLaPartie()
+    {
+        // Décision 27 : les bruitages naissent des événements de la partie, un seul son par changement.
+        QStringList joues;
+        Bruitages b(*p_, [&joues](const QString& son) { joues << son; });
+        annonce(Qt::Key_S, "s", "5");
+        annonce(Qt::Key_L, "l", "4");
+        t_ = 61000;
+        p_->actualiser(); // fin du sablier : Bruno (4) démontre
+        touche(Qt::Key_R, "r");
+        touche(Qt::Key_Right, "");
+        p_->abandonner(); // Bruno échoue : Alice démontre
+        touche(Qt::Key_R, "r");
+        touche(Qt::Key_Right, "");
+        touche(Qt::Key_Down, "");
+        touche(Qt::Key_Left, ""); // la solution : réussite
+        QCOMPARE(joues, (QStringList{"annonce", "annonce", "demonstration", "coup", "echec", "coup", "coup", "reussite"}));
     }
 
     void editionTransmiseALaLogique()

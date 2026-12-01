@@ -361,11 +361,41 @@
     </message>
     <message>
         <location filename="../qml/ecrans/EcranParametres.qml" line="138"/>
+        <source>Son</source>
+        <translation>Sound</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="139"/>
+        <source>Bruitages de la partie : annonces, coups, réussite. Pas de musique, pour ne pas gêner la réflexion.</source>
+        <translation>Game sound effects: bids, moves, success. No music, so as not to disturb thinking.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="144"/>
+        <source>Activé</source>
+        <translation>On</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="144"/>
+        <source>Coupé</source>
+        <translation>Off</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="147"/>
+        <source>Volume des effets : %1 %</source>
+        <translation>Effects volume: %1%</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="155"/>
+        <source>Volume des effets</source>
+        <translation>Effects volume</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="167"/>
         <source>Rétablir les valeurs par défaut</source>
         <translation>Restore default values</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="144"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="173"/>
         <source>Retour</source>
         <translation>Back</translation>
     </message>

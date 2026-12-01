@@ -1144,7 +1144,7 @@ private slots:
         QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
         int cartes = 0;
         cartesFermees(ecran_, fautes, cartes);
-        QCOMPARE(cartes, 3);
+        QCOMPARE(cartes, 4); // langue, affichage, solveur, son
         QVERIFY2(fautes.isEmpty(), qPrintable(fautes.join('\n')));
         QQuickItem* retour = trouver(ecran_, "retour");
         QVERIFY(retour);
@@ -1217,6 +1217,9 @@ private slots:
         QVERIFY(parametres_->moinsAnimations());
         QVERIFY(cliquerSur("solveur_python"));
         QCOMPARE(parametres_->solveur(), QString("python"));
+        QVERIFY(cliquerSur("son_coupe"));
+        QVERIFY(parametres_->sonCoupe());
+        QVERIFY(!trouver(ecran_, "volume")->isEnabled()); // son coupé : le volume ne sert à rien
         QVERIFY(cliquerSur("langue_en"));
         QCOMPARE(parametres_->langue(), QString("en"));
         QVERIFY(cliquerSur("retablir"));
@@ -1224,6 +1227,7 @@ private slots:
         QVERIFY(!parametres_->moinsAnimations());
         QCOMPARE(parametres_->solveur(), QString("prolog"));
         QCOMPARE(parametres_->langue(), QString("fr"));
+        QVERIFY(!parametres_->sonCoupe());
     }
 
     void parametresDepuisLAccueilPuisEchap()

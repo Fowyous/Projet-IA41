@@ -9,6 +9,8 @@
 
 #include "adaptateurs/fausse_logique/faux_solveur.hpp"
 #include "adaptateurs/logique_reelle/logique_reelle.hpp"
+#include "app/sons.hpp"
+#include "presentation/bruitages.hpp"
 #include "presentation/langue.hpp"
 #include "presentation/modele_atelier.hpp"
 #include "presentation/modele_parametres.hpp"
@@ -45,6 +47,10 @@ int main(int argc, char* argv[])
     ModelePartie partie(jeu, solveur);
     ModelePreparation preparation;
     ModeleAtelier atelier(jeu, solveur);
+
+    // Bruitages (décision 27) : la partie dit quand, Sons joue au volume des Paramètres.
+    Sons sons(parametres);
+    Bruitages bruitages(partie, [&sons](const QString& son) { sons.jouer(son); });
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

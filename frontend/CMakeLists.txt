@@ -4,7 +4,7 @@ project(RasendeRoboterFrontend LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2 Test LinguistTools)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick QuickControls2 Multimedia Test LinguistTools)
 # Traduction (décision 40) : textes écrits en français, anglais traduit.
 qt_standard_project_setup(REQUIRES 6.8 I18N_SOURCE_LANGUAGE fr I18N_TRANSLATED_LANGUAGES en)
 enable_testing()
@@ -111,6 +111,7 @@ qt_add_qml_module(rr_presentation
         src/presentation/langue.hpp src/presentation/langue.cpp
         src/presentation/modele_joueurs.hpp src/presentation/modele_joueurs.cpp
         src/presentation/modele_preparation.hpp src/presentation/modele_preparation.cpp
+        src/presentation/bruitages.hpp src/presentation/bruitages.cpp
         src/presentation/modele_parametres.hpp src/presentation/modele_parametres.cpp
 )
 target_link_libraries(rr_presentation PUBLIC Qt6::Quick Qt6::QuickControls2 rr_ports)
@@ -147,13 +148,17 @@ rr_ajouter_test(tst_ecrans)
 # Polices de Windows pour la plateforme hors écran : les largeurs de texte mesurées sont les vraies.
 set_property(TEST tst_ecrans APPEND PROPERTY ENVIRONMENT_MODIFICATION "QT_QPA_FONTDIR=set:C:/Windows/Fonts")
 
-qt_add_executable(rasende_roboter src/app/main.cpp)
-target_link_libraries(rasende_roboter PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique rr_logique_reelle)
+qt_add_executable(rasende_roboter src/app/main.cpp src/app/sons.hpp src/app/sons.cpp)
+target_link_libraries(rasende_roboter PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique rr_logique_reelle Qt6::Multimedia)
 set_target_properties(rasende_roboter PROPERTIES WIN32_EXECUTABLE ON)
 # Logo (ressources/icone.svg, rendu par outils/rendre_icone.cpp) : icône de la fenêtre, et de l'exécutable sous
 # Windows (le .rc est écrit avec le chemin absolu de l'icône, que windres ne cherche pas à côté du .rc).
 qt_add_resources(rasende_roboter "icone" PREFIX "/icone" BASE ressources
     FILES ressources/icone-16.png ressources/icone-32.png ressources/icone-48.png ressources/icone-256.png)
+# Bruitages (décision 27, ressources/sons/SOURCES.md).
+qt_add_resources(rasende_roboter "sons" PREFIX "/sons" BASE ressources/sons
+    FILES ressources/sons/annonce.ogg ressources/sons/demonstration.ogg ressources/sons/coup.ogg
+          ressources/sons/echec.ogg ressources/sons/reussite.ogg ressources/sons/fin.ogg)
 if(WIN32)
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rasende_roboter.rc"
         "IDI_ICON1 ICON \"${CMAKE_CURRENT_SOURCE_DIR}/ressources/icone.ico\"\n")
