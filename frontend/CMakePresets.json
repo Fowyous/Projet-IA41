@@ -1,0 +1,40 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "mingw-debug",
+            "displayName": "Qt 6.11.2 MinGW (Debug)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/mingw-debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_PREFIX_PATH": "C:/Qt/6.11.2/mingw_64",
+                "CMAKE_CXX_COMPILER": "C:/Qt/Tools/mingw1310_64/bin/g++.exe",
+                "CMAKE_MAKE_PROGRAM": "C:/Qt/Tools/Ninja/ninja.exe"
+            },
+            "environment": {
+                "PATH": "C:/Qt/6.11.2/mingw_64/bin;C:/Qt/Tools/mingw1310_64/bin;$penv{PATH}"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "mingw-debug",
+            "configurePreset": "mingw-debug",
+            "environment": {
+                "PATH": "C:/Qt/6.11.2/mingw_64/bin;C:/Qt/Tools/mingw1310_64/bin;$penv{PATH}"
+            }
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "mingw-debug",
+            "configurePreset": "mingw-debug",
+            "output": { "outputOnFailure": true },
+            "environment": {
+                "PATH": "C:/Qt/6.11.2/mingw_64/bin;C:/Qt/Tools/mingw1310_64/bin;$penv{PATH}",
+                "QT_QPA_PLATFORM": "offscreen"
+            }
+        }
+    ]
+}
