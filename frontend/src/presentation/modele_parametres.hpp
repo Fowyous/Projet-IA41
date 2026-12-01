@@ -16,6 +16,7 @@ class ModeleParametres : public QObject {
     Q_PROPERTY(bool moinsAnimations READ moinsAnimations WRITE setMoinsAnimations NOTIFY moinsAnimationsChanged)
     Q_PROPERTY(QString solveur READ solveur WRITE setSolveur NOTIFY solveurChanged)             // "prolog" | "python"
     Q_PROPERTY(int volumeEffets READ volumeEffets WRITE setVolumeEffets NOTIFY sonChanged)      // 0 à 100
+    Q_PROPERTY(int volumeMusique READ volumeMusique WRITE setVolumeMusique NOTIFY sonChanged)   // 0 à 100, menus
     Q_PROPERTY(bool sonCoupe READ sonCoupe WRITE setSonCoupe NOTIFY sonChanged)
     Q_PROPERTY(bool solveurBranche READ solveurBranche NOTIFY solveurChanged)                   // faux tant que la jonction n'est pas faite
 
@@ -33,6 +34,8 @@ public:
     void setSolveur(const QString& solveur);
     int volumeEffets() const { return volumeEffets_; }
     void setVolumeEffets(int volume);       // borné à 0..100
+    int volumeMusique() const { return volumeMusique_; }
+    void setVolumeMusique(int volume);      // borné à 0..100
     bool sonCoupe() const { return sonCoupe_; }
     void setSonCoupe(bool coupe);
     bool solveurBranche() const { return solveurBranche_; }
@@ -57,7 +60,9 @@ private:
     bool moinsAnimations_ = false;
     QString solveur_ = QStringLiteral("prolog");
     int volumeEffets_ = volumeParDefaut;
+    int volumeMusique_ = volumeMusiqueParDefaut;
     bool sonCoupe_ = false;
     static constexpr int volumeParDefaut = 70;
+    static constexpr int volumeMusiqueParDefaut = 50; // la musique reste derrière les bruitages
     bool solveurBranche_ = false;
 };

@@ -33,6 +33,17 @@ ModeleParametres::ModeleParametres(const QString& langueParDefaut, QObject* pare
     solveur_ = solveurValide(solveur) ? solveur : QStringLiteral("prolog");
     volumeEffets_ = std::clamp(s.value(QStringLiteral("volumeEffets"), volumeParDefaut).toInt(), 0, 100);
     sonCoupe_ = s.value(QStringLiteral("sonCoupe"), false).toBool();
+    volumeMusique_ = std::clamp(s.value(QStringLiteral("volumeMusique"), volumeMusiqueParDefaut).toInt(), 0, 100);
+}
+
+void ModeleParametres::setVolumeMusique(int volume)
+{
+    volume = std::clamp(volume, 0, 100);
+    if (volume == volumeMusique_)
+        return;
+    volumeMusique_ = volume;
+    memoriser(QStringLiteral("volumeMusique"), volumeMusique_);
+    emit sonChanged();
 }
 
 void ModeleParametres::setVolumeEffets(int volume)
@@ -129,8 +140,9 @@ void ModeleParametres::retablir()
         solveur_ = QStringLiteral("prolog");
         emit solveurChanged();
     }
-    if (volumeEffets_ != volumeParDefaut || sonCoupe_) {
+    if (volumeEffets_ != volumeParDefaut || volumeMusique_ != volumeMusiqueParDefaut || sonCoupe_) {
         volumeEffets_ = volumeParDefaut;
+        volumeMusique_ = volumeMusiqueParDefaut;
         sonCoupe_ = false;
         emit sonChanged();
     }

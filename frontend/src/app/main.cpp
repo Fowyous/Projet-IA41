@@ -48,9 +48,10 @@ int main(int argc, char* argv[])
     ModelePreparation preparation;
     ModeleAtelier atelier(jeu, solveur);
 
-    // Bruitages (décision 27) : la partie dit quand, Sons joue au volume des Paramètres.
+    // Bruitages et musique des menus (décisions 27, 44, 45) : la partie dit quand, Sons joue au volume des Paramètres.
     Sons sons(parametres);
     Bruitages bruitages(partie, [&sons](const QString& son) { sons.jouer(son); });
+    MusiqueDesMenus musique(partie, [&sons](bool joue) { sons.musique(joue); });
 
     QQmlApplicationEngine engine;
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,

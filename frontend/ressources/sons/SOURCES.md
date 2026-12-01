@@ -12,3 +12,10 @@ seuls les six sons utilisés sont gardés, renommés d'après leur rôle. Licenc
 | `echec.ogg` | `error_006.ogg` | le démonstrateur échoue, ou personne ne réussit |
 | `reussite.ogg` | `confirmation_002.ogg` | la manche est gagnée |
 | `fin.ogg` | `maximize_008.ogg` | la partie est finie |
+
+## Musique des menus
+
+`musique-menus.ogg` : **« Dance Field »** de **centurionofwar**, licence **CC0** (domaine public, crédit donné quand
+même), fichier `dance_field_2.ogg` téléchargé le 01/12/2026 depuis https://opengameart.org/content/dance-field.
+Choisie à l'écoute parmi quatre boucles CC0 d'OpenGameArt. Jouée en boucle hors partie (accueil, réglages, règles,
+Atelier, fin de partie), effacée en fondu pendant la partie.

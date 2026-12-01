@@ -42,3 +42,24 @@ void Bruitages::observer()
     if (!son.isEmpty())
         jouer_(son);
 }
+
+MusiqueDesMenus::MusiqueDesMenus(ModelePartie& partie, Interrupteur jouer, QObject* parent)
+    : QObject(parent), partie_(partie), jouer_(std::move(jouer)), joue_(voulue())
+{
+    connect(&partie_, &ModelePartie::etatChanged, this, &MusiqueDesMenus::observer);
+    jouer_(joue_);
+}
+
+bool MusiqueDesMenus::voulue() const
+{
+    const QString phase = partie_.phase(); // vide hors partie
+    return phase.isEmpty() || phase == QLatin1String("fin");
+}
+
+void MusiqueDesMenus::observer()
+{
+    if (voulue() == joue_)
+        return;
+    joue_ = !joue_;
+    jouer_(joue_);
+}

@@ -120,24 +120,31 @@ private slots:
 
     void son()
     {
-        // Décision 25 : volume des effets et « couper le son » (pas de musique, décision 27 précisée le 01/12).
+        // Décision 25 : volume des effets, volume de la musique des menus, et « couper le son » (tout).
         {
             ModeleParametres m("fr");
             QCOMPARE(m.volumeEffets(), 70);
+            QCOMPARE(m.volumeMusique(), 50);
             QVERIFY(!m.sonCoupe());
             QSignalSpy son(&m, &ModeleParametres::sonChanged);
             m.setVolumeEffets(40);
+            m.setVolumeMusique(30);
             m.setSonCoupe(true);
-            QCOMPARE(son.count(), 2);
+            QCOMPARE(son.count(), 3);
             m.setVolumeEffets(150); // borné
             QCOMPARE(m.volumeEffets(), 100);
+            m.setVolumeMusique(-5);
+            QCOMPARE(m.volumeMusique(), 0);
             m.setVolumeEffets(40);
+            m.setVolumeMusique(30);
         }
         ModeleParametres relu("fr");
         QCOMPARE(relu.volumeEffets(), 40);
+        QCOMPARE(relu.volumeMusique(), 30);
         QVERIFY(relu.sonCoupe());
         relu.retablir();
         QCOMPARE(relu.volumeEffets(), 70);
+        QCOMPARE(relu.volumeMusique(), 50);
         QVERIFY(!relu.sonCoupe());
     }
 };

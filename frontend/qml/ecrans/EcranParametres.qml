@@ -128,7 +128,7 @@ Item {
                     }
                 }
 
-                // Son (décisions 25 et 27) : bruitages seulement, pas de musique ; coupés, rien n'est joué.
+                // Son (décisions 25, 27, 45) : bruitages de la partie et musique des menus ; coupé, rien n'est joué.
                 CarteReglage {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 100
@@ -136,7 +136,7 @@ Item {
                     Layout.row: cartes.deuxColonnes ? 2 : 3
                     Layout.column: cartes.deuxColonnes ? 1 : 0
                     titre: qsTr("Son")
-                    description: qsTr("Bruitages de la partie : annonces, coups, réussite. Pas de musique, pour ne pas gêner la réflexion.")
+                    description: qsTr("Une musique accompagne les menus et se tait pendant la partie, pour ne pas gêner la réflexion ; la partie a ses bruitages : annonces, coups, réussite.")
                     Segments {
                         objectName: "son"
                         Layout.fillWidth: true
@@ -154,6 +154,17 @@ Item {
                         value: ecran.parametres.volumeEffets
                         Accessible.name: qsTr("Volume des effets")
                         onMoved: ecran.parametres.volumeEffets = Math.round(value)
+                    }
+                    Sous { text: qsTr("Volume de la musique : %1 %").arg(ecran.parametres.volumeMusique) }
+                    Slider {
+                        objectName: "volumeMusique"
+                        Layout.fillWidth: true
+                        enabled: !ecran.parametres.sonCoupe
+                        opacity: enabled ? 1 : 0.4
+                        from: 0; to: 100; stepSize: 5
+                        value: ecran.parametres.volumeMusique
+                        Accessible.name: qsTr("Volume de la musique")
+                        onMoved: ecran.parametres.volumeMusique = Math.round(value)
                     }
                 }
             }

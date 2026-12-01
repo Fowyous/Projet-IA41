@@ -4,7 +4,7 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
 
 - La **logique du jeu** (C++) est celle du dépôt du groupe, reprise et finalisée (décision 42) ; l'application joue dessus, en 1999 comme en 2013.
 - L'**IA** (solveurs en Prolog et en Python) reste à écrire par l'équipe IA (décisions 8, 29, 35) : en attendant, un **faux solveur** (doublure) la remplace.
-- Le dossier [`docs/`](docs/) garde la trace de tout : [`decisions-frontend.md`](docs/decisions-frontend.md) (les 44 décisions, avec leurs raisons), [`notes-conception.md`](docs/notes-conception.md) (recherches et sources), [`plans/`](docs/plans/) (un plan par tranche, avec son bilan d'exécution) et [`captures/`](docs/captures/) (captures de chaque tranche).
+- Le dossier [`docs/`](docs/) garde la trace de tout : [`decisions-frontend.md`](docs/decisions-frontend.md) (les 45 décisions, avec leurs raisons), [`notes-conception.md`](docs/notes-conception.md) (recherches et sources), [`plans/`](docs/plans/) (un plan par tranche, avec son bilan d'exécution) et [`captures/`](docs/captures/) (captures de chaque tranche).
 
 ---
 
@@ -268,8 +268,8 @@ cmake --build --preset mingw-debug --target update_translations
 - **Une partie complète entre joueurs**, en 1999 ou en 2013, sur les vrais plateaux tirés au hasard : préparation, buzzers, sablier, démonstration, résultat, pause, fin de partie.
 - **L'Atelier :** tirer une position, la modifier (robots, murs, barrières, cibles ; refus expliqués), la référencer et la relire, la bibliothèque (qui garde aussi les plateaux modifiés).
 - **L'équipe et les règles :** les règles 1999 et 2013 en petites animations, les fiches des 5 robots.
-- **Les bruitages** de la partie (annonce, fin du sablier, coup, échec, réussite, fin), sons de Kenney (CC0, voir `frontend/ressources/sons/SOURCES.md`).
-- **Les Paramètres :** langue, thème Calque ou Cyanotype, animations réduites, son (activé ou coupé, volume), choix du solveur (retenu pour la jonction avec l'IA).
+- **La musique des menus** (« Dance Field », CC0), qui se tait pendant la partie, et **les bruitages** de la partie (annonce, fin du sablier, coup, échec, réussite, fin), sons de Kenney (CC0, voir `frontend/ressources/sons/SOURCES.md`).
+- **Les Paramètres :** langue, thème Calque ou Cyanotype, animations réduites, son (activé ou coupé, volume des effets et de la musique), choix du solveur (retenu pour la jonction avec l'IA).
 
 **Ce qui attend l'IA :**
 - le faux solveur ne connaît que les positions de test : sur les vrais plateaux, il répond « pas de solution trouvée ». Une partie contre l'IA se lance, mais l'IA ne trouve rien ;

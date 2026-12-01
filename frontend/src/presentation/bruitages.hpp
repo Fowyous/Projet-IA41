@@ -36,3 +36,22 @@ private:
     Lecteur jouer_;
     Instantane avant_;
 };
+
+// Musique des menus (décision 45, comme dans les jeux de sport) : elle accompagne l'accueil, les réglages, les règles,
+// l'Atelier et la fin de partie, et se tait pendant la partie, pause comprise, pour ne pas gêner la réflexion.
+// Elle dit seulement quand jouer ; l'application lit la boucle et fait les fondus.
+class MusiqueDesMenus : public QObject {
+    Q_OBJECT
+
+public:
+    using Interrupteur = std::function<void(bool joue)>;
+    MusiqueDesMenus(ModelePartie& partie, Interrupteur jouer, QObject* parent = nullptr);
+
+private:
+    bool voulue() const;
+    void observer();
+
+    ModelePartie& partie_;
+    Interrupteur jouer_;
+    bool joue_;
+};

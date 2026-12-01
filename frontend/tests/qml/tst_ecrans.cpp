@@ -1219,7 +1219,8 @@ private slots:
         QCOMPARE(parametres_->solveur(), QString("python"));
         QVERIFY(cliquerSur("son_coupe"));
         QVERIFY(parametres_->sonCoupe());
-        QVERIFY(!trouver(ecran_, "volume")->isEnabled()); // son coupé : le volume ne sert à rien
+        QVERIFY(!trouver(ecran_, "volume")->isEnabled()); // son coupé : les volumes ne servent à rien
+        QVERIFY(!trouver(ecran_, "volumeMusique")->isEnabled());
         QVERIFY(cliquerSur("langue_en"));
         QCOMPARE(parametres_->langue(), QString("en"));
         QVERIFY(cliquerSur("retablir"));

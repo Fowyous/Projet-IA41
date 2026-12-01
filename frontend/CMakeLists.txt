@@ -158,7 +158,8 @@ qt_add_resources(rasende_roboter "icone" PREFIX "/icone" BASE ressources
 # Bruitages (décision 27, ressources/sons/SOURCES.md).
 qt_add_resources(rasende_roboter "sons" PREFIX "/sons" BASE ressources/sons
     FILES ressources/sons/annonce.ogg ressources/sons/demonstration.ogg ressources/sons/coup.ogg
-          ressources/sons/echec.ogg ressources/sons/reussite.ogg ressources/sons/fin.ogg)
+          ressources/sons/echec.ogg ressources/sons/reussite.ogg ressources/sons/fin.ogg
+          ressources/sons/musique-menus.ogg)
 if(WIN32)
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/rasende_roboter.rc"
         "IDI_ICON1 ICON \"${CMAKE_CURRENT_SOURCE_DIR}/ressources/icone.ico\"\n")

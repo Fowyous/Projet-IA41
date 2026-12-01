@@ -363,6 +363,32 @@ private slots:
         QCOMPARE(joues, (QStringList{"annonce", "annonce", "demonstration", "coup", "echec", "coup", "coup", "reussite"}));
     }
 
+    void musiqueSeulementHorsPartie()
+    {
+        // Musique des menus (comme dans les jeux de foot) : elle accompagne l'accueil et les réglages, se tait pendant
+        // la partie (pause comprise), revient à la fin de partie et quand on quitte.
+        p_->quitterPartie();
+        QList<bool> etats;
+        MusiqueDesMenus m(*p_, [&etats](bool joue) { etats << joue; });
+        QCOMPARE(etats, QList<bool>{true}); // dès l'accueil
+        p_->nouvellePartie({"Alice", "Bruno"}, {"S", "L"}, "classique", 1);
+        QCOMPARE(etats, (QList<bool>{true, false}));
+        annonce(Qt::Key_S, "s", "5");
+        p_->mettreEnPause(); // la pause ne la relance pas
+        p_->reprendre(true);
+        t_ = 61000;
+        p_->actualiser();
+        touche(Qt::Key_R, "r");
+        touche(Qt::Key_Right, "");
+        touche(Qt::Key_Down, "");
+        touche(Qt::Key_Left, ""); // la manche gagnée : 1 cible pour gagner
+        p_->mancheSuivante();     // fin de partie
+        QCOMPARE(p_->phase(), QString("fin"));
+        QCOMPARE(etats, (QList<bool>{true, false, true}));
+        p_->quitterPartie();
+        QCOMPARE(etats, (QList<bool>{true, false, true})); // déjà en route : rien de plus
+    }
+
     void editionTransmiseALaLogique()
     {
         LogiqueReelle logique([this] { return t_; }, 3);
