@@ -1,1 +1,24 @@
-frontend/build/
+# Constructions (racine, logique/, frontend/)
+build/
+**/build/
+CMakeUserPresets.json
+
+# Éditeurs et systèmes
+.vscode/
+.idea/
+.vs/
+*.user
+*.swp
+.DS_Store
+Thumbs.db
+
+# Python (ia/python)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Archives et fichiers temporaires
+*.zip
+*.tmp
+*.log

@@ -137,7 +137,7 @@ std::optional<Disposition> reconnaitre(const regles::Plateau& plateau)
 
 std::vector<Disposition> dispositions(const Quarts& quarts)
 {
-    // shortcut: autant de faces dans chaque quart (vrai pour les deux éditions) ; à généraliser sinon
+    // Hypothèse : autant de faces dans chaque quart (vrai pour les deux éditions) ; à généraliser sinon.
     const std::size_t n = quarts[0].size();
     std::vector<Disposition> liste;
     std::array<std::size_t, 4> ordre{0, 1, 2, 3};

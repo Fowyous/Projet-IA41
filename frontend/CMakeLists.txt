@@ -31,15 +31,16 @@ add_library(rr_fausse_logique STATIC
 )
 target_link_libraries(rr_fausse_logique PUBLIC rr_ports)
 
-# La logique du jeu (bibliothèques rr::regles, rr::donnees, rr::partie), construite avec le frontend.
-# shortcut: chemin local vers la copie de travail de la logique ; à remplacer par son dossier dans le dépôt du groupe
-# quand elle y sera versée.
-set(RR_LOGIQUE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../AI 41/logique-jeu/logique" CACHE PATH "Dossier de la logique du jeu")
-if(NOT EXISTS "${RR_LOGIQUE_DIR}/CMakeLists.txt")
-    message(FATAL_ERROR "Logique du jeu introuvable : ${RR_LOGIQUE_DIR} (régler RR_LOGIQUE_DIR)")
+# La logique du jeu (bibliothèques rr::regles, rr::donnees, rr::partie), dans le dossier logique/ du dépôt.
+# Construite depuis la racine du dépôt, elle est déjà là ; construite depuis frontend/ seul, elle est ajoutée ici.
+if(NOT TARGET rr::partie)
+    set(RR_LOGIQUE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../logique" CACHE PATH "Dossier de la logique du jeu")
+    if(NOT EXISTS "${RR_LOGIQUE_DIR}/CMakeLists.txt")
+        message(FATAL_ERROR "Logique du jeu introuvable : ${RR_LOGIQUE_DIR} (régler RR_LOGIQUE_DIR)")
+    endif()
+    set(RR_LOGIQUE_TESTS OFF CACHE BOOL "Les tests de la logique se lancent depuis la racine ou son dossier" FORCE)
+    add_subdirectory("${RR_LOGIQUE_DIR}" logique)
 endif()
-set(RR_LOGIQUE_TESTS OFF CACHE BOOL "Les tests de la logique se lancent depuis son propre dossier" FORCE)
-add_subdirectory("${RR_LOGIQUE_DIR}" logique)
 
 # Couche 4b : adaptateur de la vraie logique (C++ pur, sans Qt)
 add_library(rr_logique_reelle STATIC src/adaptateurs/logique_reelle/logique_reelle.cpp)

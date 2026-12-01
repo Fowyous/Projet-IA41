@@ -1,0 +1,19 @@
+name: Intégration continue
+
+on:
+  push:
+    branches: [main, developpement]
+  pull_request:
+
+jobs:
+  logique:
+    name: Logique (g++, Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurer
+        run: cmake --preset logique
+      - name: Compiler
+        run: cmake --build --preset logique --parallel
+      - name: Tester
+        run: ctest --preset logique

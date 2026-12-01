@@ -1,6 +1,6 @@
 # Finaliser la logique du jeu : brainstorming et décisions à valider
 
-30/11/2026. Travail local (branche `logique/finalisation`, sans push) : le dépôt du groupe n'est touché qu'à la fin. La partie IA (solveurs) est hors champ.
+30/11/2026. Travail mené à part, puis versé dans le dépôt une fois la logique terminée. La partie IA (solveurs) est hors champ.
 
 **But :** une logique complète et testée, branchée sur le frontend Qt, pour qu'il ne reste que l'IA à écrire.
 

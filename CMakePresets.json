@@ -1,0 +1,42 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "windows",
+            "displayName": "Windows : jeu complet (Qt 6.11.2 MinGW, Debug)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/windows",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_PREFIX_PATH": "C:/Qt/6.11.2/mingw_64",
+                "CMAKE_CXX_COMPILER": "C:/Qt/Tools/mingw1310_64/bin/g++.exe",
+                "CMAKE_MAKE_PROGRAM": "C:/Qt/Tools/Ninja/ninja.exe"
+            },
+            "environment": { "PATH": "C:/Qt/6.11.2/mingw_64/bin;C:/Qt/Tools/mingw1310_64/bin;$penv{PATH}" }
+        },
+        {
+            "name": "logique",
+            "displayName": "Logique seule (g++ ou clang, Linux / macOS / WSL)",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build/logique",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "RR_FRONTEND": "OFF" }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "windows",
+            "configurePreset": "windows",
+            "environment": { "PATH": "C:/Qt/6.11.2/mingw_64/bin;C:/Qt/Tools/mingw1310_64/bin;$penv{PATH}" }
+        },
+        { "name": "logique", "configurePreset": "logique" }
+    ],
+    "testPresets": [
+        {
+            "name": "windows",
+            "configurePreset": "windows",
+            "output": { "outputOnFailure": true },
+            "environment": { "PATH": "C:/Qt/6.11.2/mingw_64/bin;C:/Qt/Tools/mingw1310_64/bin;$penv{PATH}" }
+        },
+        { "name": "logique", "configurePreset": "logique", "output": { "outputOnFailure": true } }
+    ]
+}

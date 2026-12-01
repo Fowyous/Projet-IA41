@@ -1,10 +1,10 @@
 # Rasende Roboter — le frontend
 
-Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM). Ce dépôt ne contient que le **frontend** : écrans, dessins, interaction, et la jonction avec le code des autres équipes.
+Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM) : écrans, dessins, interaction, son, et la jonction avec la logique et l'IA. Pour cloner, compiler et lancer le projet entier, voir le [README du dépôt](../README.md).
 
-- La **logique du jeu** (C++) est celle du dépôt du groupe, reprise et finalisée (décision 42) ; l'application joue dessus, en 1999 comme en 2013.
+- La **logique du jeu** (C++, dossier [`logique/`](../logique/)) est reprise et finalisée (décision 42) ; l'application joue dessus, en 1999 comme en 2013.
 - L'**IA** (solveurs en Prolog et en Python) reste à écrire par l'équipe IA (décisions 8, 29, 35) : en attendant, un **faux solveur** (doublure) la remplace.
-- Le dossier [`docs/`](docs/) garde la trace de tout : [`decisions-frontend.md`](docs/decisions-frontend.md) (les 45 décisions, avec leurs raisons), [`notes-conception.md`](docs/notes-conception.md) (recherches et sources), [`plans/`](docs/plans/) (un plan par tranche, avec son bilan d'exécution) et [`captures/`](docs/captures/) (captures de chaque tranche).
+- Le dossier [`docs/frontend/`](../docs/frontend/) garde la trace de tout : [`decisions-frontend.md`](../docs/frontend/decisions-frontend.md) (les 45 décisions, avec leurs raisons), [`notes-conception.md`](../docs/frontend/notes-conception.md) (recherches et sources) et [`captures/`](../docs/frontend/captures/) (captures de chaque tranche).
 
 ---
 
@@ -68,7 +68,7 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
 
 **Reconnaissance sans la couleur :** un robot se reconnaît par sa silhouette, sa lettre et son nom (WCAG 1.4.1).
 
-**Validation :** la planche des silhouettes ([`docs/captures/tranche-5/planche-des-silhouettes.png`](docs/captures/tranche-5/planche-des-silhouettes.png)) a été retouchée une fois, puis validée.
+**Validation :** la planche des silhouettes ([`planche-des-silhouettes.png`](../docs/frontend/captures/tranche-5/planche-des-silhouettes.png)) a été retouchée une fois, puis validée.
 
 ### Le plateau et les cibles (décisions 15, 16, 17, 31, 38)
 
@@ -121,8 +121,8 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
   - pas de trait de crayon, pas de rebond, pas d'inclinaison ;
   - l'œil ne pivote pas en douceur ;
   - le vortex ne tourne pas.
-- **Dans les Paramètres, le son, la taille du texte et le contraste élevé** : ils viendront avec leurs fonctions (aucun réglage ne reste sans effet).
-- **Les cartes de l'analyse** (carte des distances, carte de l'exploration), le **schéma du clavier**, le **plan de démonstration vivant** de l'accueil et les **règles animées**.
+- **Dans les Paramètres, la taille du texte et le contraste élevé** : ils viendront avec leurs fonctions (aucun réglage ne reste sans effet).
+- **Les cartes de l'analyse** (carte des distances, carte de l'exploration), le **schéma du clavier**, le **plan de démonstration vivant** de l'accueil.
 - **Les illustrations** de l'écran Défis, pas encore construit (« L'équipe et les règles » rejoue ses règles sur de petits plans).
 - **L'export du plan en image** et le **mode présentation** de l'Atelier.
 
@@ -132,7 +132,7 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
 
 ### La manière de travailler
 
-- **Concevoir avant de coder.** Chaque choix est discuté, confronté à des références professionnelles ou scientifiques, validé, puis noté avec sa raison dans [`docs/decisions-frontend.md`](docs/decisions-frontend.md).
+- **Concevoir avant de coder.** Chaque choix est discuté, confronté à des références professionnelles ou scientifiques, validé, puis noté avec sa raison dans [`decisions-frontend.md`](../docs/frontend/decisions-frontend.md).
 - **Construire par tranches verticales**, après un « squelette qui marche » (Cockburn), selon les priorités MoSCoW (décision 33).
 - **Tester d'abord (TDD) :** chaque correction commence par un test qui échoue.
 - **Faire relire :** chaque tranche se termine par une revue de toute la branche par un relecteur neuf.
@@ -175,10 +175,10 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
   - faire résoudre par l'IA, avec l'escalier en direct ;
   - la bibliothèque garde la position complète, dans un fichier JSON.
 - **Les Paramètres** (décisions 36 et 41) :
-  - langue (français ou anglais), thème (Calque ou Cyanotype), animations (complètes ou réduites) et solveur (Prolog ou Python) ;
+  - langue (français ou anglais), thème (Calque ou Cyanotype), animations (complètes ou réduites), son (volumes des effets et de la musique) et solveur (Prolog ou Python) ;
   - chaque choix s'applique aussitôt, sans relancer, et il est retenu d'un lancement à l'autre ; « Rétablir les valeurs par défaut » remet tout à zéro ;
   - « Réduites » : les robots sautent au lieu de glisser, et les écrans changent sans glissement ;
-  - aucun réglage sans effet : le son, la taille du texte et le contraste élevé viendront avec leurs fonctions ; l'écran dit que le solveur n'est pas encore branché.
+  - aucun réglage sans effet : la taille du texte et le contraste élevé viendront avec leurs fonctions ; l'écran dit que le solveur n'est pas encore branché.
 
 ### Accessibilité, écrans, langues
 
@@ -220,9 +220,9 @@ Ils sont lancés par `ctest`, et tournent hors écran.
 - **Windows 10 ou 11.**
 - **Qt 6.11.2 pour MinGW 64 bits**, installé dans `C:\Qt\6.11.2\mingw_64` (Qt 6.8 ou plus récent convient), avec les modules Qt Quick, Qt Quick Controls, Qt Quick Shapes et Qt Linguist.
 - **Les outils fournis par l'installateur de Qt** : MinGW 13.1 (`C:\Qt\Tools\mingw1310_64`), CMake (`C:\Qt\Tools\CMake_64`, version 3.21 ou plus) et Ninja (`C:\Qt\Tools\Ninja`).
-- **Le code de la logique** (dossier `logique` du dépôt du groupe). CMake le cherche par défaut dans `../AI 41/logique-jeu/logique` à côté de ce dépôt ; sinon, indiquez son chemin : `cmake --preset mingw-debug -DRR_LOGIQUE_DIR=C:/chemin/vers/logique`. Ce chemin provisoire changera quand les dépôts seront réorganisés.
+- **La logique** est trouvée toute seule dans `../logique` ; rien à installer en plus.
 
-Si votre version de Qt ou votre dossier d'installation est différent (par exemple Qt 6.11.1), **utilisez `lancer.ps1`** (voir plus bas) : il retrouve Qt tout seul. Sinon, adaptez les chemins de [`frontend/CMakePresets.json`](frontend/CMakePresets.json).
+Si votre version de Qt ou votre dossier d'installation est différent (par exemple Qt 6.11.1), **utilisez `lancer.ps1`** (voir plus bas) : il retrouve Qt tout seul. Sinon, adaptez les chemins de [`CMakePresets.json`](CMakePresets.json).
 
 **Un chemin court.** Extraire ou cloner le projet dans un dossier au chemin court (par exemple `C:\rasende-roboter`). Les fichiers intermédiaires générés par Qt allongent beaucoup les chemins, et au-delà de 260 caractères (limite de Windows), la compilation échoue avec « opening dependency file … No such file or directory ».
 
@@ -278,7 +278,7 @@ cmake --build --preset mingw-debug --target update_translations
 
 ### Où en est le travail
 
-Le travail est sur les branches `frontend/squelette`, puis `frontend/tranche-1` à `frontend/tranche-7` : chacune part de la précédente, et la dernière contient tout. La tranche 7 (écran Paramètres, thème Cyanotype) est l'apport d'un camarade, repris puis revu. Aucune n'est encore fusionnée dans `main`. La jonction avec la logique est sur `frontend/jonction-logique`, partie de `frontend/tranche-7`.
+Le frontend a été construit par tranches (squelette, puis tranches 1 à 7, puis jonction avec la logique) ; l'historique git les garde. La tranche 7 (écran Paramètres, thème Cyanotype) est l'apport d'un camarade, repris puis revu.
 
 **Avant de finir le frontend, il reste :**
 - la jonction avec l'IA (l'écran Paramètres dira « Solveur prêt » quand le vrai solveur répond) ;

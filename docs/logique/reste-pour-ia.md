@@ -27,7 +27,7 @@ frontend sont terminées ; ce document dit à l'équipe IA ce qu'elle trouve, et
    solution proposée peut être jugée par `regles::verifier` (le frontend le fera à la jonction).
 3. **Les progrès par profondeur** (escalier de recherche, preuve d'optimalité), la **table des distances**
    (carte des distances), la **distance exacte** depuis une position intermédiaire (analyse d'une manche) : voir
-   « Les besoins du frontend envers l'IA » dans `docs/decisions-frontend.md` du dépôt du frontend.
+   « Les besoins du frontend envers l'IA » dans `docs/frontend/decisions-frontend.md`.
 4. **Les niveaux de l'IA adversaire** (facile, moyen, difficile) et le moment où elle annonce. Le frontend a un
    relais provisoire (`ModeleIA`) : il sera revu avec vous.
 5. **La banque de défis** (positions, longueur et solution optimales) pour l'écran Défis : à produire avec un
@@ -52,8 +52,7 @@ frontend sont terminées ; ce document dit à l'équipe IA ce qu'elle trouve, et
 - **Noms de la couche partie** : `EtatPartie` et `Manche` au lieu de `Jeux` et `Tour` (raison dans
   `brainstorming.md`, section 4).
 
-## Dépôts
+## Où écrire le code de l'IA
 
-Rien n'a été poussé. La logique est sur la branche locale `logique/finalisation`, et la jonction du frontend sur
-`frontend/jonction-logique`. Le frontend trouve la logique par un chemin provisoire (`RR_LOGIQUE_DIR`) ; il
-changera à la réorganisation des dépôts.
+Dans `ia/python/` et `ia/prolog/` (un dossier par solveur, voir `ia/README.md`). Les contributions passent par la
+branche `developpement` et une pull request vers `main` (voir `CONTRIBUTING.md`).
