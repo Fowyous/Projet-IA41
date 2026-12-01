@@ -68,6 +68,7 @@ ApplicationWindow {
             }
             onOuvrirAtelier: pile.push(atelierEcran)
             onOuvrirParametres: pile.push(parametresEcran)
+            onOuvrirRegles: pile.push(reglesEcran)
             onContreIA: {
                 fenetre.preparation.preparerPour(true)
                 pile.push(preparationEcran)
@@ -120,6 +121,11 @@ ApplicationWindow {
             parametres: fenetre.parametres
             onRetour: pile.pop()
         }
+    }
+
+    Component {
+        id: reglesEcran
+        EcranRegles { onRetour: pile.pop() }
     }
 
     Component {

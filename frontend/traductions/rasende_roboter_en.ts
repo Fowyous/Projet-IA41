@@ -25,49 +25,57 @@
     </message>
 </context>
 <context>
+    <name>CarteRegle</name>
+    <message>
+        <location filename="../qml/regles/CarteRegle.qml" line="29"/>
+        <source>NOUVEAU EN 2013</source>
+        <translation>NEW IN 2013</translation>
+    </message>
+</context>
+<context>
     <name>EcranAccueil</name>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="30"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="31"/>
         <source>RASENDE</source>
         <translation>RASENDE</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="34"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="35"/>
         <source>ROBOTER</source>
         <translation>ROBOTER</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="40"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="41"/>
         <source>Entre joueurs</source>
         <translation>Players only</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="45"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="46"/>
         <source>Contre l&apos;IA</source>
         <translation>Against the AI</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="46"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="47"/>
         <source>Défis · bientôt</source>
         <translation>Challenges · soon</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="47"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="48"/>
         <source>Atelier</source>
         <translation>Workshop</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="48"/>
-        <source>L&apos;équipe et les règles · bientôt</source>
-        <translation>The team and the rules · soon</translation>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="49"/>
+        <source>L&apos;équipe et les règles</source>
+        <translation>The team and the rules</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="49"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="50"/>
         <source>Paramètres</source>
         <translation>Settings</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranAccueil.qml" line="50"/>
+        <location filename="../qml/ecrans/EcranAccueil.qml" line="51"/>
         <source>Quitter</source>
         <translation>Quit</translation>
     </message>
@@ -601,6 +609,255 @@
         <location filename="../qml/ecrans/EcranPreparation.qml" line="302"/>
         <source>Lancer la partie</source>
         <translation>Start the game</translation>
+    </message>
+</context>
+<context>
+    <name>EcranRegles</name>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="29"/>
+        <source>L&apos;ÉQUIPE ET LES RÈGLES</source>
+        <translation>THE TEAM AND THE RULES</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="38"/>
+        <source>Règles 1999</source>
+        <translation>1999 rules</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="38"/>
+        <source>Règles 2013</source>
+        <translation>2013 rules</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="39"/>
+        <source>L&apos;équipe</source>
+        <translation>The team</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="68"/>
+        <source>Le robot glisse</source>
+        <translation>The robot slides</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="69"/>
+        <source>Un robot avance tout droit jusqu&apos;au premier obstacle : un mur, un autre robot ou le bord. Il ne s&apos;arrête jamais en route.</source>
+        <translation>A robot moves straight on until the first obstacle: a wall, another robot or the edge. It never stops on the way.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="79"/>
+        <source>Le ricochet</source>
+        <translation>The ricochet</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="80"/>
+        <source>Le robot de la cible doit changer de direction au moins une fois. Y arriver tout droit ne compte pas.</source>
+        <translation>The target&apos;s robot must change direction at least once. Getting there in a straight line does not count.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="92"/>
+        <source>La cible et le vortex</source>
+        <translation>The target and the vortex</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="93"/>
+        <source>Le robot de la couleur de la cible doit s&apos;arrêter dessus. Le vortex, multicolore, accepte n&apos;importe quel robot.</source>
+        <translation>The robot of the target&apos;s colour must stop on it. The multicoloured vortex accepts any robot.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="105"/>
+        <source>Annoncer</source>
+        <translation>Bidding</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="106"/>
+        <source>Chacun cherche en silence. Le premier qui annonce un nombre de coups lance le sablier (60 s en Classique). Jusqu&apos;à la fin du sablier, chacun peut annoncer, et baisser sa propre annonce, jamais la monter.</source>
+        <translation>Everyone searches in silence. The first to bid a number of moves starts the hourglass (60 s in Classic). Until it runs out, anyone may bid, and lower their own bid, never raise it.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="110"/>
+        <source>Démontrer</source>
+        <translation>Demonstrating</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="111"/>
+        <source>La plus petite annonce démontre d&apos;abord, en au plus le nombre annoncé. Échec : les robots reviennent et l&apos;annonce suivante démontre. Personne ne réussit : la cible retourne dans la pile. Réussite : le joueur gagne la cible, et les robots restent où ils sont.</source>
+        <translation>The lowest bid demonstrates first, in at most the number bid. Failure: the robots go back and the next bid demonstrates. Nobody succeeds: the target goes back into the pile. Success: the player wins the target, and the robots stay where they are.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="115"/>
+        <source>Pas de rebond</source>
+        <translation>No bouncing back</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="116"/>
+        <source>Un robot ne peut pas repartir aussitôt d&apos;où il vient, juste après son coup.</source>
+        <translation>A robot cannot go straight back the way it came, right after its move.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="126"/>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="189"/>
+        <source>Égalité d&apos;annonces</source>
+        <translation>Tied bids</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="127"/>
+        <source>À annonces égales, le joueur qui a le moins de cibles démontre d&apos;abord, puis le premier à avoir annoncé.</source>
+        <translation>With equal bids, the player with the fewest targets demonstrates first, then the first to have bid.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="131"/>
+        <source>Fin de partie</source>
+        <translation>End of the game</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="132"/>
+        <source>Le premier à 8, 6 ou 5 cibles gagne, à 2, 3 ou 4 joueurs (toutes les cibles seul ou à 5 et plus). Égalité finale : victoire partagée.</source>
+        <translation>The first to 8, 6 or 5 targets wins, with 2, 3 or 4 players (all the targets alone or with 5 or more). Final tie: shared victory.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="147"/>
+        <source>Les barrières diagonales</source>
+        <translation>The diagonal barriers</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="148"/>
+        <source>Un robot qui entre sur une barrière tourne d&apos;un quart de tour et continue ; le robot de la couleur de la barrière la traverse. Aucun robot ne s&apos;arrête dessus. Tourner ainsi compte comme ricochet.</source>
+        <translation>A robot entering a barrier turns a quarter turn and goes on; the robot of the barrier&apos;s colour passes through it. No robot stops on it. Turning this way counts as a ricochet.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="159"/>
+        <source>Un cinquième robot</source>
+        <translation>A fifth robot</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="160"/>
+        <source>Nadir, le robot noir, rejoint les quatre autres. Au départ, aucun robot n&apos;est posé sur une cible.</source>
+        <translation>Nadir, the black robot, joins the other four. At the start, no robot stands on a target.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="171"/>
+        <source>Exactement le nombre annoncé</source>
+        <translation>Exactly the number bid</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="172"/>
+        <source>On démontre en exactement le nombre de coups annoncé. Arrivé sur la cible trop tôt, on continue, par exemple avec un autre robot, jusqu&apos;au dernier coup.</source>
+        <translation>You demonstrate in exactly the number of moves bid. On the target too early, you go on, for example with another robot, until the last move.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="177"/>
+        <source>Le rebond est permis</source>
+        <translation>Bouncing back is allowed</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="178"/>
+        <source>Un robot peut repartir aussitôt d&apos;où il vient.</source>
+        <translation>A robot may go straight back the way it came.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="190"/>
+        <source>À annonces égales, le premier à avoir annoncé démontre d&apos;abord.</source>
+        <translation>With equal bids, the first to have bid demonstrates first.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="194"/>
+        <source>Comme en 1999</source>
+        <translation>As in 1999</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="195"/>
+        <source>Le robot glisse, le ricochet, la cible et le vortex, le sablier, la démonstration (au plus devient exactement), la fin de partie.</source>
+        <translation>The robot slides, the ricochet, the target and the vortex, the hourglass, the demonstration (at most becomes exactly), the end of the game.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="209"/>
+        <source>Radar</source>
+        <translation>Radar</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="209"/>
+        <source>rouge</source>
+        <translation>red</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="209"/>
+        <source>Corps carré sur quatre roues, grande antenne parabolique.</source>
+        <translation>Square body on four wheels, large dish antenna.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="210"/>
+        <source>Vérin</source>
+        <translation>Vérin</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="210"/>
+        <source>vert</source>
+        <translation>green</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="210"/>
+        <source>Corps allongé entre deux chenilles.</source>
+        <translation>Long body between two tracks.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="211"/>
+        <source>Boussole</source>
+        <translation>Boussole</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="211"/>
+        <source>bleu</source>
+        <translation>blue</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="211"/>
+        <source>Corps rond sur trois roues en triangle.</source>
+        <translation>Round body on three wheels in a triangle.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="212"/>
+        <source>Jauge</source>
+        <translation>Jauge</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="212"/>
+        <source>jaune</source>
+        <translation>yellow</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="212"/>
+        <source>Corps compact, long mât de mesure vers l&apos;avant.</source>
+        <translation>Compact body, long measuring mast to the front.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="213"/>
+        <source>Nadir</source>
+        <translation>Nadir</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="213"/>
+        <source>noir, édition 2013</source>
+        <translation>black, 2013 edition</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="213"/>
+        <source>Corps plat, deux panneaux solaires en ailes : la silhouette la plus différente, pour rester reconnaissable sur fond sombre.</source>
+        <translation>Flat body, two solar panels as wings: the most distinct silhouette, to stay recognisable on a dark background.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="235"/>
+        <source>Une base commune</source>
+        <translation>A common base</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="236"/>
+        <source>Même œil capteur, tourné vers le dernier déplacement ; même trait ; même taille au sol. Le nom commence par la lettre de la couleur, imprimée sur le robot.</source>
+        <translation>Same sensor eye, turned towards the last move; same line; same footprint. The name starts with the letter of the colour (in French), printed on the robot.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ecrans/EcranRegles.qml" line="243"/>
+        <source>Retour</source>
+        <translation>Back</translation>
     </message>
 </context>
 <context>

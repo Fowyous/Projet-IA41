@@ -99,6 +99,9 @@ qt_add_qml_module(rr_presentation
         qml/ecrans/EcranFinPartie.qml
         qml/ecrans/EcranAtelier.qml
         qml/ecrans/Pause.qml
+        qml/ecrans/EcranRegles.qml
+        qml/regles/Scene.qml
+        qml/regles/CarteRegle.qml
     SOURCES
         src/presentation/modele_robots.hpp src/presentation/modele_robots.cpp
         src/presentation/modele_partie.hpp src/presentation/modele_partie.cpp

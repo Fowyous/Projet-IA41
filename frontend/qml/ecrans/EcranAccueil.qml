@@ -11,6 +11,7 @@ Item {
     signal contreIA()
     signal ouvrirAtelier()
     signal ouvrirParametres()
+    signal ouvrirRegles()
     signal quitter()
 
     StackView.onActivated: premier.forceActiveFocus(Qt.TabFocusReason)
@@ -45,7 +46,7 @@ Item {
             Bouton { text: qsTr("Contre l'IA"); Layout.fillWidth: true; onClicked: accueil.contreIA() }
             Bouton { text: qsTr("Défis · bientôt"); enabled: false; Layout.fillWidth: true }
             Bouton { text: qsTr("Atelier"); Layout.fillWidth: true; onClicked: accueil.ouvrirAtelier() }
-            Bouton { text: qsTr("L'équipe et les règles · bientôt"); enabled: false; Layout.fillWidth: true }
+            Bouton { objectName: "boutonRegles"; text: qsTr("L'équipe et les règles"); Layout.fillWidth: true; onClicked: accueil.ouvrirRegles() }
             Bouton { text: qsTr("Paramètres"); Layout.fillWidth: true; onClicked: accueil.ouvrirParametres() }
             Bouton { text: qsTr("Quitter"); Layout.fillWidth: true; onClicked: accueil.quitter() }
         }

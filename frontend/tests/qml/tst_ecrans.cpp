@@ -180,15 +180,17 @@ class TestEcrans : public QObject {
     }
 
     // Tout ce que contient une carte de réglage doit rester à l'intérieur de la carte.
-    static void cartesFermees(QQuickItem* item, QStringList& fautes, int& cartes)
+    static void cartesFermees(QQuickItem* item, QStringList& fautes, int& cartes, const char* classe = "CarteReglage")
     {
-        if (QByteArray(item->metaObject()->className()).startsWith("CarteReglage")) {
+        if (!item->isVisible())
+            return;
+        if (QByteArray(item->metaObject()->className()).startsWith(classe)) {
             ++cartes;
             horsCadre(item, item->mapRectToScene(QRectF(0, 0, item->width(), item->height())), true, fautes);
             return;
         }
         for (QQuickItem* enfant : item->childItems())
-            cartesFermees(enfant, fautes, cartes);
+            cartesFermees(enfant, fautes, cartes, classe);
     }
 
     bool cliquerSur(const char* nom)
@@ -1149,6 +1151,62 @@ private slots:
         QVERIFY(retour->mapToScene(QPointF(0, retour->height())).y() <= taille.height());
     }
 
+    // --- L'équipe et les règles (décision 25) ---
+
+    void reglesRestentDansLaFenetre_data()
+    {
+        QTest::addColumn<QSize>("taille");
+        QTest::addColumn<QString>("langue");
+        for (QSize t : {QSize(800, 600), QSize(1280, 800)})
+            for (const char* l : {"fr", "en"})
+                QTest::addRow("%dx%d, %s", t.width(), t.height(), l) << t << QString(l);
+    }
+
+    void reglesRestentDansLaFenetre()
+    {
+        // Chaque onglet : rien ne sort de la fenêtre, chaque carte garde son contenu, aucun texte n'est coupé.
+        QFETCH(QSize, taille);
+        QFETCH(QString, langue);
+        const auto remettre = qScopeGuard([] { installerTraduction(*QCoreApplication::instance(), "fr"); });
+        QVERIFY(installerTraduction(*QCoreApplication::instance(), langue));
+        fenetre_->resize(taille);
+        ecran_ = charger("EcranRegles", {});
+        QVERIFY(ecran_);
+        const QMap<QString, int> attendues{{"1999", 8}, {"2013", 6}, {"equipe", 6}};
+        for (const QString& onglet : {QString("1999"), QString("2013"), QString("equipe")}) {
+            QVERIFY(cliquerSur(qPrintable("onglet_" + onglet)));
+            QTRY_COMPARE(ecran_->property("onglet").toString(), onglet);
+            QStringList fautes;
+            horsCadre(ecran_, QRectF(0, 0, taille.width(), taille.height()), true, fautes);
+            textesCoupes(ecran_, fautes);
+            int cartes = 0;
+            cartesFermees(ecran_, fautes, cartes, "CarteRegle");
+            QCOMPARE(cartes, attendues.value(onglet));
+            QVERIFY2(fautes.isEmpty(), qPrintable(onglet + " : " + fautes.join('\n')));
+        }
+        QVERIFY(trouver(ecran_, "ficheN"));
+    }
+
+    void reglesDepuisLAccueilPuisEchap()
+    {
+        QQmlApplicationEngine moteur;
+        moteur.setInitialProperties({{"partie", QVariant::fromValue(partie_.get())},
+                                     {"atelier", QVariant::fromValue(atelier_.get())},
+                                     {"preparation", QVariant::fromValue(preparation_.get())},
+                                     {"parametres", QVariant::fromValue(parametres_.get())}});
+        moteur.loadFromModule("RasendeRoboter", "Main");
+        auto* fenetre = qobject_cast<QQuickWindow*>(moteur.rootObjects().first());
+        QVERIFY(fenetre);
+        QVERIFY(QTest::qWaitForWindowExposed(fenetre));
+        QQuickItem* bouton = trouver(fenetre->contentItem(), "boutonRegles");
+        QVERIFY(bouton && bouton->isEnabled());
+        QTest::mouseClick(fenetre, Qt::LeftButton, Qt::NoModifier,
+                          bouton->mapToScene(QPointF(bouton->width() / 2, bouton->height() / 2)).toPoint());
+        QTRY_VERIFY(trouver(fenetre->contentItem(), "ecranRegles"));
+        QTest::keyClick(fenetre, Qt::Key_Escape);
+        QTRY_VERIFY(!trouver(fenetre->contentItem(), "ecranRegles"));
+    }
+
     void parametresChangentLeModele()
     {
         ecran_ = charger("EcranParametres", {{"parametres", QVariant::fromValue(parametres_.get())}});
@@ -1180,7 +1238,7 @@ private slots:
         QVERIFY(fenetre);
         fenetre->requestActivate();
         QVERIFY(QTest::qWaitForWindowExposed(fenetre));
-        for (int i = 0; i < 3; ++i)            // Contre l'IA, Atelier, Paramètres (les boutons grisés sont sautés)
+        for (int i = 0; i < 4; ++i) // Contre l'IA, Atelier, L'équipe et les règles, Paramètres (Défis, grisé, sauté)
             QTest::keyClick(fenetre, Qt::Key_Tab);
         QTest::keyClick(fenetre, Qt::Key_Return);
         QTRY_VERIFY(trouver(fenetre->contentItem(), "ecranParametres"));
@@ -1204,7 +1262,7 @@ private slots:
         QVERIFY(QTest::qWaitForWindowExposed(fenetre));
         QQuickItem* pile = trouver(fenetre->contentItem(), "pile");
         QVERIFY(pile);
-        for (int i = 0; i < 3; ++i)            // jusqu'au bouton Paramètres
+        for (int i = 0; i < 4; ++i)            // jusqu'au bouton Paramètres (L'équipe et les règles avant lui)
             QTest::keyClick(fenetre, Qt::Key_Tab);
         QTest::keyClick(fenetre, Qt::Key_Return);
         QVERIFY(trouver(fenetre->contentItem(), "ecranParametres"));
