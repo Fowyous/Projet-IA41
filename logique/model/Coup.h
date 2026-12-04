@@ -11,6 +11,16 @@
 
 class RegleMouvementsMax; // declaration a la place d'un #include pour eviter les inclusion circulaire. Coup est déja inclus par RegleMouvementsMax
 
+/**
+ * @brief Un mouvement d'une solution : quel pion, dans quelle direction (il glisse jusqu'au premier obstacle).
+ * Une solution peut déplacer plusieurs pions (livrets 1999 et 2013), d'où une suite de mouvements.
+ */
+struct Mouvement {
+    Couleur pion;
+    Directions direction;
+    friend bool operator==(const Mouvement&, const Mouvement&) = default;
+};
+
 class Coup{
     friend class ApplicateurChoixChemin;
     friend class PassePasParMur;
@@ -23,15 +33,19 @@ class Coup{
     std::chrono::seconds temps{0};//une capture de l'horloge quand le joueur a choisit son nombre de mouves
     std::vector<Directions> chemin;
     Pion pion;
+    // Les mouvements du coup de route, dans l'ordre ; avec un seul pion, ce sont (pion, chemin[i]).
+    std::vector<Mouvement> mouvements;
     Type type;
 
     std::vector<Directions> getChemin();
 
     public:
-    int getNbMouves();
+    int getNbMouves() const;
     Type getType() const;
-    Joueur& getJoueur();
+    Joueur& getJoueur() const;
     const Pion& getPion() const;
+    std::chrono::seconds getTemps() const { return temps; }
+    const std::vector<Mouvement>& getMouvements() const { return mouvements; }
     /**
      * @brief Faire un coup ou on choisit le nombre de mouves.
      * 
@@ -49,7 +63,12 @@ class Coup{
      * @param chemin Le chemin prix.(NORD, SUD, EST, OUEST)
      * @param pion Le pion bougé
      */
-    Coup(Joueur& joueur, const std::vector<Directions> chemin, Pion& pion);
+    Coup(Joueur& joueur, const std::vector<Directions> chemin, const Pion& pion);
+    /**
+     * @brief Faire un coup où on bouge un ou plusieurs pions, dans l'ordre des mouvements.
+     * Comme le coup à un seul pion, il est pris tel quel et doit être validé avec le RuleEngine.
+     */
+    Coup(Joueur& joueur, std::vector<Mouvement> mouvements);
     ~Coup() = default; //pas besoin d'un destructeur la destruction du joueur ce fait par la classe Jeux
     Coup(const Coup& o) = default;
     Coup& operator=(const Coup& o) = default;
@@ -64,7 +83,7 @@ class Coup{
      * @param chemin Le chemin prix.(NORD, SUD, EST, OUEST)
      * @param pion Le pion bougé
      */
-    void coupChoixRoute(Joueur& joueur, const std::vector<Directions> chemin, Pion& pion);
+    void coupChoixRoute(Joueur& joueur, const std::vector<Directions> chemin, const Pion& pion);
 
 
 };

@@ -3,7 +3,7 @@
 #include "Cible.h"
 #include <stdexcept>
 
-Pion::Pion(Couleur couleur) : couleur(couleur) {
+Pion::Pion(Couleur c) : couleur(c) {
     if (couleur == Couleur::MULTICOLORE) {
         throw std::invalid_argument("Seule une cible peut être multicolore.");
     }

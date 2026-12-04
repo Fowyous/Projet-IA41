@@ -19,3 +19,4 @@ add_library(rr_model STATIC
 )
 target_include_directories(rr_model PUBLIC .)
 add_library(rr::model ALIAS rr_model)
+rr_avertissements(rr_model)

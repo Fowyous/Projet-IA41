@@ -1,10 +1,21 @@
+#include <stdexcept>
 #include <vector>
 #include "Coup.h"
 #include "Joueur.h"
 #include "Directions.h"
 #include "Type.h"
 
-Coup::Coup(Joueur& joueur, int nbMouves, std::chrono::seconds captureHorloge) : joueur(joueur), nbMouves(nbMouves), type(Type::choixNombreMouves){
+namespace {
+std::vector<Mouvement> mouvementsDe(const std::vector<Directions>& chemin, const Pion& pion){
+    std::vector<Mouvement> resultat;
+    for (Directions direction : chemin){
+        resultat.push_back({pion.getCouleur(), direction});
+    }
+    return resultat;
+}
+}
+
+Coup::Coup(Joueur& j, int n, std::chrono::seconds captureHorloge) : joueur(j), nbMouves(n), type(Type::choixNombreMouves){
     if (captureHorloge.count() < 0 || captureHorloge.count() > 60){
         throw std::logic_error("horloge doit etre entre 0 et 60 secondes");
     }
@@ -12,26 +23,37 @@ Coup::Coup(Joueur& joueur, int nbMouves, std::chrono::seconds captureHorloge) : 
         temps = captureHorloge;
     }
 }
-Coup::Coup(Joueur& joueur, const std::vector<Directions> chemin, Pion& pion) : joueur(joueur), chemin(chemin), pion(pion), type(Type::choixRoute){}
+Coup::Coup(Joueur& j, const std::vector<Directions> c, const Pion& p)
+    : joueur(j), chemin(c), pion(p), mouvements(mouvementsDe(c, p)), type(Type::choixRoute){}
 
-void Coup::coupChoixNbMouves(Joueur& joueur, int nombre){
+Coup::Coup(Joueur& j, std::vector<Mouvement> m) : joueur(j), mouvements(std::move(m)), type(Type::choixRoute){
+    for (const Mouvement& mouvement : mouvements){
+        chemin.push_back(mouvement.direction);
+    }
+    if (!mouvements.empty()){
+        pion = Pion(mouvements.front().pion);
+    }
+}
+
+void Coup::coupChoixNbMouves(Joueur& j, int nombre){
     this->type = Type::choixNombreMouves; 
-    this->joueur = joueur;
+    this->joueur = j;
     this->nbMouves = nombre;
 }
 
-void Coup::coupChoixRoute(Joueur& joueur, std::vector<Directions> chemin, Pion& pion){
+void Coup::coupChoixRoute(Joueur& j, const std::vector<Directions> c, const Pion& p){
     this->type = Type::choixRoute; 
-    this->joueur = joueur;
-    this->chemin = chemin;
-    this->pion = pion;
+    this->joueur = j;
+    this->chemin = c;
+    this->pion = p;
+    this->mouvements = mouvementsDe(c, p);
 }
 
-int Coup::getNbMouves(){
+int Coup::getNbMouves() const{
     return nbMouves;
 }
 
-Joueur& Coup::getJoueur(){
+Joueur& Coup::getJoueur() const{
     return joueur.get();
 }
 

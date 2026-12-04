@@ -6,7 +6,7 @@ Type Tour::getEtat() const{
     return etat;
 }
 
-Tour::Tour(Cible but) :  but(but), etat(Type::choixNombreMouves){}
+Tour::Tour(Cible b) :  but(b), etat(Type::choixNombreMouves){}
 
 void Tour::commencerHorloge(){
     debutTemps = std::chrono::steady_clock::now();

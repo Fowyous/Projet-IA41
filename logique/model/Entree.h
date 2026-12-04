@@ -12,7 +12,7 @@ class Entree{
     Joueur& getJoueurGagnant() const;
     int getNbTour() const { return nbTour; }
     void setJoueurGagnant(Joueur& joueur) { joueurGagnant = joueur; }
-    Entree(int nbTour, Joueur& joueurGagnant) : nbTour(nbTour), joueurGagnant(joueurGagnant){}
+    Entree(int tour, Joueur& gagnant) : nbTour(tour), joueurGagnant(gagnant){}
 };
 
 #endif
