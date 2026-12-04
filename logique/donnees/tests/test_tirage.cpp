@@ -1,4 +1,4 @@
-// Aléa portable (porté de l'ancien moteur, test_alea.cpp) et tirage d'une position (Atelier, nouvelle manche).
+// Aléa portable du modèle (Alea, porté de l'ancien moteur, test_alea.cpp) et tirage d'une position (Atelier, nouvelle manche).
 #include <doctest/doctest.h>
 
 #include <rr/donnees/tirage.hpp>
@@ -9,7 +9,6 @@
 #include <vector>
 
 using namespace rr::donnees;
-using namespace rr::regles;
 
 TEST_CASE("l'aléa retrouve la valeur de référence de mt19937_64 fixée par la norme")
 {
@@ -75,10 +74,11 @@ TEST_CASE("une même graine tire la même position ; des graines différentes, d
 
 TEST_CASE("portabilité : la graine 11 donne la même position avec tous les compilateurs")
 {
-    // Valeur de référence relevée avec MinGW 13.1 (Windows), puis exigée de g++ 15.2 (Linux) et de MSVC.
+    // Valeur de référence relevée avec MinGW 13.1 (Windows), puis exigée de g++ (Linux) et de MSVC. Faces et pions
+    // sont ceux de l'ancien moteur ; la cible diffère car Plateaux::getCibles() range les cibles ligne par ligne.
     Alea a{11};
     CHECK(ecrireNotation(versPosition(tirerPosition(Edition::E1999, a))) ==
-          "1999 | 1B 3A 2A 4A | R:15,7 V:11,2 B:5,12 J:15,5 | cible:J-triangle");
+          "1999 | 1B 3A 2A 4A | R:15,7 V:11,2 B:5,12 J:15,5 | cible:R-hexagone");
 }
 
 TEST_CASE("chaque position tirée est valide et suit les règles de mise en place de son édition")
@@ -97,11 +97,12 @@ TEST_CASE("chaque position tirée est valide et suit les règles de mise en plac
                 if (edition == Edition::E1999)
                     CHECK((f.back() == 'A' || f.back() == 'B'));
             }
-            for (const Pion& pion : p.pions.pions())
+            for (const Coordonnees& pion : p.pions)
                 if (edition == Edition::E2013) // 2013 : sur 4 (ou 5) cases sans symbole de cible (livret)
-                    CHECK_FALSE(p.plateau.cibleEn(pion.position).has_value());
-            for (std::size_t k = 0; k < p.plateau.cibles().size(); ++k)
-                if (p.plateau.cibles()[k] == p.cible)
+                    CHECK_FALSE(p.plateau.getCase(pion.x, pion.y).getCible().has_value());
+            const auto cibles = p.plateau.getCibles();
+            for (std::size_t k = 0; k < cibles.size(); ++k)
+                if (cibles[k] == p.cible)
                     ciblesVues.insert(static_cast<int>(k));
             // la notation de la position tirée se relit et se repose à l'identique
             const auto relue = lireNotation(ecrireNotation(versPosition(p)));

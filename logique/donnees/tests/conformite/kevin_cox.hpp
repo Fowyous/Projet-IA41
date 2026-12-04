@@ -11,10 +11,11 @@
 // siennes, la lecture échoue.
 
 #include <rr/donnees/face.hpp>
-#include <rr/regles/coup.hpp>
-#include <rr/regles/etat.hpp>
-#include <rr/regles/plateau.hpp>
-#include <rr/regles/regles.hpp>
+#include <rr/donnees/notation.hpp>
+
+#include "Coup.h"
+#include "Plateaux.h"
+#include "Regles.h"
 
 #include <array>
 #include <cstdint>
@@ -26,13 +27,15 @@
 
 namespace conformite {
 
+using rr::donnees::Coordonnees;
+
 struct PartieKevinCox {
     std::array<std::uint8_t, 256> murs{};             // index y*16+x ; N=1, E=2, S=4, O=8, des deux côtés
-    rr::regles::Etat pions;                           // notre ordre ; noir garé dans le bloc central → 4 pions
-    rr::regles::Case cible;
-    std::optional<rr::regles::Couleur> pionCible;     // vide : n'importe quel pion (vortex)
-    std::vector<rr::regles::Coup> solution;           // vide si le fichier n'en donne pas
-    std::vector<rr::regles::Case> arrivees;           // case d'arrivée de chaque coup, telle que le fichier la donne
+    std::vector<Coordonnees> pions;                   // ordre de COULEURS_PIONS ; noir garé dans le bloc central → 4
+    Coordonnees cible;
+    std::optional<Couleur> pionCible;                 // vide : n'importe quel pion (vortex)
+    std::vector<Mouvement> solution;                  // vide si le fichier n'en donne pas
+    std::vector<Coordonnees> arrivees;                // case d'arrivée de chaque coup, telle que le fichier la donne
     std::vector<rr::donnees::DiagonaleFace> diagonales; // en cases du plateau
 };
 
@@ -40,22 +43,25 @@ struct PartieKevinCox {
 // direction selon nos règles.
 PartieKevinCox lirePartieKevinCox(std::string_view texte);
 
-// Notre Plateau avec les murs et les barrières de la grille (sans cibles : Kevin Cox ne donne que la case visée).
-rr::regles::Plateau plateauKevinCox(const PartieKevinCox& partie);
+// Notre plateau avec les murs, les barrières et les pions de la partie (sans cibles : Kevin Cox ne donne que la case
+// visée).
+Plateaux plateauKevinCox(const PartieKevinCox& partie);
+
+// Ce plateau avec les pions de la partie (par exemple une de nos dispositions).
+Plateaux avecPions(Plateaux plateau, const PartieKevinCox& partie);
 
 // Murs présents sur un seul des deux plateaux, nommés une fois par la face EST ou SUD de leur case,
-// dans l'ordre des cases (index y*16+x), EST avant SUD.
-std::vector<std::pair<rr::regles::Case, rr::regles::Directions>> differencesDeMurs(const rr::regles::Plateau& a,
-                                                                                   const rr::regles::Plateau& b);
+// dans l'ordre des cases (ligne par ligne), EST avant SUD.
+std::vector<std::pair<Coordonnees, Directions>> differencesDeMurs(const Plateaux& a, const Plateaux& b);
 
 // Contenu d'un fichier de tests/positions/.
 std::string lirePosition(std::string_view relatif);
 
 // Règles de Kevin Cox : ses solutions n'imposent pas le ricochet (simple.txt : 1 coup) et permettent le rebond ;
 // au plus le nombre de coups (il compte des solutions optimales).
-rr::regles::Regles reglesKevinCox();
+Regles reglesKevinCox();
 
 // Lit bgg/24-coups.txt : « couleur direction » par ligne (N, E, S, O), « # » = commentaire.
-std::vector<rr::regles::Coup> coupsBgg(const std::string& texte);
+std::vector<Mouvement> coupsBgg(const std::string& texte);
 
 } // namespace conformite

@@ -90,3 +90,33 @@ portés des tests de la logique précédente, sur `Jeux` et `ExecuteurCoup`) et 
 | `executeurCoups/ApplicateurChoixChemin.cpp` | Déclarait la victoire sans vérifier la cible | Joue chaque mouvement par `Jeux::jouerMouvement()`, qui juge la réussite | Un chemin qui n'atteint pas la cible ne doit pas gagner |
 | `executeurCoups/ApplicateurChoixNbMouves.cpp` | Ajoutait l'annonce seule | Retient l'instant de l'appui et les jetons du joueur ; la première annonce lance le sablier | Départage et sablier (voir `Tour`) |
 | `Verification.h/.cpp` (nouveau) | — | `verifierSolution()` : juge une solution entière hors partie, avec la raison et le mouvement fautif | Pour l'Atelier, les positions publiées et les solveurs ; mêmes règles que `jouerMouvement()` |
+
+## 6. Données du jeu sur le modèle (`logique/donnees/`)
+
+`donnees` n'existait pas dans le code d'origine : elle contient les **16 vraies faces** du plateau (fichiers JSON
+sourcés, `donnees/faces/SOURCES.md`), leur assemblage, la notation d'une position, le tirage, la validation et la
+reconnaissance d'un plateau. Elle s'appuie désormais sur les classes du modèle au lieu d'une seconde modélisation :
+
+| Avant (bibliothèque `regles`) | Maintenant (modèle) | Raison |
+|---|---|---|
+| `Plateau`, `ConstructeurPlateau` | `Plateaux` (bord et bloc central fermés à la construction) | Un seul plateau dans le projet : celui d'Elio et Fowyous |
+| `Cible` avec sa case | `CiblePlacee{x, y, cible}` | La classe `Cible` du modèle ne porte pas sa case |
+| `Etat` (cases des pions) | `std::vector<Coordonnees>` dans l'ordre de `COULEURS_PIONS` ; `plateauDeDepart()` pose les pions | Une position modifiée à la main peut être invalide (pion dans le bloc central) : elle doit pouvoir exister avant d'être validée, ce que `Plateaux::placerPion` refuse |
+| `Alea` de `donnees` | `Alea` du modèle | Même générateur, une seule copie |
+| `verifier()` | `verifierSolution()` (section 5) | Même jugement, sur le modèle |
+
+Changements de comportement, tous testés :
+
+- `validerPosition` refuse un pion hors du plateau (`PION_HORS_PLATEAU`) : une coordonnée n'est plus forcément valide ;
+- deux cibles sur une case ne se représentent pas dans `Plateaux` (une cible par case) : `CIBLES_SUPERPOSEES` est
+  retiré ; c'est à qui construit le plateau depuis une liste (le frontend) de le refuser ;
+- `reconnaitre` assemble les dispositions à la volée au lieu de garder les 6 144 plateaux en mémoire ;
+- tirage : avec la même graine, mêmes faces et mêmes pions qu'avant ; la cible tirée peut différer, car
+  `Plateaux::getCibles()` range les cibles ligne par ligne (référence mise à jour dans `test_tirage.cpp`).
+
+Tests : `donnees/tests/` (52 cas), dont la **conformité aux 23 solutions publiées** (Kevin Cox, Michael Fogleman,
+BoardGameGeek) rejouées case par case avec `Plateaux::deplacer` et jugées par `verifierSolution`, et l'empreinte des
+faces identique à l'ancien moteur. `outils/generer_faces.ps1` produit maintenant des `CiblePlacee`.
+
+Les anciennes bibliothèques `regles` et `partie` ne sont plus construites : tout ce qu'elles faisaient est dans le
+modèle (sections 4 et 5). Elles sont retirées avec la réécriture de l'adaptateur du frontend.

@@ -37,15 +37,15 @@ foreach ($q in 1..4) {
             $forme = Get-Valeur $formes $c.forme "forme" $id
             if ($forme -eq "VORTEX") {
                 if ($null -ne $c.couleur) { throw "Face ${id} : vortex colore" }
-                "Cible::vortex(Case{$($c.x), $($c.y)})"
+                "CiblePlacee{$($c.x), $($c.y), Cible::vortex(false)}"
             } else {
-                "Cible::coloree(Couleur::$(Get-Valeur $couleurs $c.couleur 'couleur' $id), Forme::$forme, Case{$($c.x), $($c.y)})"
+                "CiblePlacee{$($c.x), $($c.y), Cible(Couleur::$(Get-Valeur $couleurs $c.couleur 'couleur' $id), Forme::$forme, false)}"
             }
         }
 
         $diagonales = foreach ($d in $j.diagonales) {
             $pente = switch ($d.sens) { "/" { "MONTANTE" } "\" { "DESCENDANTE" } default { throw "Face ${id} : sens '$($d.sens)'" } }
-            "DiagonaleFace{Case{$($d.x), $($d.y)}, Diagonale{Pente::$pente, Couleur::$(Get-Valeur $couleurs $d.couleur 'couleur' $id)}}"
+            "DiagonaleFace{$($d.x), $($d.y), Diagonale{Pente::$pente, Couleur::$(Get-Valeur $couleurs $d.couleur 'couleur' $id)}}"
         }
 
         $lignesMurs = for ($y = 0; $y -lt 8; $y++) { "             " + (($murs[($y * 8)..($y * 8 + 7)]) -join ", ") + "," }
@@ -66,8 +66,6 @@ $texte = @"
 #include <rr/donnees/face.hpp>
 
 namespace rr::donnees {
-
-using namespace regles;
 
 const std::vector<Face>& facesLivrees()
 {

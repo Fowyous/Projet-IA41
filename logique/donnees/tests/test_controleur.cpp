@@ -6,46 +6,51 @@
 #include <array>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace rr::donnees;
-using namespace rr::regles;
-
 namespace {
 
 using Anomalies = std::vector<std::string>;
+using Place = std::pair<int, int>;
 
 // 17 cases loin du bloc central et loin les unes des autres.
-const std::array<Case, 17> PLACES{
-    Case{1, 1}, Case{3, 1}, Case{5, 1}, Case{10, 1}, Case{12, 1}, Case{14, 1},
-    Case{1, 4}, Case{3, 4}, Case{5, 4}, Case{10, 4}, Case{12, 4}, Case{14, 4},
-    Case{1, 12}, Case{3, 12}, Case{5, 12}, Case{10, 12}, Case{12, 12},
-};
+const std::array<Place, 17> PLACES{{
+    {1, 1}, {3, 1}, {5, 1}, {10, 1}, {12, 1}, {14, 1},
+    {1, 4}, {3, 4}, {5, 4}, {10, 4}, {12, 4}, {14, 4},
+    {1, 12}, {3, 12}, {5, 12}, {10, 12}, {12, 12},
+}};
+
+CiblePlacee en(Place p, Cible c)
+{
+    return CiblePlacee{p.first, p.second, c};
+}
 
 // Les 16 symboles (couleur × forme, dans cet ordre), puis le vortex : un par place.
-std::vector<Cible> ciblesConformes()
+std::vector<CiblePlacee> ciblesConformes()
 {
-    std::vector<Cible> cibles;
+    std::vector<CiblePlacee> cibles;
     std::size_t i = 0;
     for (const Couleur c : {Couleur::ROUGE, Couleur::VERT, Couleur::BLEU, Couleur::JAUNE})
         for (const Forme f : {Forme::CERCLE, Forme::TRIANGLE, Forme::CARRE, Forme::HEXAGONE})
-            cibles.push_back(Cible::coloree(c, f, PLACES[i++]));
-    cibles.push_back(Cible::vortex(PLACES[16]));
+            cibles.push_back(en(PLACES[i++], Cible(c, f, false)));
+    cibles.push_back(en(PLACES[16], Cible::vortex(false)));
     return cibles;
 }
 
 // Chaque cible reçoit un coin en L (murs N et E), sauf celle de la case sansMur.
-Plateau plateauAvec(const std::vector<Cible>& cibles, std::optional<Case> sansMur = std::nullopt)
+Plateaux plateauAvec(const std::vector<CiblePlacee>& cibles, std::optional<Place> sansMur = std::nullopt)
 {
-    ConstructeurPlateau c;
-    for (const Cible& cible : cibles) {
-        if (cible.position() != sansMur) {
-            c.ajouterMur(cible.position(), Directions::NORD);
-            c.ajouterMur(cible.position(), Directions::EST);
+    Plateaux p;
+    for (const CiblePlacee& c : cibles) {
+        if (Place{c.x, c.y} != sansMur) {
+            p.ajouterMur(c.x, c.y, NORD);
+            p.ajouterMur(c.x, c.y, EST);
         }
-        c.ajouterCible(cible);
+        p.placerCible(c.x, c.y, c.cible);
     }
-    return c.construire();
+    return p;
 }
 
 } // namespace
@@ -66,13 +71,13 @@ TEST_CASE("chaque plateau abîmé donne exactement son anomalie")
     SUBCASE("un symbole en double")
     {
         auto cibles = ciblesConformes();
-        cibles[1] = Cible::coloree(Couleur::ROUGE, Forme::CERCLE, PLACES[1]); // à la place du ROUGE TRIANGLE
+        cibles[1] = en(PLACES[1], Cible(Couleur::ROUGE, Forme::CERCLE, false)); // à la place du ROUGE TRIANGLE
         CHECK(controler(plateauAvec(cibles)) == Anomalies{"symbole ROUGE CERCLE présent 2 fois"});
     }
     SUBCASE("deux vortex")
     {
         auto cibles = ciblesConformes();
-        cibles[0] = Cible::vortex(PLACES[0]);
+        cibles[0] = en(PLACES[0], Cible::vortex(false));
         CHECK(controler(plateauAvec(cibles)) == Anomalies{"2 vortex au lieu de 1"});
     }
     SUBCASE("une cible hors d'un coin en L")
@@ -83,24 +88,19 @@ TEST_CASE("chaque plateau abîmé donne exactement son anomalie")
     SUBCASE("une cible dans le bloc central")
     {
         auto cibles = ciblesConformes();
-        cibles[16] = Cible::vortex(Case{7, 7});
+        cibles[16] = CiblePlacee{7, 7, Cible::vortex(false)};
         CHECK(controler(plateauAvec(cibles)) == Anomalies{"cible VORTEX en (7,7) : dans le bloc central"});
     }
 }
 
 TEST_CASE("une diagonale sur une cible ou dans le bloc central est une anomalie")
 {
-    ConstructeurPlateau c;
-    for (const Cible& cible : ciblesConformes()) {
-        c.ajouterMur(cible.position(), Directions::NORD);
-        c.ajouterMur(cible.position(), Directions::EST);
-        c.ajouterCible(cible);
-    }
-    c.ajouterDiagonale(Case{2, 2}, Diagonale{Pente::MONTANTE, Couleur::BLEU}); // permise
-    CHECK(controler(c.construire()) == Anomalies{});
+    Plateaux p = plateauAvec(ciblesConformes());
+    p.ajouterDiagonale(2, 2, Diagonale{Pente::MONTANTE, Couleur::BLEU}); // permise
+    CHECK(controler(p) == Anomalies{});
 
-    c.ajouterDiagonale(PLACES[0], Diagonale{Pente::MONTANTE, Couleur::BLEU});
-    c.ajouterDiagonale(Case{8, 7}, Diagonale{Pente::DESCENDANTE, Couleur::VERT});
-    CHECK(controler(c.construire()) == Anomalies{"diagonale en (1,1) : sur la cible ROUGE CERCLE",
+    p.ajouterDiagonale(1, 1, Diagonale{Pente::MONTANTE, Couleur::BLEU});
+    p.ajouterDiagonale(8, 7, Diagonale{Pente::DESCENDANTE, Couleur::VERT});
+    CHECK(controler(p) == Anomalies{"diagonale en (1,1) : sur la cible ROUGE CERCLE",
                                                  "diagonale en (8,7) : dans le bloc central"});
 }

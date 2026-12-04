@@ -10,7 +10,6 @@
 #include <string>
 
 using namespace rr::donnees;
-using namespace rr::regles;
 
 namespace {
 
@@ -19,11 +18,12 @@ std::string noms(const Disposition& d)
     return d.faces[0] + " " + d.faces[1] + " " + d.faces[2] + " " + d.faces[3];
 }
 
-int nbDiagonales(const Plateau& p)
+int nbDiagonales(const Plateaux& p)
 {
     int n = 0;
-    for (int i = 0; i < Case::TAILLE * Case::TAILLE; ++i)
-        n += p.diagonale(Case::depuisIndex(i)).has_value() ? 1 : 0;
+    for (int y = 0; y < Plateaux::TAILLE; ++y)
+        for (int x = 0; x < Plateaux::TAILLE; ++x)
+            n += p.getCase(x, y).getDiagonale().has_value() ? 1 : 0;
     return n;
 }
 

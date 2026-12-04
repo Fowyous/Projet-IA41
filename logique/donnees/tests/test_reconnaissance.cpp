@@ -4,38 +4,39 @@
 
 #include <rr/donnees/assembleur.hpp>
 
+#include <algorithm>
 #include <set>
 #include <string>
 
 using namespace rr::donnees;
-using namespace rr::regles;
-
 namespace {
 
 // Le même plateau, sans ses cibles : seulement les murs et les barrières.
-Plateau sansCibles(const Plateau& p)
+Plateaux sansCibles(const Plateaux& p)
 {
-    ConstructeurPlateau c;
-    for (int i = 0; i < Case::TAILLE * Case::TAILLE; ++i) {
-        const Case ici = Case::depuisIndex(i);
-        for (const Directions d : {Directions::NORD, Directions::EST, Directions::SUD, Directions::OUEST})
-            if (p.aMur(ici, d))
-                c.ajouterMur(ici, d);
-        if (const auto diag = p.diagonale(ici))
-            c.ajouterDiagonale(ici, *diag);
-    }
-    return c.construire();
+    Plateaux r;
+    for (int y = 0; y < Plateaux::TAILLE; ++y)
+        for (int x = 0; x < Plateaux::TAILLE; ++x) {
+            const Case& ici = p.getCase(x, y);
+            for (const Directions d : TOUTES_LES_DIRECTIONS)
+                if (ici.aMur(d))
+                    r.ajouterMur(x, y, d);
+            if (const auto diag = ici.getDiagonale())
+                r.ajouterDiagonale(x, y, *diag);
+        }
+    return r;
 }
 
-std::string signature(const Plateau& p)
+std::string signature(const Plateaux& p)
 {
     std::string s;
-    for (int i = 0; i < Case::TAILLE * Case::TAILLE; ++i) {
-        const Case c = Case::depuisIndex(i);
-        s += static_cast<char>(p.murs(c));
-        const auto d = p.diagonale(c);
-        s += d ? static_cast<char>(1 + static_cast<int>(d->pente) * 8 + static_cast<int>(d->couleur)) : '\0';
-    }
+    for (int y = 0; y < Plateaux::TAILLE; ++y)
+        for (int x = 0; x < Plateaux::TAILLE; ++x) {
+            const Case& c = p.getCase(x, y);
+            s += static_cast<char>(c.getMurs());
+            const auto d = c.getDiagonale();
+            s += d ? static_cast<char>(1 + static_cast<int>(d->pente) * 8 + static_cast<int>(d->couleur)) : '\0';
+        }
     return s;
 }
 
@@ -57,7 +58,7 @@ TEST_CASE("reconnaitre retrouve les faces et les cibles d'un plateau donné sans
         std::array<Face, 4> f;
         for (std::size_t i = 0; i < 4; ++i)
             f[i] = *std::ranges::find(facesLivrees(), faces[i], &Face::id);
-        const Plateau complet = assembler(f);
+        const Plateaux complet = assembler(f);
         const auto trouvee = reconnaitre(sansCibles(complet));
         REQUIRE(trouvee.has_value());
         CHECK(trouvee->faces == faces);
@@ -67,8 +68,8 @@ TEST_CASE("reconnaitre retrouve les faces et les cibles d'un plateau donné sans
 
 TEST_CASE("un plateau qui n'est fait d'aucune de nos faces n'est pas reconnu")
 {
-    ConstructeurPlateau c;
-    c.ajouterMur(Case{3, 3}, Directions::EST);
-    CHECK_FALSE(reconnaitre(c.construire()).has_value());
-    CHECK_FALSE(reconnaitre(ConstructeurPlateau{}.construire()).has_value());
+    Plateaux p;
+    p.ajouterMur(3, 3, EST);
+    CHECK_FALSE(reconnaitre(p).has_value());
+    CHECK_FALSE(reconnaitre(Plateaux()).has_value());
 }

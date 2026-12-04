@@ -1,21 +1,14 @@
 #include "conformite/kevin_cox.hpp"
 
-#include <rr/regles/deplacement.hpp>
-
 #include <charconv>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <utility>
 
 namespace conformite {
 
 namespace {
-
-using rr::regles::Case;
-using rr::regles::Couleur;
-using rr::regles::Directions;
-
-constexpr Directions DIRECTIONS[] = {Directions::NORD, Directions::EST, Directions::SUD, Directions::OUEST};
 
 // Pions de Kevin Cox (robot.rs) : 0 noir, 1 rouge, 2 vert, 3 jaune, 4 bleu.
 constexpr std::array<Couleur, 5> COULEUR_KC{Couleur::NOIR, Couleur::ROUGE, Couleur::VERT, Couleur::JAUNE, Couleur::BLEU};
@@ -83,13 +76,18 @@ int entier(std::string_view mot, int ligne)
     return n;
 }
 
-Case caseDe(std::string_view x, std::string_view y, int ligne)
+Coordonnees caseDe(std::string_view x, std::string_view y, int ligne)
 {
     const int cx = entier(x, ligne);
     const int cy = entier(y, ligne);
-    if (!Case::estValide(cx, cy))
+    if (!Plateaux::estDansPlateau(cx, cy))
         echouer(ligne, "case hors de 0 à 15");
-    return Case{cx, cy};
+    return Coordonnees{cx, cy};
+}
+
+std::size_t index(int x, int y)
+{
+    return static_cast<std::size_t>(y * Plateaux::TAILLE + x);
 }
 
 void attendre(Lignes& lignes, std::string_view attendue)
@@ -99,26 +97,28 @@ void attendre(Lignes& lignes, std::string_view attendue)
         echouer(n, "« " + std::string{attendue} + " » attendue");
 }
 
-void poser(std::array<std::uint8_t, 256>& murs, Case c, Directions d)
+// Pose le mur de la case (x,y) et son vis-à-vis. Seuls NORD et OUEST sont lus : la voisine existe si x, y > 0.
+void poser(std::array<std::uint8_t, 256>& murs, int x, int y, Directions d)
 {
-    murs[static_cast<std::size_t>(c.index())] |= static_cast<std::uint8_t>(1u << static_cast<unsigned>(d));
-    if (const auto v = c.voisine(d))
-        murs[static_cast<std::size_t>(v->index())] |=
-            static_cast<std::uint8_t>(1u << static_cast<unsigned>(rr::regles::opposee(d)));
+    murs[index(x, y)] |= static_cast<std::uint8_t>(1u << static_cast<unsigned>(d));
+    const int vx = d == OUEST ? x - 1 : x;
+    const int vy = d == NORD ? y - 1 : y;
+    if (vx >= 0 && vy >= 0)
+        murs[index(vx, vy)] |= static_cast<std::uint8_t>(1u << static_cast<unsigned>(opposee(d)));
 }
 
-bool aMur(const std::array<std::uint8_t, 256>& murs, Case c, Directions d)
+bool aMur(const std::array<std::uint8_t, 256>& murs, int x, int y, Directions d)
 {
-    return (murs[static_cast<std::size_t>(c.index())] & (1u << static_cast<unsigned>(d))) != 0;
+    return (murs[index(x, y)] & (1u << static_cast<unsigned>(d))) != 0;
 }
 
 // Notre ordre : rouge, vert, bleu, jaune, puis noir s'il n'est pas garé dans le bloc central.
-rr::regles::Etat notreOrdre(const std::array<Case, 5>& k)
+std::vector<Coordonnees> notreOrdre(const std::array<Coordonnees, 5>& k)
 {
-    std::vector<Case> pions{k[1], k[2], k[4], k[3]};
-    if (!rr::regles::Plateau::estBlocCentral(k[0]))
+    std::vector<Coordonnees> pions{k[1], k[2], k[4], k[3]};
+    if (!Plateaux::estBlocCentral(k[0].x, k[0].y))
         pions.push_back(k[0]);
-    return rr::regles::Etat{pions};
+    return pions;
 }
 
 } // namespace
@@ -129,12 +129,12 @@ PartieKevinCox lirePartieKevinCox(std::string_view texte)
 
     attendre(lignes, "board 16 16");
     std::array<std::uint8_t, 256> murs{};
-    for (int y = 0; y < Case::TAILLE; ++y) {
+    for (int y = 0; y < Plateaux::TAILLE; ++y) {
         const int n = lignes.numero();
         const auto lettres = mots(lignes.prendre());
-        if (lettres.size() != static_cast<std::size_t>(Case::TAILLE))
+        if (lettres.size() != static_cast<std::size_t>(Plateaux::TAILLE))
             echouer(n, "16 cases attendues");
-        for (int x = 0; x < Case::TAILLE; ++x) {
+        for (int x = 0; x < Plateaux::TAILLE; ++x) {
             const auto l = lettres[static_cast<std::size_t>(x)];
             const bool b = l == "B" || l == "b";
             const bool nord = b || l == "N" || l == "n";
@@ -142,9 +142,9 @@ PartieKevinCox lirePartieKevinCox(std::string_view texte)
             if (!nord && !ouest && l != "C" && l != "c")
                 echouer(n, "case inconnue « " + std::string{l} + " »");
             if (nord)
-                poser(murs, Case{x, y}, Directions::NORD);
+                poser(murs, x, y, NORD);
             if (ouest)
-                poser(murs, Case{x, y}, Directions::OUEST);
+                poser(murs, x, y, OUEST);
         }
     }
 
@@ -160,17 +160,17 @@ PartieKevinCox lirePartieKevinCox(std::string_view texte)
             const auto b = mots(lignes.prendre());
             if (b.size() != 4)
                 echouer(nb, "« x y / c » attendu");
-            const Case c = caseDe(b[0], b[1], nb);
+            const Coordonnees c = caseDe(b[0], b[1], nb);
             const int pion = entier(b[3], nb);
             if ((b[2] != "/" && b[2] != "\\") || pion < 0 || pion > 4)
                 echouer(nb, "barrière inconnue");
-            const auto pente = b[2] == "/" ? rr::regles::Pente::MONTANTE : rr::regles::Pente::DESCENDANTE;
-            diagonales.push_back({c, rr::regles::Diagonale{pente, COULEUR_KC[static_cast<std::size_t>(pion)]}});
+            const auto pente = b[2] == "/" ? Pente::MONTANTE : Pente::DESCENDANTE;
+            diagonales.push_back({c.x, c.y, Diagonale{pente, COULEUR_KC[static_cast<std::size_t>(pion)]}});
         }
     }
 
     attendre(lignes, "robots 5");
-    std::array<Case, 5> kc{Case{0, 0}, Case{0, 0}, Case{0, 0}, Case{0, 0}, Case{0, 0}};
+    std::array<Coordonnees, 5> kc{};
     for (auto& c : kc) {
         const int n = lignes.numero();
         const auto xy = mots(lignes.prendre());
@@ -183,14 +183,14 @@ PartieKevinCox lirePartieKevinCox(std::string_view texte)
     const auto cible = mots(lignes.prendre());
     if (cible.size() != 5 || cible[0] != "target" || cible[1] != "0")
         echouer(nCible, "« target 0 x y r » attendu");
-    const Case caseCible = caseDe(cible[2], cible[3], nCible);
+    const Coordonnees caseCible = caseDe(cible[2], cible[3], nCible);
     const int r = entier(cible[4], nCible);
     if (r < -1 || r > 4)
         echouer(nCible, "pion inconnu");
     const std::optional<Couleur> pionCible = r < 0 ? std::nullopt : std::optional{COULEUR_KC[static_cast<std::size_t>(r)]};
 
     PartieKevinCox partie{murs, notreOrdre(kc), caseCible, pionCible, {}, {}, diagonales};
-    const rr::regles::Plateau plateau = plateauKevinCox(partie);
+    Plateaux plateau = plateauKevinCox(partie);
 
     while (!lignes.fini() && lignes.voir().empty())
         lignes.prendre();
@@ -200,61 +200,67 @@ PartieKevinCox lirePartieKevinCox(std::string_view texte)
         if (entete.size() != 2 || entete[0] != "solution")
             echouer(nSol, "« solution n » attendu");
         const int nombre = entier(entete[1], nSol);
-        auto positions = kc;
         for (int i = 0; i < nombre; ++i) {
             const int n = lignes.numero();
             const auto m = mots(lignes.prendre());
             if (m.size() != 4 || m[0] != "move")
                 echouer(n, "« move r x y » attendu");
             const int pion = entier(m[1], n);
-            const Case arrivee = caseDe(m[2], m[3], n);
+            const Coordonnees arrivee = caseDe(m[2], m[3], n);
             if (pion < 0 || pion > 4)
                 echouer(n, "pion inconnu");
-            if (pion == 0 && rr::regles::Plateau::estBlocCentral(kc[0]))
+            if (pion == 0 && Plateaux::estBlocCentral(kc[0].x, kc[0].y))
                 echouer(n, "le pion noir est garé dans le bloc central");
-            Case& depart = positions[static_cast<std::size_t>(pion)];
             const Couleur couleur = COULEUR_KC[static_cast<std::size_t>(pion)];
             // la direction est celle que nos règles font finir sur la case donnée
             std::optional<Directions> d;
-            const rr::regles::Etat etat = notreOrdre(positions);
-            for (const Directions essai : DIRECTIONS)
-                if (arrivee != depart && rr::regles::arrivee(plateau, etat, couleur, essai) == arrivee) {
+            for (const Directions essai : TOUTES_LES_DIRECTIONS) {
+                const auto trajet = plateau.trajet(Pion(couleur), essai);
+                if (!trajet.empty() && trajet.back().arriveeX == arrivee.x && trajet.back().arriveeY == arrivee.y) {
                     d = essai;
                     break;
                 }
+            }
             if (!d)
                 echouer(n, "solution, coup " + std::to_string(i + 1) + " : aucune direction n'y mène");
-            partie.solution.push_back(rr::regles::Coup{couleur, *d});
+            plateau.deplacer(Pion(couleur), *d);
+            partie.solution.push_back(Mouvement{couleur, *d});
             partie.arrivees.push_back(arrivee);
-            depart = arrivee;
         }
     }
     return partie;
 }
 
-rr::regles::Plateau plateauKevinCox(const PartieKevinCox& partie)
+Plateaux avecPions(Plateaux plateau, const PartieKevinCox& partie)
 {
-    rr::regles::ConstructeurPlateau constructeur;
-    for (int i = 0; i < Case::TAILLE * Case::TAILLE; ++i) {
-        const Case c = Case::depuisIndex(i);
-        for (const Directions d : DIRECTIONS)
-            if (aMur(partie.murs, c, d))
-                constructeur.ajouterMur(c, d);
-    }
-    for (const rr::donnees::DiagonaleFace& d : partie.diagonales)
-        constructeur.ajouterDiagonale(d.position, d.diagonale);
-    return constructeur.construire();
+    for (std::size_t i = 0; i < partie.pions.size(); ++i)
+        if (!plateau.placerPion(partie.pions[i].x, partie.pions[i].y, Pion(COULEURS_PIONS[i])))
+            throw std::runtime_error("pion impossible à poser en (" + std::to_string(partie.pions[i].x) + "," +
+                                     std::to_string(partie.pions[i].y) + ")");
+    return plateau;
 }
 
-std::vector<std::pair<Case, Directions>> differencesDeMurs(const rr::regles::Plateau& a, const rr::regles::Plateau& b)
+Plateaux plateauKevinCox(const PartieKevinCox& partie)
 {
-    std::vector<std::pair<Case, Directions>> differences;
-    for (int i = 0; i < Case::TAILLE * Case::TAILLE; ++i) {
-        const Case c = Case::depuisIndex(i);
-        for (const Directions d : {Directions::EST, Directions::SUD})
-            if (a.aMur(c, d) != b.aMur(c, d))
-                differences.emplace_back(c, d);
-    }
+    Plateaux plateau;
+    for (int y = 0; y < Plateaux::TAILLE; ++y)
+        for (int x = 0; x < Plateaux::TAILLE; ++x)
+            for (const Directions d : TOUTES_LES_DIRECTIONS)
+                if (aMur(partie.murs, x, y, d))
+                    plateau.ajouterMur(x, y, d);
+    for (const rr::donnees::DiagonaleFace& d : partie.diagonales)
+        plateau.ajouterDiagonale(d.x, d.y, d.diagonale);
+    return avecPions(std::move(plateau), partie);
+}
+
+std::vector<std::pair<Coordonnees, Directions>> differencesDeMurs(const Plateaux& a, const Plateaux& b)
+{
+    std::vector<std::pair<Coordonnees, Directions>> differences;
+    for (int y = 0; y < Plateaux::TAILLE; ++y)
+        for (int x = 0; x < Plateaux::TAILLE; ++x)
+            for (const Directions d : {EST, SUD})
+                if (a.getCase(x, y).aMur(d) != b.getCase(x, y).aMur(d))
+                    differences.emplace_back(Coordonnees{x, y}, d);
     return differences;
 }
 
@@ -269,18 +275,18 @@ std::string lirePosition(std::string_view relatif)
     return contenu.str();
 }
 
-rr::regles::Regles reglesKevinCox()
+Regles reglesKevinCox()
 {
-    rr::regles::Regles r = rr::regles::Regles::pourEdition(rr::regles::Edition::E2013);
+    Regles r = Regles::pourEdition(Edition::E2013);
     r.ricochetObligatoire = false;
     r.rebondAutorise = true;
     r.coupsExacts = false;
     return r;
 }
 
-std::vector<rr::regles::Coup> coupsBgg(const std::string& texte)
+std::vector<Mouvement> coupsBgg(const std::string& texte)
 {
-    std::vector<rr::regles::Coup> coups;
+    std::vector<Mouvement> coups;
     std::istringstream lignes{texte};
     std::string ligne;
     while (std::getline(lignes, ligne)) {
@@ -297,10 +303,10 @@ std::vector<rr::regles::Coup> coupsBgg(const std::string& texte)
                           : couleur == "bleu" ? Couleur::BLEU
                           : couleur == "jaune" ? Couleur::JAUNE
                                               : throw std::runtime_error("couleur inconnue : " + ligne);
-        const Directions d = direction == "N"   ? Directions::NORD
-                             : direction == "E" ? Directions::EST
-                             : direction == "S" ? Directions::SUD
-                             : direction == "O" ? Directions::OUEST
+        const Directions d = direction == "N"   ? NORD
+                             : direction == "E" ? EST
+                             : direction == "S" ? SUD
+                             : direction == "O" ? OUEST
                                                 : throw std::runtime_error("direction inconnue : " + ligne);
         coups.push_back({c, d});
     }

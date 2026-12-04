@@ -8,7 +8,6 @@
 #include <vector>
 
 using namespace rr::donnees;
-using namespace rr::regles;
 
 namespace {
 
@@ -76,10 +75,10 @@ TEST_CASE("contenu lu d'un fichier : face 1A (cibles et un mur)")
 {
     const Face f = face("1A"); // copie : GCC 13 croirait à tort la référence liée au texte temporaire
     REQUIRE(f.cibles.size() == 4);
-    CHECK(f.cibles[0] == Cible::coloree(Couleur::ROUGE, Forme::CERCLE, Case{4, 1}));
-    CHECK(f.cibles[3] == Cible::coloree(Couleur::BLEU, Forme::CARRE, Case{3, 6}));
-    CHECK(f.aMur(1, 0, Directions::EST)); // premier mur du fichier : « cotes: E, x: 1, y: 0 »
-    CHECK(f.aMur(2, 0, Directions::OUEST));
+    CHECK(f.cibles[0] == CiblePlacee{4, 1, Cible(Couleur::ROUGE, Forme::CERCLE, false)});
+    CHECK(f.cibles[3] == CiblePlacee{3, 6, Cible(Couleur::BLEU, Forme::CARRE, false)});
+    CHECK(f.aMur(1, 0, EST)); // premier mur du fichier : « cotes: E, x: 1, y: 0 »
+    CHECK(f.aMur(2, 0, OUEST));
     CHECK(f.diagonales.empty());
 }
 
@@ -89,9 +88,9 @@ TEST_CASE("barrières diagonales : seulement sur les faces D, lues avec couleur 
         CHECK((f.id.back() == 'D') == !f.diagonales.empty());
     const Face d = face("1D");
     REQUIRE(d.diagonales.size() >= 2);
-    CHECK(d.diagonales[0].position == Case{4, 1});
+    CHECK((d.diagonales[0].x == 4 && d.diagonales[0].y == 1));
     CHECK(d.diagonales[0].diagonale == Diagonale{Pente::MONTANTE, Couleur::VERT});
-    CHECK(d.diagonales[1].position == Case{5, 7});
+    CHECK((d.diagonales[1].x == 5 && d.diagonales[1].y == 7));
     CHECK(d.diagonales[1].diagonale == Diagonale{Pente::DESCENDANTE, Couleur::JAUNE});
 }
 
@@ -99,16 +98,16 @@ TEST_CASE("cohérence interne de chaque face : coordonnées locales de 0 à 7, m
 {
     for (const Face& f : facesLivrees()) {
         CAPTURE(f.id);
-        for (const Cible& c : f.cibles) {
-            CHECK(c.position().x() < Face::TAILLE);
-            CHECK(c.position().y() < Face::TAILLE);
+        for (const CiblePlacee& c : f.cibles) {
+            CHECK(c.x < Face::TAILLE);
+            CHECK(c.y < Face::TAILLE);
         }
         for (int y = 0; y < Face::TAILLE; ++y)
             for (int x = 0; x < Face::TAILLE; ++x) {
                 if (x + 1 < Face::TAILLE)
-                    CHECK(f.aMur(x, y, Directions::EST) == f.aMur(x + 1, y, Directions::OUEST));
+                    CHECK(f.aMur(x, y, EST) == f.aMur(x + 1, y, OUEST));
                 if (y + 1 < Face::TAILLE)
-                    CHECK(f.aMur(x, y, Directions::SUD) == f.aMur(x, y + 1, Directions::NORD));
+                    CHECK(f.aMur(x, y, SUD) == f.aMur(x, y + 1, NORD));
             }
     }
 }
