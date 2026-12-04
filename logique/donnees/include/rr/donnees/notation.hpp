@@ -25,15 +25,15 @@ struct Coordonnees {
 
 // Un symbole de cible, sans sa case : celle-ci se lit sur le plateau assemblé. Vortex : MULTICOLORE, VORTEX.
 struct Symbole {
-    Couleur couleur;
-    Forme forme;
+    ::Couleur couleur;
+    ::Forme forme;
     friend bool operator==(const Symbole&, const Symbole&) = default;
 };
 
 // Ce qu'il faut pour poser un tour. pions[i] est la case du pion COULEURS_PIONS[i]. La notation ne vérifie ni que
 // les faces s'assemblent, ni que les pions sont sur des cases permises : voir poser() et validerPosition().
 struct Position {
-    Edition edition;
+    ::Edition edition;
     std::array<std::string, 4> faces;
     std::vector<Coordonnees> pions;
     Symbole cible;
@@ -46,11 +46,11 @@ std::variant<Position, ErreurDonnees> lireNotation(std::string_view texte);
 // Une position posée : plateau assemblé avec les faces livrées (sans pion), cible retrouvée sur ce plateau.
 // Les pions restent à part tant que la position n'est pas validée : plateauDeDepart() les pose.
 struct PositionPosee {
-    Regles regles;
+    ::Regles regles;
     std::array<std::string, 4> faces;
-    Plateaux plateau;
+    ::Plateaux plateau;
     std::vector<Coordonnees> pions; // ordre de COULEURS_PIONS
-    CiblePlacee cible;
+    ::CiblePlacee cible;
     friend bool operator==(const PositionPosee&, const PositionPosee&) = default;
 };
 
@@ -60,6 +60,6 @@ std::variant<PositionPosee, ErreurDonnees> poser(const Position& position);
 
 // Le plateau de la position, pions posés, prêt pour Jeux::setPlateau.
 // Précondition : validerPosition(position) est vide (vérifié par assert en Debug).
-Plateaux plateauDeDepart(const PositionPosee& position);
+::Plateaux plateauDeDepart(const PositionPosee& position);
 
 } // namespace rr::donnees

@@ -131,14 +131,15 @@ g++ (Linux), MinGW et MSVC.
 
 ## Architecture
 
-**La logique** (`logique/`) est pure : aucune entrée-sortie, aucune horloge lue. Chaque action d'une partie est
-datée par l'appelant, ce qui rend les parties reproductibles et testables. Trois couches, chacune ne dépendant que de
-la précédente :
+**La logique** (`logique/`) est le modèle du jeu écrit par Elio et Fowyous, corrigé et complété (chaque changement
+est justifié dans [`docs/logique/journal-des-modifications.md`](docs/logique/journal-des-modifications.md)). Le temps
+passe par une `Horloge` remplaçable, ce qui rend les parties reproductibles et testables. Deux bibliothèques :
 
-1. `rr::regles` : plateau, robots, coups, glissades et déviations, jugement d'une solution (`RuleEngine`).
+1. `rr::model` : `Plateaux` (glissades et déviations), `Jeux` et `Tour` (déroulement complet : réflexion, sablier,
+   démonstration, résultat, fin, pause), `Coup` passé à `ExecuteurCoup`, qui le fait juger par le `RuleEngine` et ses
+   règles avant de l'appliquer ; `verifierSolution` juge une solution entière.
 2. `rr::donnees` : les 16 faces sourcées, l'assemblage des quarts, la notation d'une position, le tirage et la
    validation.
-3. `rr::partie` : le déroulement d'une partie (réflexion, sablier, démonstration, résultat, fin, pause).
 
 **L'application** (`frontend/`) suit une architecture *ports et adaptateurs* : les écrans QML n'affichent que ce que
 leur donnent des modèles de vue C++, qui ne parlent qu'à deux interfaces, `PortJeu` (la logique) et `PortSolveur`

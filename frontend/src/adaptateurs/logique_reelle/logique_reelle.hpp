@@ -1,19 +1,21 @@
 #pragma once
-// Adaptateur de la vraie logique (jonction, décision 32) : le port Jeu au-dessus des bibliothèques de la logique,
-// rr::regles (déplacements, jugement), rr::donnees (faces, tirage, notation, validation) et rr::partie
-// (déroulement). C++ pur, sans Qt. Il remplace la doublure FausseLogique ; le solveur (IA) reste à part.
+// Adaptateur de la vraie logique (jonction, décision 32) : le port Jeu au-dessus du modèle du jeu (logique/model :
+// Plateaux, Jeux, Tour, ExecuteurCoup et ses règles) et de rr::donnees (faces, tirage, notation, validation).
+// C++ pur, sans Qt. Il remplace la doublure FausseLogique ; le solveur (IA) reste à part.
 //
 // Hors partie (Atelier, essais), les pions se déplacent librement : seul un coup nul est refusé, et la cible est
-// atteinte quand la logique juge valides les coups joués depuis le départ. En partie, tout passe par rr::partie::appliquer,
-// daté par l'horloge (millisecondes depuis le début de la partie).
+// atteinte quand la logique juge valides les coups joués depuis le départ. En partie, chaque annonce et chaque
+// mouvement passe par ExecuteurCoup (ses règles décident), daté par l'horloge (millisecondes depuis le début de la
+// partie, pauses retirées).
+//
+// Le modèle déclare ses classes hors de tout espace de noms (Couleur, Case, Cible…), comme le frontend dans rr : elles
+// restent cachées dans le .cpp (Impl), pour que « using namespace rr » ne devienne jamais ambigu.
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
-
-#include <rr/donnees/tirage.hpp>
-#include <rr/partie/partie.hpp>
 
 #include "ports/port_jeu.hpp"
 
@@ -29,6 +31,10 @@ public:
     LogiqueReelle(EtatPartie depart, std::vector<Cible> cibles, Horloge horloge = horlogeSysteme(),
                   std::uint64_t graine = 1);
 
+    ~LogiqueReelle() override;
+    LogiqueReelle(LogiqueReelle&&) noexcept;
+    LogiqueReelle& operator=(LogiqueReelle&&) noexcept;
+
     EtatPartie etat() const override;
     std::optional<Deplacement> deplacer(Coup coup) override;
     bool cibleAtteinte() const override;
@@ -37,7 +43,7 @@ public:
 
     void nouvellePartie(const Reglages& reglages) override;
     EtatManche manche() const override;
-    std::int64_t maintenantMs() const override { return horloge_(); }
+    std::int64_t maintenantMs() const override;
     RefusAnnonce annoncer(int joueur, int coups, std::int64_t instantMs) override;
     void actualiser() override;
     void abandonnerDemonstration() override;
@@ -53,27 +59,8 @@ public:
     std::vector<Deplacement> simulerDepuis(const EtatPartie& depart, const std::vector<Coup>& coups) const override;
 
 private:
-    // Applique une action à la partie en cours, datée par l'horloge (jamais avant le dernier instant).
-    partie::Resultat jouer(const partie::Action& action, std::optional<std::int64_t> auPlusTot = std::nullopt);
-
-    Horloge horloge_;
-    std::uint64_t graine_;
-    donnees::Alea alea_;
-
-    bool departImpose_ = false;
-    std::vector<Cible> ciblesImposees_;
-
-    // Hors partie : le bac à sable.
-    EtatPartie depart_;
-    EtatPartie etat_;
-    std::vector<regles::Coup> coupsBac_; // coups joués depuis le départ, jugés par la logique
-    bool atteinte_ = false;
-
-    // En partie.
-    std::optional<partie::EtatPartie> partie_;
-    Plateau plateauPartie_;          // tel que le frontend l'a donné ou le dessine
-    std::int64_t origine_ = 0;       // instant de l'horloge au début de la partie
-    std::uint64_t parties_ = 0;      // une graine différente par partie
+    struct Impl;
+    std::unique_ptr<Impl> impl_; // adresse stable : l'horloge de la partie s'y réfère
 };
 
 } // namespace rr

@@ -120,3 +120,26 @@ faces identique à l'ancien moteur. `outils/generer_faces.ps1` produit maintenan
 
 Les anciennes bibliothèques `regles` et `partie` ne sont plus construites : tout ce qu'elles faisaient est dans le
 modèle (sections 4 et 5). Elles sont retirées avec la réécriture de l'adaptateur du frontend.
+
+## 7. Le frontend joue sur le modèle
+
+L'adaptateur `frontend/src/adaptateurs/logique_reelle/` (le port `PortJeu` du frontend) est réécrit sur `Jeux`,
+`ExecuteurCoup` et `donnees`. Les écrans et le port ne changent pas : les 13 suites de tests du frontend passent,
+dont les tests de contrat qui jouent les mêmes parties sur la doublure puis sur la vraie logique.
+
+- **En partie**, chaque annonce et chaque mouvement devient un `Coup` exécuté par `ExecuteurCoup` : ce sont les
+  règles du modèle qui acceptent ou refusent (le code de la règle violée devient la raison affichée). Le temps du
+  frontend devient celui de la partie par l'`Horloge` du modèle (pauses retirées).
+- **Hors partie** (Atelier, essais), un mouvement se joue sur un `Plateaux`, et la cible est atteinte quand
+  `verifierSolution` juge valides les mouvements joués depuis le départ.
+- Le modèle déclare ses classes hors de tout espace de noms (`Couleur`, `Case`, `Cible`…), comme le frontend dans
+  `rr` : l'adaptateur les cache dans son `.cpp` (`Impl`), et `donnees` les écrit `::Couleur`, `::Plateaux`…, pour que
+  les deux vocabulaires ne se confondent jamais.
+- Deux cibles sur une même case (Atelier) sont refusées par l'adaptateur, qui voit la liste du frontend (voir
+  section 6).
+- Un appui de buzzer daté après l'horloge fait avancer le temps de la partie jusqu'à lui, comme le faisait
+  l'adaptateur précédent : sinon l'annonce serait ramenée à « maintenant » et perdrait sa priorité au départage.
+
+**Retirées :** les bibliothèques `logique/regles` et `logique/partie`, qui doublaient le modèle. Leurs tests ont été
+portés sur le modèle (`logique/tests/`, dont `test_types.cpp` pour les cases, cibles, directions, règles par édition
+et la mise en place d'une partie). Elles restent consultables dans l'historique git.

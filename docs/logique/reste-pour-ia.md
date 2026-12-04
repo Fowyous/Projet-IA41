@@ -5,14 +5,16 @@ frontend sont terminées ; ce document dit à l'équipe IA ce qu'elle trouve, et
 
 ## Ce qui est prêt
 
-- **Les règles** (`logique/regles`, C++20, sans dépendance) : plateau, pions, coups, glissade et déviation par les
-  barrières de 2013 (`trajet`), coups possibles d'une position (`coupsPossibles`, rebond selon l'édition), jugement
-  d'une solution (`verifier` → `Verdict` : VALIDE, COUP_NUL, REBOND_INTERDIT, CIBLE_NON_ATTEINTE, SANS_RICOCHET,
-  COUPS_EN_TROP). Options par édition dans `Regles` (ricochet obligatoire, rebond, « exactement N » en 2013).
+- **Le modèle** (`logique/model`, C++20, sans dépendance) : plateau (`Plateaux`), pions, glissade et déviation par
+  les barrières de 2013 (`Plateaux::trajet`), arrivées possibles d'un pion (`destinationsPossibles`), jugement d'une
+  solution (`verifierSolution` → `Verdict` : VALIDE, COUP_NUL, REBOND_INTERDIT, PION_INCONNU, CIBLE_NON_ATTEINTE,
+  SANS_RICOCHET, COUPS_EN_TROP). Options par édition dans `Regles` (ricochet obligatoire, rebond, « exactement N »
+  en 2013).
 - **Les données** (`logique/donnees`) : les 16 faces sourcées (`faces/*.json`, lisibles depuis Prolog ou Python),
   l'assemblage d'un plateau, la **notation** d'une position (exemple :
-  `1999 | 1B 3A 2A 4A | R:15,7 V:11,2 B:5,12 J:15,5 | cible:J-triangle`), le tirage reproductible et la validation.
-- **Le déroulement d'une partie** (`logique/partie`) : annonces, sablier, démonstrations, résultat, pause, fin.
+  `1999 | 1B 3A 2A 4A | R:15,7 V:11,2 B:5,12 J:15,5 | cible:R-hexagone`), le tirage reproductible et la validation.
+- **Le déroulement d'une partie** (`Jeux`, `Tour`, `ExecuteurCoup` du modèle) : annonces, sablier, démonstrations,
+  résultat, pause, fin.
 - **Les références de conformité** : 23 solutions publiées (Kevin Cox et Fogleman, BoardGameGeek) jugées VALIDE au
   nombre de coups publié (`donnees/tests/positions/`). Elles servent aussi de jeu d'essai pour un solveur.
 - **Le frontend** joue sur cette logique (1999 et 2013). Son solveur est encore une doublure qui ne connaît que des
@@ -24,7 +26,7 @@ frontend sont terminées ; ce document dit à l'équipe IA ce qu'elle trouve, et
    standard avec le frontend (décision 7 du frontend, format à fixer avec nous) : `solve`, `progress`,
    `solution`, `stop`, `version`. Un solveur se teste seul dans un terminal.
 2. **La position d'entrée** : la notation ci-dessus plus les faces JSON suffisent à reconstruire le plateau. Une
-   solution proposée peut être jugée par `regles::verifier` (le frontend le fera à la jonction).
+   solution proposée peut être jugée par `verifierSolution` (le frontend le fera à la jonction).
 3. **Les progrès par profondeur** (escalier de recherche, preuve d'optimalité), la **table des distances**
    (carte des distances), la **distance exacte** depuis une position intermédiaire (analyse d'une manche) : voir
    « Les besoins du frontend envers l'IA » dans `docs/frontend/decisions-frontend.md`.

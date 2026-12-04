@@ -20,7 +20,7 @@ namespace rr::donnees {
 struct DiagonaleFace {
     int x;
     int y;
-    Diagonale diagonale;
+    ::Diagonale diagonale;
     friend bool operator==(const DiagonaleFace&, const DiagonaleFace&) = default;
 };
 
@@ -28,13 +28,13 @@ struct Face {
     static constexpr int TAILLE = 8;
 
     std::string id;                    // « 1A » à « 4D » : quart (1 à 4) puis côté (A à D)
-    std::vector<Edition> editions;     // A et B : 1999 ; C et D : 2013 (les A et B y servent aussi)
-    Couleur marque = Couleur::ROUGE;   // couleur du quart : 4 marques différentes par plateau
+    std::vector<::Edition> editions;     // A et B : 1999 ; C et D : 2013 (les A et B y servent aussi)
+    ::Couleur marque = ::Couleur::ROUGE;   // couleur du quart : 4 marques différentes par plateau
     std::array<std::uint8_t, TAILLE * TAILLE> murs{}; // index y*8+x ; NORD=1, EST=2, SUD=4, OUEST=8
-    std::vector<CiblePlacee> cibles;   // dans l'ordre du fichier, positions locales, aucune n'est le but
+    std::vector<::CiblePlacee> cibles;   // dans l'ordre du fichier, positions locales, aucune n'est le but
     std::vector<DiagonaleFace> diagonales; // faces D seulement
 
-    bool aMur(int x, int y, Directions d) const;
+    bool aMur(int x, int y, ::Directions d) const;
 
     friend bool operator==(const Face&, const Face&) = default;
 };

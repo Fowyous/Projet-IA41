@@ -15,22 +15,22 @@
 namespace rr::donnees {
 
 // La face sert-elle dans cette édition ? Les faces A et B servent aux deux éditions, C et D seulement en 2013.
-bool sertEn(const Face& face, Edition edition);
+bool sertEn(const Face& face, ::Edition edition);
 
 // Contrôle de frontière : ce qui empêche d'assembler ces 4 faces, ou rien si elles sont assemblables.
 std::optional<ErreurDonnees> erreurAssemblage(const std::array<Face, 4>& faces);
 
 // Plateau sans pion, avec les cibles des faces (aucune n'est le but).
 // Précondition : erreurAssemblage(faces) est vide (vérifié par assert en Debug).
-Plateaux assembler(const std::array<Face, 4>& faces);
+::Plateaux assembler(const std::array<Face, 4>& faces);
 
 // Les faces d'une édition, par quart : quarts[i] = les faces du quart i+1 (A, B en 1999 ; A à D en 2013).
 using Quarts = std::array<std::vector<Face>, 4>;
-Quarts quartsDe(Edition edition);
+Quarts quartsDe(::Edition edition);
 
 struct Disposition {
     std::array<std::string, 4> faces; // noms des faces, dans l'ordre des places
-    Plateaux plateau;
+    ::Plateaux plateau;
 };
 
 // Toutes les dispositions : 4! façons de placer les quarts × n^4 choix de faces (384 en 1999, 6 144 en 2013).
@@ -41,6 +41,6 @@ std::vector<Disposition> dispositions(const Quarts& quarts);
 // La disposition (faces et plateau complet, cibles comprises) dont ce plateau a les murs et les barrières ; rien
 // s'il n'est fait d'aucune de nos faces. Les cibles et les pions du plateau donné sont ignorés. Les 6 144
 // dispositions ont toutes des murs différents (test_reconnaissance.cpp), donc la réponse est unique.
-std::optional<Disposition> reconnaitre(const Plateaux& plateau);
+std::optional<Disposition> reconnaitre(const ::Plateaux& plateau);
 
 } // namespace rr::donnees

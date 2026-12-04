@@ -12,6 +12,6 @@
 namespace rr::donnees {
 
 // Une anomalie = un texte ; aucune → liste vide.
-std::vector<std::string> controler(const Plateaux& plateau);
+std::vector<std::string> controler(const ::Plateaux& plateau);
 
 } // namespace rr::donnees

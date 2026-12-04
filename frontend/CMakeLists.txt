@@ -31,9 +31,9 @@ add_library(rr_fausse_logique STATIC
 )
 target_link_libraries(rr_fausse_logique PUBLIC rr_ports)
 
-# La logique du jeu (bibliothèques rr::regles, rr::donnees, rr::partie), dans le dossier logique/ du dépôt.
+# La logique du jeu (modèle rr::model et données rr::donnees), dans le dossier logique/ du dépôt.
 # Construite depuis la racine du dépôt, elle est déjà là ; construite depuis frontend/ seul, elle est ajoutée ici.
-if(NOT TARGET rr::partie)
+if(NOT TARGET rr::donnees)
     set(RR_LOGIQUE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../logique" CACHE PATH "Dossier de la logique du jeu")
     if(NOT EXISTS "${RR_LOGIQUE_DIR}/CMakeLists.txt")
         message(FATAL_ERROR "Logique du jeu introuvable : ${RR_LOGIQUE_DIR} (régler RR_LOGIQUE_DIR)")
@@ -44,7 +44,7 @@ endif()
 
 # Couche 4b : adaptateur de la vraie logique (C++ pur, sans Qt)
 add_library(rr_logique_reelle STATIC src/adaptateurs/logique_reelle/logique_reelle.cpp)
-target_link_libraries(rr_logique_reelle PUBLIC rr_ports rr::partie)
+target_link_libraries(rr_logique_reelle PUBLIC rr_ports PRIVATE rr::donnees)
 
 # Tests de contrat : chacun s'exécute sur la doublure puis sur la vraie logique.
 qt_add_executable(tst_port_jeu tests/contrat/tst_port_jeu.cpp)
