@@ -8,6 +8,7 @@
 #include "Pion.h"
 #include <chrono>
 #include <functional>
+#include <optional>
 
 class RegleMouvementsMax; // declaration a la place d'un #include pour eviter les inclusion circulaire. Coup est déja inclus par RegleMouvementsMax
 
@@ -36,6 +37,8 @@ class Coup{
     // Les mouvements du coup de route, dans l'ordre ; avec un seul pion, ce sont (pion, chemin[i]).
     std::vector<Mouvement> mouvements;
     Type type;
+    // Instant de l'annonce dans le temps de la partie (appui sur le buzzer) ; vide : l'instant où elle est appliquée.
+    std::optional<std::chrono::milliseconds> instant;
 
     std::vector<Directions> getChemin();
 
@@ -46,6 +49,8 @@ class Coup{
     const Pion& getPion() const;
     std::chrono::seconds getTemps() const { return temps; }
     const std::vector<Mouvement>& getMouvements() const { return mouvements; }
+    const std::optional<std::chrono::milliseconds>& getInstant() const { return instant; }
+    void setInstant(std::chrono::milliseconds t) { instant = t; }
     /**
      * @brief Faire un coup ou on choisit le nombre de mouves.
      * 

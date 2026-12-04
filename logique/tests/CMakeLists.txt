@@ -4,6 +4,10 @@ add_executable(test_model
     test_defauts.cpp
     test_surete.cpp
     test_plateaux.cpp
+    test_reflexion.cpp
+    test_demonstration.cpp
+    test_fin_pause.cpp
+    test_verification.cpp
 )
 target_link_libraries(test_model PRIVATE rr::model rr::doctest)
 add_test(NAME model COMMAND test_model)

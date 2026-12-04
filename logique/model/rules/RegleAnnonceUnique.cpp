@@ -11,5 +11,8 @@ bool RegleAnnonceUnique::estApplicable(Jeux& jeux, Coup& coup) {
 
 bool RegleAnnonceUnique::validate(Jeux& jeux, Coup& coup) {
     Tour& tour = jeux.getCeTour();
-    return !tour.contientJoueur(coup.getJoueur());
+    if (!tour.contientJoueur(coup.getJoueur())) {
+        return true;
+    }
+    return coup.getNbMouves() < tour.getNbMouvesAnnonce(coup.getJoueur());
 }
