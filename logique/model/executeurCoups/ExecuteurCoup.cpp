@@ -1,5 +1,3 @@
-#include <iostream>
-
 #include "ExecuteurCoup.h"
 #include "../rules/RegleMouvementsMax.h"
 #include "../rules/PassePasParMur.h"
@@ -8,52 +6,40 @@
 #include "ApplicateurChoixNbMouves.h"
 #include "../Type.h"
 
+#include <stdexcept>
+
 ExecuteurCoup::ExecuteurCoup(){
+    installer();
+}
+
+ExecuteurCoup::~ExecuteurCoup() = default;
+
+void ExecuteurCoup::installer(){
+    ruleEngine = RuleEngine();
     ruleEngine.addRule(new RegleMouvementsMax());//les new vont etre detruit par le ruleengine a la fin.
     ruleEngine.addRule(new PassePasParMur());
     ruleEngine.addRule(new RegleAnnonceUnique());
-    
-    applicateurs.insert({Type::choixNombreMouves, new ApplicateurChoixNbMouves});
-    applicateurs.insert({Type::choixRoute, new ApplicateurChoixChemin});
-}
 
-ExecuteurCoup::~ExecuteurCoup(){
-    delete applicateurs.at(Type::choixNombreMouves);
-    applicateurs.erase(Type::choixNombreMouves);
-
-    delete applicateurs.at(Type::choixRoute);
-    applicateurs.erase(Type::choixRoute);
-}
-
-ExecuteurCoup& ExecuteurCoup::operator=(ExecuteurCoup& o){
-    if (this == &o) {
-        return *this;
-    }
-
-    // Libérer les anciens applicateurs
-    for (auto& paire : applicateurs) {
-        delete paire.second;
-    }
     applicateurs.clear();
+    applicateurs.emplace(Type::choixNombreMouves, std::make_unique<ApplicateurChoixNbMouves>());
+    applicateurs.emplace(Type::choixRoute, std::make_unique<ApplicateurChoixChemin>());
+}
 
-    ruleEngine = RuleEngine();
-    ruleEngine.addRule(new RegleMouvementsMax());
-    ruleEngine.addRule(new PassePasParMur());
-
-    applicateurs.insert({Type::choixNombreMouves, new ApplicateurChoixNbMouves});
-    applicateurs.insert({Type::choixRoute, new ApplicateurChoixChemin});
-
+ExecuteurCoup& ExecuteurCoup::operator=(const ExecuteurCoup& o){
+    if (this != &o) {
+        installer(); // un exécuteur n'a pas d'état propre : ses règles et applicateurs sont toujours les mêmes
+    }
     return *this;
 }
 
-ExecuteurCoup::ExecuteurCoup(ExecuteurCoup&) : ExecuteurCoup(){
+ExecuteurCoup::ExecuteurCoup(const ExecuteurCoup&) : ExecuteurCoup(){
 }
 
 
-void ExecuteurCoup::executer(Coup& coup, Jeux& jeux){
+ResultatVerification ExecuteurCoup::executer(Coup& coup, Jeux& jeux){
     ResultatVerification resultat = ruleEngine.validate(jeux, coup);
     if (!resultat.valide){
-        std::cout << "Coup non valide" << resultat.regleViolee;
+        return resultat; // avant : le message était affiché, puis le coup était appliqué quand même
     }
 
     auto iterateur = applicateurs.find(coup.getType());
@@ -61,5 +47,5 @@ void ExecuteurCoup::executer(Coup& coup, Jeux& jeux){
         throw std::logic_error("pas d'applicateurs pour ce type de mouve");
     }
     iterateur->second->appliquer(coup, jeux);
-    
+    return resultat;
 }

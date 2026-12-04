@@ -1,6 +1,7 @@
 #ifndef RULEENGINE_H
 #define RULEENGINE_H
 
+#include <memory>
 #include <vector>
 
 class Rule;
@@ -19,11 +20,24 @@ struct ResultatVerification{
 };
 class RuleEngine{
     private :
-    std::vector<Rule*> rules;
+    // unique_ptr : le moteur possède ses règles comme avant, mais une copie du moteur ne peut plus les libérer
+    // deux fois (la copie implicite de std::vector<Rule*> partageait les pointeurs).
+    std::vector<std::unique_ptr<Rule>> rules;
 
     public:
+    RuleEngine();
     ~RuleEngine();
+    RuleEngine(RuleEngine&& o) noexcept;
+    RuleEngine& operator=(RuleEngine&& o) noexcept;
+    RuleEngine(const RuleEngine&) = delete;
+    RuleEngine& operator=(const RuleEngine&) = delete;
+
+    /**
+     * @brief Ajoute une règle, vérifiée après celles déjà ajoutées. Le moteur en prend possession.
+     */
     void addRule(Rule* rule);
+    void addRule(std::unique_ptr<Rule> rule);
+    std::size_t nombreDeRegles() const { return rules.size(); }
 
     /**
      * @brief verifie la validité du coup selon tout les regles existants.

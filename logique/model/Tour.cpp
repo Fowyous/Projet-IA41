@@ -63,6 +63,15 @@ bool Tour::contientJoueur(const Joueur& joueur) const {
     }
     return false;
 }
+int Tour::getNbMouvesAnnonce(const Joueur& joueur) const {
+    for (const MouvesJoueurs& entree : joueurs) {
+        if (*entree.joueur == joueur) {
+            return entree.nbMouves;
+        }
+    }
+    return -1;
+}
+
 const Cible& Tour::getBut() const{
     return but;
 }

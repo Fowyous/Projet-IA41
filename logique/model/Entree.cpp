@@ -1,5 +1,5 @@
 #include "Entree.h"
 
-Joueur& Entree::getJoueurGagnant(){
-    return joueurGagnant;
+Joueur& Entree::getJoueurGagnant() const{
+    return joueurGagnant.get();
 }

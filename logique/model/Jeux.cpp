@@ -5,55 +5,65 @@
 #include "rules/RuleEngine.h"
 #include <memory>
 #include <random>
+#include <stdexcept>
 
 
 Jeux::Jeux() : gameOver(false), points(){
 }
 
-Jeux::~Jeux(){
-    for (Joueur* joueur : joueurs){
-        delete joueur;
-    }
-    for (Tour* tour : tours){
-        delete tour;
-    }
-}
+Jeux::~Jeux() = default;
 
 Jeux::Jeux(const Jeux& o) : gameOver(o.gameOver), points(o.points), plateau(o.plateau){
-    for (Joueur* joueur : joueurs){
-        delete joueur;
+    copierDepuis(o);
+}
+
+Jeux& Jeux::operator=(const Jeux& o){
+    if (this != &o){
+        gameOver = o.gameOver;
+        points = o.points;
+        plateau = o.plateau;
+        copierDepuis(o);
     }
+    return *this;
+}
+
+void Jeux::copierDepuis(const Jeux& o){
     joueurs.clear();
-    joueurs.reserve(o.joueurs.size());
-    for (const Joueur* ojoueur : o.joueurs){
-        joueurs.push_back(ojoueur ? new Joueur(*ojoueur) : nullptr);
+    for (const auto& ojoueur : o.joueurs){
+        joueurs.push_back(std::make_unique<Joueur>(*ojoueur));
     }
-    for (Tour* tour : tours){
-        delete tour;
+    tours = o.tours;
+    // Le joueur de même rang dans la copie.
+    auto correspondant = [&](const Joueur& ancien) -> Joueur& {
+        for (std::size_t i = 0; i < o.joueurs.size(); ++i){
+            if (o.joueurs[i].get() == &ancien){
+                return *joueurs[i];
+            }
+        }
+        throw std::logic_error("Joueur inconnu de la partie copiée.");
+    };
+    for (Tour& tour : tours){
+        tour.remplacerJoueurs(correspondant);
     }
-    tours.clear();
-    tours.reserve(o.tours.size());
-    for (const Tour* otour : o.tours){
-        tours.push_back(otour ? new Tour(*otour) : nullptr);
-    }
+    points.remplacerJoueurs(correspondant);
 }
 
 const Tour& Jeux::getCeTour() const{
-    return *tours.back();
+    return tours.back();
 }
 
 Tour& Jeux::getCeTour(){
-    return *tours.back();
+    return tours.back();
 }
 
 Joueur& Jeux::ajouterJoueur(const std::string& nom){
     Joueur nouveau(nom);
-    for (const Joueur* joueur : joueurs){
+    for (const auto& joueur : joueurs){
         if (*joueur == nouveau){
             throw std::invalid_argument("Un joueur porte déjà ce nom.");
         }
     }
-    joueurs.push_back(new Joueur(nouveau));
+    joueurs.push_back(std::make_unique<Joueur>(nouveau));
     return *joueurs.back();
 }
 
@@ -65,16 +75,15 @@ void Jeux::prochainTour(){
         return;
     }
 
-    Tour* nouveauTour = new Tour(choisirProchaineCible());
-    nouveauTour->commencerHorloge();
-    tours.push_back(nouveauTour);
+    tours.emplace_back(choisirProchaineCible());
+    tours.back().commencerHorloge();
 }
 
 Cible Jeux::choisirProchaineCible() const {
     // Une cible déjà utilisée dans un tour précédent n'est pas proposée à nouveau.
     auto dejaJouee = [this](const Cible& candidate) {
-        for (const Tour* tour : tours) {
-            const Cible& ancienne = tour->getBut();
+        for (const Tour& tour : tours) {
+            const Cible& ancienne = tour.getBut();
             if (ancienne.getCouleur() == candidate.getCouleur() &&
                 ancienne.getForme() == candidate.getForme()) {
                 return true;
@@ -113,13 +122,13 @@ Joueur& Jeux::getGagnant() {
         throw std::logic_error("Aucun joueur dans la partie.");
     }
 
-    Joueur* meilleur = joueurs.front();
+    Joueur* meilleur = joueurs.front().get();
     int meilleurScore = points.getReussiteTotal(*meilleur);
 
     for (std::size_t i = 1; i < joueurs.size(); ++i) {
         int score = points.getReussiteTotal(*joueurs[i]);
         if (score > meilleurScore) {
-            meilleur = joueurs[i];
+            meilleur = joueurs[i].get();
             meilleurScore = score;
         }
     }

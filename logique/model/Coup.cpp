@@ -12,7 +12,7 @@ Coup::Coup(Joueur& joueur, int nbMouves, std::chrono::seconds captureHorloge) : 
         temps = captureHorloge;
     }
 }
-Coup::Coup(Joueur& joueur, std::vector<Directions> chemin, Pion& pion) : joueur(joueur), chemin(chemin), pion(pion), type(Type::choixRoute){}
+Coup::Coup(Joueur& joueur, const std::vector<Directions> chemin, Pion& pion) : joueur(joueur), chemin(chemin), pion(pion), type(Type::choixRoute){}
 
 void Coup::coupChoixNbMouves(Joueur& joueur, int nombre){
     this->type = Type::choixNombreMouves; 
@@ -32,7 +32,7 @@ int Coup::getNbMouves(){
 }
 
 Joueur& Coup::getJoueur(){
-    return joueur;
+    return joueur.get();
 }
 
 std::vector<Directions> Coup::getChemin(){

@@ -7,6 +7,7 @@
 #include "Directions.h"
 #include "Pion.h"
 #include <chrono>
+#include <functional>
 
 class RegleMouvementsMax; // declaration a la place d'un #include pour eviter les inclusion circulaire. Coup est déja inclus par RegleMouvementsMax
 
@@ -15,9 +16,11 @@ class Coup{
     friend class PassePasParMur;
     friend class RegleMouvementsMax;//peut etre a enlever
     private:
-    Joueur& joueur;
-    int nbMouves;
-    std::chrono::seconds temps;//une capture de l'horloge quand le joueur a choisit son nombre de mouves
+    // reference_wrapper et non Joueur& : un membre référence rendait le Coup impossible à réaffecter
+    // (operator= déclaré mais jamais écrit, erreur à l'édition de liens dès qu'on copiait un coup).
+    std::reference_wrapper<Joueur> joueur;
+    int nbMouves = 0;
+    std::chrono::seconds temps{0};//une capture de l'horloge quand le joueur a choisit son nombre de mouves
     std::vector<Directions> chemin;
     Pion pion;
     Type type;
@@ -48,8 +51,8 @@ class Coup{
      */
     Coup(Joueur& joueur, const std::vector<Directions> chemin, Pion& pion);
     ~Coup() = default; //pas besoin d'un destructeur la destruction du joueur ce fait par la classe Jeux
-    Coup(const Coup& o);
-    Coup& operator=(const Coup& o);
+    Coup(const Coup& o) = default;
+    Coup& operator=(const Coup& o) = default;
 
     void coupChoixNbMouves(Joueur& joueur, int nombre);
     /**

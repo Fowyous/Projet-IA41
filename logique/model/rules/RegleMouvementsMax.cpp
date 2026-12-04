@@ -9,8 +9,10 @@ bool RegleMouvementsMax::estApplicable(Jeux& jeux, Coup& coup) {
     return true;
 }
 
-bool RegleMouvementsMax::validate(Jeux&, Coup& coup){
-    const int nbMouvements = coup.getNbMouves();
+bool RegleMouvementsMax::validate(Jeux& jeux, Coup& coup){
+    // Le nombre annoncé est celui que le joueur a donné pendant le choix du nombre de mouvements. Le coup de
+    // route ne le porte pas : coup.getNbMouves() y lisait une valeur jamais initialisée.
+    const int nbMouvements = jeux.getCeTour().getNbMouvesAnnonce(coup.getJoueur());
     if(nbMouvements < 0 || static_cast<std::size_t>(nbMouvements) < coup.getChemin().size()){
         return false;
     }

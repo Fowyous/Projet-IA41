@@ -6,9 +6,10 @@
 #include "Joueur.h"
 class PointsJoueurs{
     private:
-    std::vector<Entree*> entrees;
+    // Des valeurs et non des Entree* : copier PointsJoueurs (Jeux le copie) faisait libérer deux fois les mêmes
+    // entrées par les deux destructeurs.
+    std::vector<Entree> entrees;
     public:
-    ~PointsJoueurs();
     /**
      * On ajoute a la base de donnee de points de joueurs les points recus pour un tour
      * La seule information necessaire pour cela c'est quel joueur a gagné ce tour.
@@ -24,7 +25,20 @@ class PointsJoueurs{
      * @param joueur Le joueur qu'on veut avoir sa reussite.
      * @return Le nombre de reussite (points) pour ce joueur.
      */
-    int getReussiteTotal(Joueur& joueur);
+    int getReussiteTotal(const Joueur& joueur) const;
+
+    const std::vector<Entree>& getEntrees() const { return entrees; }
+
+    /**
+     * @brief Après la copie d'une partie : chaque entrée désigne le joueur correspondant de la copie.
+     * @param correspondance appelée avec l'ancien joueur, rend le nouveau.
+     */
+    template <class F>
+    void remplacerJoueurs(F correspondance){
+        for (Entree& entree : entrees){
+            entree.setJoueurGagnant(correspondance(entree.getJoueurGagnant()));
+        }
+    }
 
 };
 

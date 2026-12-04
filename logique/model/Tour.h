@@ -57,6 +57,20 @@ class Tour{
      * @brief Vérifie si le joueur a déjà annoncé un nombre de mouvements dans ce tour.
      */
     bool contientJoueur(const Joueur& joueur) const;
+    /**
+     * @brief Le nombre de mouvements annoncé par ce joueur dans ce tour, ou -1 s'il n'a pas annoncé.
+     */
+    int getNbMouvesAnnonce(const Joueur& joueur) const;
+
+    /**
+     * @brief Après la copie d'une partie : chaque annonce désigne le joueur correspondant de la copie.
+     */
+    template <class F>
+    void remplacerJoueurs(F correspondance){
+        for (MouvesJoueurs& entree : joueurs){
+            entree.joueur = &correspondance(*entree.joueur);
+        }
+    }
 
 
 };
