@@ -4,6 +4,7 @@
 #include <rr/donnees/face.hpp>
 
 #include <algorithm>
+#include <cassert>
 #include <charconv>
 #include <vector>
 
@@ -11,11 +12,15 @@ namespace rr::donnees {
 
 namespace {
 
-using regles::Case;
-using regles::Couleur;
-using regles::Forme;
+constexpr std::array<char, 5> LETTRE_PION{'R', 'V', 'B', 'J', 'N'}; // ordre de COULEURS_PIONS
 
-constexpr std::array<char, 5> LETTRE_PION{'R', 'V', 'B', 'J', 'N'}; // ordre de Couleur
+char lettre(Couleur c)
+{
+    for (std::size_t i = 0; i < COULEURS_PIONS.size(); ++i)
+        if (COULEURS_PIONS[i] == c)
+            return LETTRE_PION[i];
+    return '?';
+}
 
 std::string nomForme(Forme f)
 {
@@ -25,6 +30,8 @@ std::string nomForme(Forme f)
     case Forme::CARRE: return "carre";
     case Forme::HEXAGONE: return "hexagone";
     case Forme::VORTEX: return "vortex";
+    case Forme::CROIX: return "croix";
+    case Forme::LUNE: return "lune";
     }
     return "?";
 }
@@ -65,16 +72,16 @@ bool estNomDeFace(std::string_view nom)
 
 std::string ecrireNotation(const Position& p)
 {
-    std::string texte = p.edition == regles::Edition::E1999 ? "1999 |" : "2013 |";
+    std::string texte = p.edition == Edition::E1999 ? "1999 |" : "2013 |";
     for (const std::string& face : p.faces)
         texte += " " + face;
     texte += " |";
-    for (const regles::Pion& pion : p.pions.pions())
-        texte += std::string{" "} + LETTRE_PION[static_cast<std::size_t>(pion.couleur)] + ":" +
-                 std::to_string(pion.position.x()) + "," + std::to_string(pion.position.y());
+    for (std::size_t i = 0; i < p.pions.size() && i < LETTRE_PION.size(); ++i)
+        texte += std::string{" "} + LETTRE_PION[i] + ":" + std::to_string(p.pions[i].x) + "," +
+                 std::to_string(p.pions[i].y);
     texte += " | cible:";
-    if (p.cible.couleur)
-        texte += std::string{LETTRE_PION[static_cast<std::size_t>(*p.cible.couleur)]} + "-";
+    if (p.cible.couleur != Couleur::MULTICOLORE)
+        texte += std::string{lettre(p.cible.couleur)} + "-";
     return texte + nomForme(p.cible.forme);
 }
 
@@ -85,11 +92,11 @@ std::variant<Position, ErreurDonnees> lireNotation(std::string_view texte)
         return echec(CodeErreur::SYNTAXE, "4 parties attendues, séparées par « | », trouvé " +
                                               std::to_string(parties.size()) + " parties");
 
-    regles::Edition edition{};
+    Edition edition{};
     if (parties[0] == "1999")
-        edition = regles::Edition::E1999;
+        edition = Edition::E1999;
     else if (parties[0] == "2013")
-        edition = regles::Edition::E2013;
+        edition = Edition::E2013;
     else
         return echec(CodeErreur::VALEUR_INCONNUE, "édition inconnue : « " + std::string{parties[0]} + " »");
 
@@ -104,11 +111,11 @@ std::variant<Position, ErreurDonnees> lireNotation(std::string_view texte)
     }
 
     const auto pions = decouper(parties[2], " ");
-    const auto attendus = static_cast<std::size_t>(regles::Regles::pourEdition(edition).nbPions);
+    const auto attendus = static_cast<std::size_t>(Regles::pourEdition(edition).nbPions);
     if (pions.size() != attendus)
         return echec(CodeErreur::VALEUR_INCONNUE, "pions : " + std::to_string(pions.size()) + " au lieu de " +
                                                       std::to_string(attendus) + " pour cette édition");
-    std::vector<Case> cases;
+    std::vector<Coordonnees> cases;
     for (std::size_t i = 0; i < pions.size(); ++i) {
         const auto r = pions[i];
         const std::string lettre(1, LETTRE_PION[i]);
@@ -119,9 +126,9 @@ std::variant<Position, ErreurDonnees> lireNotation(std::string_view texte)
         const auto y = entier(r.substr(virgule + 1));
         if (!x || !y)
             return echec(CodeErreur::SYNTAXE, "pion " + lettre + " : coordonnées illisibles");
-        if (!Case::estValide(*x, *y))
+        if (!Plateaux::estDansPlateau(*x, *y))
             return echec(CodeErreur::HORS_PLATEAU, "pion " + lettre + " hors de 0 à 15");
-        cases.push_back(Case{*x, *y});
+        cases.push_back(Coordonnees{*x, *y});
     }
 
     constexpr std::string_view PREFIXE = "cible:";
@@ -129,14 +136,14 @@ std::variant<Position, ErreurDonnees> lireNotation(std::string_view texte)
         return echec(CodeErreur::SYNTAXE, "cible attendue sous la forme cible:B-triangle ou cible:vortex");
     const auto nom = parties[3].substr(PREFIXE.size());
     if (nom == "vortex")
-        return Position{edition, nomsFaces, regles::Etat{cases}, Symbole{std::nullopt, Forme::VORTEX}};
+        return Position{edition, nomsFaces, cases, Symbole{Couleur::MULTICOLORE, Forme::VORTEX}};
     std::optional<Couleur> couleur;
     for (std::size_t i = 0; i < 4; ++i) // pas de cible noire
         if (nom.size() > 2 && nom[0] == LETTRE_PION[i] && nom[1] == '-')
-            couleur = static_cast<Couleur>(i);
+            couleur = COULEURS_PIONS[i];
     for (const Forme f : {Forme::CERCLE, Forme::TRIANGLE, Forme::CARRE, Forme::HEXAGONE})
         if (couleur && nom.substr(2) == nomForme(f))
-            return Position{edition, nomsFaces, regles::Etat{cases}, Symbole{couleur, f}};
+            return Position{edition, nomsFaces, cases, Symbole{*couleur, f}};
     return echec(CodeErreur::VALEUR_INCONNUE, "cible inconnue : « " + std::string{nom} + " »");
 }
 
@@ -152,17 +159,28 @@ std::variant<PositionPosee, ErreurDonnees> poser(const Position& position)
     }
     if (auto erreur = erreurAssemblage(faces))
         return std::move(*erreur);
-    regles::Plateau plateau = assembler(faces);
+    Plateaux plateau = assembler(faces);
 
-    const auto cibles = plateau.cibles();
-    const auto cible = std::ranges::find_if(cibles, [&](const regles::Cible& c) {
-        return c.forme() == position.cible.forme && c.couleur() == position.cible.couleur;
+    const auto cibles = plateau.getCibles();
+    const auto cible = std::ranges::find_if(cibles, [&](const CiblePlacee& c) {
+        return c.cible.memeSymbole(Cible(position.cible.couleur, position.cible.forme));
     });
     if (cible == cibles.end())
         return echec(CodeErreur::VALEUR_INCONNUE, "cible absente de ce plateau");
-    const regles::Cible laCible = *cible;
-    return PositionPosee{regles::Regles::pourEdition(position.edition), position.faces, std::move(plateau),
-                         position.pions, laCible};
+    const CiblePlacee laCible = *cible;
+    return PositionPosee{Regles::pourEdition(position.edition), position.faces, std::move(plateau), position.pions,
+                         laCible};
+}
+
+Plateaux plateauDeDepart(const PositionPosee& position)
+{
+    Plateaux plateau = position.plateau;
+    for (std::size_t i = 0; i < position.pions.size() && i < COULEURS_PIONS.size(); ++i) {
+        [[maybe_unused]] const bool pose =
+            plateau.placerPion(position.pions[i].x, position.pions[i].y, Pion(COULEURS_PIONS[i]));
+        assert(pose);
+    }
+    return plateau;
 }
 
 } // namespace rr::donnees

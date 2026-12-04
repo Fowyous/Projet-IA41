@@ -1,5 +1,5 @@
 # Couche 2, donnees : faces des plateaux (sourcées, donnees/faces/SOURCES.md), assemblage, notation.
-# Ne dépend que de regles. faces_donnees.cpp est généré par outils/generer_faces.ps1 : ne pas le modifier à la main.
+# Ne dépend que du modèle (rr::model). faces_donnees.cpp est généré par outils/generer_faces.ps1 : ne pas le modifier à la main.
 add_library(rr_donnees STATIC
     src/face.cpp
     src/faces_donnees.cpp
@@ -10,7 +10,7 @@ add_library(rr_donnees STATIC
     src/tirage.cpp
 )
 target_include_directories(rr_donnees PUBLIC include)
-target_link_libraries(rr_donnees PUBLIC rr::regles)
+target_link_libraries(rr_donnees PUBLIC rr::model)
 rr_avertissements(rr_donnees)
 add_library(rr::donnees ALIAS rr_donnees)
 

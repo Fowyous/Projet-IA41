@@ -8,7 +8,6 @@
 #include <string>
 
 using namespace rr::donnees;
-using namespace rr::regles;
 
 namespace {
 
@@ -23,10 +22,10 @@ Face faceDeTest(const std::string& id, Couleur marque, Couleur couleur, Forme fo
     Face f;
     f.id = id;
     f.marque = marque;
-    poser(f, 7, 5, Directions::EST);
-    poser(f, 7, 5, Directions::SUD);
-    poser(f, 7, 6, Directions::NORD);
-    f.cibles.push_back(Cible::coloree(couleur, forme, Case{7, 5}));
+    poser(f, 7, 5, EST);
+    poser(f, 7, 5, SUD);
+    poser(f, 7, 6, NORD);
+    f.cibles.push_back(CiblePlacee{7, 5, Cible(couleur, forme, false)});
     return f;
 }
 
@@ -38,9 +37,15 @@ std::array<Face, 4> quatreFaces()
             faceDeTest("4A", Couleur::JAUNE, Couleur::JAUNE, Forme::HEXAGONE)};
 }
 
-bool contient(const Plateau& p, const Cible& c)
+bool contient(const Plateaux& p, int x, int y, Couleur c, Forme f)
 {
-    return std::ranges::find(p.cibles(), c) != p.cibles().end();
+    const auto cibles = p.getCibles();
+    return std::ranges::find(cibles, CiblePlacee{x, y, Cible(c, f, false)}) != cibles.end();
+}
+
+bool aMur(const Plateaux& p, int x, int y, Directions d)
+{
+    return p.getCase(x, y).aMur(d);
 }
 
 } // namespace
@@ -50,30 +55,30 @@ TEST_CASE("chaque place fait tourner sa face d'autant de quarts de tour, dans le
     // places : 0 haut gauche, 1 haut droite, 2 bas droite, 3 bas gauche
     const auto faces = quatreFaces();
     REQUIRE_FALSE(erreurAssemblage(faces).has_value());
-    const Plateau p = assembler(faces);
+    const Plateaux p = assembler(faces);
 
     // place 0, 0° : (7,5) reste en (7,5) ; murs E et S
-    CHECK(contient(p, Cible::coloree(Couleur::ROUGE, Forme::CERCLE, Case{7, 5})));
-    CHECK(p.aMur(Case{7, 5}, Directions::EST));
-    CHECK(p.aMur(Case{7, 5}, Directions::SUD));
-    CHECK_FALSE(p.aMur(Case{7, 5}, Directions::NORD));
+    CHECK(contient(p, 7, 5, Couleur::ROUGE, Forme::CERCLE));
+    CHECK(aMur(p, 7, 5, EST));
+    CHECK(aMur(p, 7, 5, SUD));
+    CHECK_FALSE(aMur(p, 7, 5, NORD));
 
     // place 1, 90° : (x,y) → (7-y, x) puis +(8,0) : (7,5) → (10,7) ; E → S, S → O
-    CHECK(contient(p, Cible::coloree(Couleur::VERT, Forme::TRIANGLE, Case{10, 7})));
-    CHECK(p.aMur(Case{10, 7}, Directions::SUD));
-    CHECK(p.aMur(Case{10, 7}, Directions::OUEST));
+    CHECK(contient(p, 10, 7, Couleur::VERT, Forme::TRIANGLE));
+    CHECK(aMur(p, 10, 7, SUD));
+    CHECK(aMur(p, 10, 7, OUEST));
 
     // place 2, 180° : (x,y) → (7-x, 7-y) puis +(8,8) : (7,5) → (8,10) ; E → O, S → N
-    CHECK(contient(p, Cible::coloree(Couleur::BLEU, Forme::CARRE, Case{8, 10})));
-    CHECK(p.aMur(Case{8, 10}, Directions::OUEST));
-    CHECK(p.aMur(Case{8, 10}, Directions::NORD));
+    CHECK(contient(p, 8, 10, Couleur::BLEU, Forme::CARRE));
+    CHECK(aMur(p, 8, 10, OUEST));
+    CHECK(aMur(p, 8, 10, NORD));
 
     // place 3, 270° : (x,y) → (y, 7-x) puis +(0,8) : (7,5) → (5,8) ; E → N, S → E
-    CHECK(contient(p, Cible::coloree(Couleur::JAUNE, Forme::HEXAGONE, Case{5, 8})));
-    CHECK(p.aMur(Case{5, 8}, Directions::NORD));
-    CHECK(p.aMur(Case{5, 8}, Directions::EST));
+    CHECK(contient(p, 5, 8, Couleur::JAUNE, Forme::HEXAGONE));
+    CHECK(aMur(p, 5, 8, NORD));
+    CHECK(aMur(p, 5, 8, EST));
 
-    CHECK(p.cibles().size() == 4);
+    CHECK(p.getCibles().size() == 4);
 }
 
 TEST_CASE("deux faces de même marque : DISPOSITION_INVALIDE, avec leurs noms")
@@ -90,7 +95,7 @@ TEST_CASE("deux faces de même marque : DISPOSITION_INVALIDE, avec leurs noms")
 TEST_CASE("une face dont un mur n'a pas son vis-à-vis : MURS_ASYMETRIQUES, avec la face et la case")
 {
     auto faces = quatreFaces();
-    poser(faces[1], 2, 2, Directions::EST); // sans le mur OUEST de (3,2)
+    poser(faces[1], 2, 2, EST); // sans le mur OUEST de (3,2)
     const auto erreur = erreurAssemblage(faces);
     REQUIRE(erreur.has_value());
     CHECK(erreur->code == CodeErreur::MURS_ASYMETRIQUES);
@@ -102,12 +107,12 @@ TEST_CASE("une diagonale tourne avec sa face et change de sens à chaque quart d
 {
     auto faces = quatreFaces();
     for (Face& f : faces)
-        f.diagonales.push_back({Case{2, 1}, Diagonale{Pente::MONTANTE, Couleur::VERT}});
-    const Plateau p = assembler(faces);
+        f.diagonales.push_back({2, 1, Diagonale{Pente::MONTANTE, Couleur::VERT}});
+    const Plateaux p = assembler(faces);
 
-    CHECK(p.diagonale(Case{2, 1}) == Diagonale{Pente::MONTANTE, Couleur::VERT});     // place 0
-    CHECK(p.diagonale(Case{14, 2}) == Diagonale{Pente::DESCENDANTE, Couleur::VERT}); // 1 : (7-y, x) + (8,0)
-    CHECK(p.diagonale(Case{13, 14}) == Diagonale{Pente::MONTANTE, Couleur::VERT});   // 2 : (7-x, 7-y) + (8,8)
-    CHECK(p.diagonale(Case{1, 13}) == Diagonale{Pente::DESCENDANTE, Couleur::VERT}); // 3 : (y, 7-x) + (0,8)
-    CHECK_FALSE(p.diagonale(Case{1, 2}).has_value());
+    CHECK(p.getCase(2, 1).getDiagonale() == Diagonale{Pente::MONTANTE, Couleur::VERT});     // place 0
+    CHECK(p.getCase(14, 2).getDiagonale() == Diagonale{Pente::DESCENDANTE, Couleur::VERT}); // 1 : (7-y, x) + (8,0)
+    CHECK(p.getCase(13, 14).getDiagonale() == Diagonale{Pente::MONTANTE, Couleur::VERT});   // 2 : (7-x, 7-y) + (8,8)
+    CHECK(p.getCase(1, 13).getDiagonale() == Diagonale{Pente::DESCENDANTE, Couleur::VERT}); // 3 : (y, 7-x) + (0,8)
+    CHECK_FALSE(p.getCase(1, 2).getDiagonale().has_value());
 }

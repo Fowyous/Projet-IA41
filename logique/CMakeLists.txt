@@ -1,5 +1,5 @@
-# Logique du jeu Rasende Roboter : règles, données, déroulement d'une partie (docs/logique/brainstorming.md).
-# Autonome : se construit et se teste seule, sans la vue SFML ni le frontend.
+# Logique du jeu Rasende Roboter : le modèle d'Elio et Fowyous (model/) et les données des plateaux (donnees/).
+# Autonome : se construit et se teste seule, sans le frontend.
 cmake_minimum_required(VERSION 3.21)
 project(RasendeRoboterLogique VERSION 0.1.0 LANGUAGES CXX)
 
@@ -21,6 +21,8 @@ if(RR_LOGIQUE_TESTS)
     add_library(rr::doctest ALIAS rr_doctest)
 endif()
 
-add_subdirectory(regles)
+add_subdirectory(model)
+if(RR_LOGIQUE_TESTS)
+    add_subdirectory(tests)
+endif()
 add_subdirectory(donnees)
-add_subdirectory(partie)
