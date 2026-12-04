@@ -12,6 +12,8 @@ struct MouvesJoueurs {
     int nbMouves;
 };
 class Tour{
+    public:
+    static constexpr int DUREE_SABLIER = 60; // secondes (livrets 1999 et 2013 : environ une minute)
     private:
     int nbTour;
     std::vector<MouvesJoueurs> joueurs;//la liste des joueurs ordonnés par qui passe en premier. La liste contient que les joueurs qui ont proposé un temps

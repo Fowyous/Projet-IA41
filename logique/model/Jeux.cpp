@@ -46,6 +46,17 @@ Tour& Jeux::getCeTour(){
     return *tours.back();
 }
 
+Joueur& Jeux::ajouterJoueur(const std::string& nom){
+    Joueur nouveau(nom);
+    for (const Joueur* joueur : joueurs){
+        if (*joueur == nouveau){
+            throw std::invalid_argument("Un joueur porte déjà ce nom.");
+        }
+    }
+    joueurs.push_back(new Joueur(nouveau));
+    return *joueurs.back();
+}
+
 void Jeux::prochainTour(){
     if (joueurs.empty()) {
         throw std::logic_error("Impossible de commencer un tour sans joueur.");

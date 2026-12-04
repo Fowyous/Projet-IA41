@@ -100,6 +100,14 @@ bool Plateaux::deplacer(Pion pion, Directions direction) {
 }
 
 std::vector<Destination> Plateaux::destinationsPossibles(int x, int y) const{
+    return destinationsDepuis(x, y, nullptr);
+}
+
+std::vector<Destination> Plateaux::destinationsPossibles(const Pion& pion, int x, int y) const{
+    return destinationsDepuis(x, y, trouverPion(pion.getCouleur()));
+}
+
+std::vector<Destination> Plateaux::destinationsDepuis(int x, int y, const Case* ignoree) const{
     std::array<Directions, 4> directions = {Directions::NORD, Directions::SUD, Directions::OUEST, Directions::EST};
     std::vector<Destination> resultats;
 
@@ -112,7 +120,8 @@ std::vector<Destination> Plateaux::destinationsPossibles(int x, int y) const{
         while (!cases[cy][cx].aMur(direction)){
             const int suivantX = cx + pas.dx;
             const int suivantY = cy + pas.dy;
-            if (cases[suivantY][suivantX].contientPion()){
+            const Case& suivante = cases[suivantY][suivantX];
+            if (suivante.contientPion() && &suivante != ignoree){
                 break;
             }
             cx = suivantX;

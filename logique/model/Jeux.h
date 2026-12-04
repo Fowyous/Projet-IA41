@@ -28,6 +28,13 @@ class Jeux{
     const Tour& getCeTour() const;
     Tour& getCeTour();
 
+    /**
+     * @brief Ajoute un joueur à la partie. Les noms sont uniques (voir Joueur::nom).
+     * @throw std::invalid_argument si le nom est déjà pris.
+     * @return Joueur& le joueur ajouté, valable tant que la partie existe.
+     */
+    Joueur& ajouterJoueur(const std::string& nom);
+
     void prochainTour();
     /**
      * @brief avance l'etat du tour si besoin

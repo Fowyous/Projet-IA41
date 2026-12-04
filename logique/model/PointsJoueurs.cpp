@@ -13,7 +13,7 @@ void PointsJoueurs::sauvegardePoints(int nbTour, Joueur& joueurGagnant){
 }
 
 int PointsJoueurs::getReussiteTotal(Joueur& joueur){
-    int pointsTotal;
+    int pointsTotal = 0;
     for (Entree* entree : entrees){
         if (joueur == entree->getJoueurGagnant()){
             pointsTotal++;

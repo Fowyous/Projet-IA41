@@ -46,7 +46,17 @@ public:
      */
     std::vector<Destination> destinationsPossibles(int x, int y) const;
 
+    /**
+     * @brief Comme destinationsPossibles(x, y), pour un pion précis : il quitte sa case réelle le temps de la
+     * simulation, donc il ne s'y bloque pas (sinon, simulé en (0, 0) avec sa vraie case en (5, 0), il
+     * s'arrêterait en (4, 0) contre lui-même).
+     */
+    std::vector<Destination> destinationsPossibles(const Pion& pion, int x, int y) const;
+
 private:
+    // Glissades depuis (x, y) ; la case ignoree (case réelle du pion simulé) n'est pas un obstacle.
+    std::vector<Destination> destinationsDepuis(int x, int y, const Case* ignoree) const;
+
     std::array<std::array<Case, TAILLE>, TAILLE> cases;  // cases[y][x]
 };
 

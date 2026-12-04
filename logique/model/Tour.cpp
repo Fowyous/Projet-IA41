@@ -19,20 +19,21 @@ int Tour::getTempsEcoule(){
     }
 
     auto ecoule = duration_cast<seconds>(steady_clock::now() - debutTemps).count();
-    if (ecoule <= 0){
+    // Le sablier dure DUREE_SABLIER secondes : le tour passe au choix de la route quand il est écoulé.
+    if (ecoule >= DUREE_SABLIER){
         etat = Type::choixRoute;
-        return 0;
     }
     return static_cast<int>(ecoule);
 }
 
 void Tour::ajoutJoueur(Joueur& joueur, int nbMouves){
-    auto position = std::lower_bound(
+    // upper_bound : à égalité, le joueur qui a annoncé le premier reste devant.
+    auto position = std::upper_bound(
         joueurs.begin(),
         joueurs.end(),
         nbMouves,
-        [](const MouvesJoueurs& entree, int nombre) {
-            return entree.nbMouves < nombre;
+        [](int nombre, const MouvesJoueurs& entree) {
+            return nombre < entree.nbMouves;
         }
     );
 
@@ -47,7 +48,7 @@ void Tour::prochainJoueur() {
 
 
 bool Tour::pasMouvesPropose() const{
-    return !joueurs.empty();
+    return joueurs.empty();
 }
 
 int Tour::getMouvePlusFaible() const{
