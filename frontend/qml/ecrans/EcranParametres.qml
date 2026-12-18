@@ -117,11 +117,19 @@ Item {
                         options: [{cle: "prolog", texte: "Prolog"}, {cle: "python", texte: "Python"}]
                         onChoisi: (cle) => ecran.parametres.solveur = cle
                     }
+                    Segments {
+                        objectName: "algorithme"
+                        Layout.fillWidth: true
+                        valeur: ecran.parametres.algorithme
+                        options: [{cle: "bfs", texte: "BFS"}, {cle: "dfs", texte: "DFS"},
+                                  {cle: "ida", texte: "IDA*"}, {cle: "astar", texte: "A*"}]
+                        onChoisi: (cle) => ecran.parametres.algorithme = cle
+                    }
                     Text {
                         objectName: "etatSolveur"
                         text: ecran.parametres.solveurBranche
                               ? qsTr("Solveur prêt ✓")
-                              : qsTr("Pas encore branché : le jeu utilise une doublure de développement. Votre choix est mémorisé pour la jonction.")
+                              : qsTr("Solveur introuvable : le jeu n'a pas pu le lancer. Vérifiez que Python ou SWI-Prolog est installé.")
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         color: Theme.encre; opacity: 0.8; font.pixelSize: 14

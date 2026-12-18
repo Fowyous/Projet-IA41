@@ -2,13 +2,12 @@
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
-#include <QTimer>
 #include <QtQml/qqmlextensionplugin.h>
 
 #include <random>
 
-#include "adaptateurs/fausse_logique/faux_solveur.hpp"
 #include "adaptateurs/logique_reelle/logique_reelle.hpp"
+#include "adaptateurs/solveurs/client_solveurs.hpp"
 #include "app/sons.hpp"
 #include "presentation/bruitages.hpp"
 #include "presentation/langue.hpp"
@@ -38,12 +37,28 @@ int main(int argc, char* argv[])
         qWarning("Traduction « %s » introuvable : textes en français.", qPrintable(parametres.langue()));
     QQuickStyle::setStyle("Basic");
 
-    // La vraie logique (jonction, décision 32), une graine par lancement. Le solveur reste la doublure tant que
-    // l'IA n'est pas faite : il ne connaît que les positions de test, ailleurs il ne trouve pas de solution.
+    // La vraie logique (jonction, décision 32), une graine par lancement, et les vrais solveurs (décision 7) :
+    // celui choisi dans les Paramètres, lancé à chaque recherche depuis le dossier ia/ du dépôt.
     rr::LogiqueReelle jeu(rr::horlogeSysteme(), std::random_device{}());
-    rr::FauxSolveur solveur([&app](std::int64_t delaiMs, std::function<void()> action) {
-        QTimer::singleShot(std::chrono::milliseconds(delaiMs), &app, std::move(action));
-    });
+    const QString dossierIa = qEnvironmentVariable("RR_DOSSIER_IA", QStringLiteral(RR_DOSSIER_IA));
+    rr::ClientSolveurs solveur(
+        [&] { return rr::commandeSolveur(dossierIa, parametres.solveur(), parametres.algorithme()); },
+        [&jeu](const rr::EtatPartie& p) { return jeu.reference(p); });
+    // État du solveur dans les Paramètres : vérifié au lancement et à chaque changement de solveur.
+    QString solveurVerifie;
+    auto verifierSolveur = [&] {
+        const QString choix = parametres.solveur() + '/' + parametres.algorithme();
+        if (choix == solveurVerifie)
+            return; // setSolveurBranche émet aussi solveurChanged
+        solveurVerifie = choix;
+        parametres.setSolveurBranche(false);
+        solveur.verifier([&parametres, &solveurVerifie, choix](const QString& nom) {
+            if (choix == solveurVerifie) // réponse d'un ancien choix : ignorée
+                parametres.setSolveurBranche(!nom.isEmpty());
+        });
+    };
+    QObject::connect(&parametres, &ModeleParametres::solveurChanged, &app, verifierSolveur);
+    verifierSolveur();
     ModelePartie partie(jeu, solveur);
     ModelePreparation preparation;
     ModeleAtelier atelier(jeu, solveur);

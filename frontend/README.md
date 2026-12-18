@@ -3,7 +3,7 @@
 Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM) : écrans, dessins, interaction, son, et la jonction avec la logique et l'IA. Pour cloner, compiler et lancer le projet entier, voir le [README du dépôt](../README.md).
 
 - La **logique du jeu** (C++, dossier [`logique/`](../logique/)) est reprise et finalisée (décision 42) ; l'application joue dessus, en 1999 comme en 2013.
-- L'**IA** (solveurs en Prolog et en Python) reste à écrire par l'équipe IA (décisions 8, 29, 35) : en attendant, un **faux solveur** (doublure) la remplace.
+- L'**IA** (dossier [`ia/`](../ia/) : BFS, DFS, IDA* et A*, en Python et en Prolog) est branchée : le jeu lance le solveur choisi dans les Paramètres et lui parle en JSON (décision 7). Le **faux solveur** (doublure) ne sert plus qu'aux tests.
 - Le dossier [`docs/frontend/`](../docs/frontend/) garde la trace de tout : [`decisions-frontend.md`](../docs/frontend/decisions-frontend.md) (les 45 décisions, avec leurs raisons), [`notes-conception.md`](../docs/frontend/notes-conception.md) (recherches et sources) et [`captures/`](../docs/frontend/captures/) (captures de chaque tranche).
 
 ---
@@ -144,7 +144,7 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
   1. **Écrans QML :** ce qu'on voit, sans aucune règle du jeu.
   2. **Modèles de vue C++ :** ce que les écrans affichent (partie, IA, préparation, Atelier).
   3. **Ports C++ purs :** l'interface interne. `PortJeu` sert pour la logique, `PortSolveur` pour l'IA.
-  4. **Adaptateurs :** `LogiqueReelle` pour la vraie logique ; les doublures (fausse logique, faux solveur) pour les tests et pour l'IA en attendant la sienne.
+  4. **Adaptateurs :** `LogiqueReelle` pour la vraie logique ; `ClientSolveurs` pour l'IA (un processus par recherche, `QProcess`) ; les doublures (fausse logique, faux solveur) pour les tests.
 - **Pourquoi cette architecture :**
   - les autres équipes avancent librement, sans contrainte de format (décision 29) ;
   - le frontend se développe sans les attendre ;
@@ -153,6 +153,7 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
 - **Aucune règle du jeu dans le frontend, aucune IA écrite par nous** (décisions 35 et 42) :
   - les règles sont dans la bibliothèque de logique, que l'adaptateur appelle ;
   - le faux solveur relit des recherches enregistrées, il ne cherche jamais ;
+  - `ClientSolveurs` ne fait que lancer le solveur et traduire ses messages : la position part en notation de référence, les coups reviennent en lettres. Seul choix de comportement de notre côté : l'IA adversaire n'annonce pas avant 20 s (facile), 10 s (moyen) ou 4 s (difficile), pause déduite, comme le faisait la doublure ;
   - la fausse logique ne connaît pas les règles de 2013 : elle ne sert plus qu'aux tests.
 
 ### Le jeu à l'écran
@@ -175,10 +176,10 @@ Interface du jeu **Rasende Roboter** (Ricochet Robots) pour le module AI41 (UTBM
   - faire résoudre par l'IA, avec l'escalier en direct ;
   - la bibliothèque garde la position complète, dans un fichier JSON.
 - **Les Paramètres** (décisions 36 et 41) :
-  - langue (français ou anglais), thème (Calque ou Cyanotype), animations (complètes ou réduites), son (volumes des effets et de la musique) et solveur (Prolog ou Python) ;
+  - langue (français ou anglais), thème (Calque ou Cyanotype), animations (complètes ou réduites), son (volumes des effets et de la musique) et solveur (Prolog ou Python, puis BFS, DFS, IDA* ou A*) ;
   - chaque choix s'applique aussitôt, sans relancer, et il est retenu d'un lancement à l'autre ; « Rétablir les valeurs par défaut » remet tout à zéro ;
   - « Réduites » : les robots sautent au lieu de glisser, et les écrans changent sans glissement ;
-  - aucun réglage sans effet : la taille du texte et le contraste élevé viendront avec leurs fonctions ; l'écran dit que le solveur n'est pas encore branché.
+  - aucun réglage sans effet : la taille du texte et le contraste élevé viendront avec leurs fonctions ; l'état du solveur est vérifié en lui demandant sa version : « Solveur prêt ✓ » ou « Solveur introuvable ».
 
 ### Accessibilité, écrans, langues
 
@@ -204,7 +205,8 @@ Ils sont lancés par `ctest`, et tournent hors écran.
 | `tst_port_jeu`, `tst_port_partie` | Contrats du port Jeu, exécutés sur la doublure puis sur la vraie logique |
 | `tst_port_atelier` | Contrat de l'Atelier sur la doublure |
 | `tst_logique_reelle` | Adaptateur de la vraie logique : vrais plateaux, tirage, référence, refus, coudes de 2013 |
-| `tst_port_solveur` | Contrat du port Solveur |
+| `tst_port_solveur` | Contrat du port Solveur (faux solveur) |
+| `tst_client_solveurs` | Client des solveurs : les 8 vrais solveurs (Python et SWI-Prolog dans le PATH) résolvent une position de 2013, rejouée par la vraie logique ; arrêt, pause, temps de réflexion, solveur absent |
 | `tst_modele_partie`, `tst_modele_manche`, `tst_modele_ia`, `tst_modele_preparation`, `tst_modele_atelier`, `tst_modele_parametres` | Modèles de vue |
 | `tst_traduction` | Langue au démarrage, fichiers de traduction complets et à jour, aucun texte QML hors du circuit |
 | `tst_ecrans` | Écrans QML : touches et clics réels, mise en page à 800 × 600, échec sur tout avertissement QML |
@@ -221,6 +223,7 @@ Ils sont lancés par `ctest`, et tournent hors écran.
 - **Qt 6.11.2 pour MinGW 64 bits**, installé dans `C:\Qt\6.11.2\mingw_64` (Qt 6.8 ou plus récent convient), avec les modules Qt Quick, Qt Quick Controls, Qt Quick Shapes et Qt Linguist.
 - **Les outils fournis par l'installateur de Qt** : MinGW 13.1 (`C:\Qt\Tools\mingw1310_64`), CMake (`C:\Qt\Tools\CMake_64`, version 3.21 ou plus) et Ninja (`C:\Qt\Tools\Ninja`).
 - **La logique** est trouvée toute seule dans `../logique` ; rien à installer en plus.
+- **Pour l'IA : Python 3 (`python`) et SWI-Prolog (`swipl`) dans le PATH.** Les solveurs sont lancés depuis `../ia` (autre dossier : variable d'environnement `RR_DOSSIER_IA`). Sans eux, le jeu marche, mais l'IA ne trouve rien et les Paramètres affichent « Solveur introuvable ».
 
 Si votre version de Qt ou votre dossier d'installation est différent (par exemple Qt 6.11.1), **utilisez `lancer.ps1`** (voir plus bas) : il retrouve Qt tout seul. Sinon, adaptez les chemins de [`CMakePresets.json`](CMakePresets.json).
 
@@ -269,11 +272,10 @@ cmake --build --preset mingw-debug --target update_translations
 - **L'Atelier :** tirer une position, la modifier (robots, murs, barrières, cibles ; refus expliqués), la référencer et la relire, la bibliothèque (qui garde aussi les plateaux modifiés).
 - **L'équipe et les règles :** les règles 1999 et 2013 en petites animations, les fiches des 5 robots.
 - **La musique des menus** (« Dance Field », CC0), qui se tait pendant la partie, et **les bruitages** de la partie (annonce, fin du sablier, coup, échec, réussite, fin), sons de Kenney (CC0, voir `frontend/ressources/sons/SOURCES.md`).
-- **Les Paramètres :** langue, thème Calque ou Cyanotype, animations réduites, son (activé ou coupé, volume des effets et de la musique), choix du solveur (retenu pour la jonction avec l'IA).
+- **Les Paramètres :** langue, thème Calque ou Cyanotype, animations réduites, son (activé ou coupé, volume des effets et de la musique), choix du solveur et de son algorithme.
+- **L'IA :** « Faire résoudre par l'IA » dans l'Atelier (solution tracée, escalier, preuve d'optimalité) et les parties contre l'IA, avec le vrai solveur.
 
-**Ce qui attend l'IA :**
-- le faux solveur ne connaît que les positions de test : sur les vrais plateaux, il répond « pas de solution trouvée ». Une partie contre l'IA se lance, mais l'IA ne trouve rien ;
-- le choix du solveur est retenu mais ne sert à rien avant la jonction avec l'IA ; l'écran Paramètres le dit ;
+**Ce qui attend encore l'IA :**
 - l'écran Défis et la page « Comment pense l'IA » attendent l'IA (banque de défis, distances, algorithme).
 
 ### Où en est le travail
@@ -281,6 +283,5 @@ cmake --build --preset mingw-debug --target update_translations
 Le frontend a été construit par tranches (squelette, puis tranches 1 à 7, puis jonction avec la logique) ; l'historique git les garde. La tranche 7 (écran Paramètres, thème Cyanotype) est l'apport d'un camarade, repris puis revu.
 
 **Avant de finir le frontend, il reste :**
-- la jonction avec l'IA (l'écran Paramètres dira « Solveur prêt » quand le vrai solveur répond) ;
 - les tests sur le vrai matériel (vidéoprojecteur) ;
 - l'analyse détaillée de fin de manche et l'écran Défis, qui ont besoin de l'IA.

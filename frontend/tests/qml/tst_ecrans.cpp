@@ -1217,6 +1217,8 @@ private slots:
         QVERIFY(parametres_->moinsAnimations());
         QVERIFY(cliquerSur("solveur_python"));
         QCOMPARE(parametres_->solveur(), QString("python"));
+        QVERIFY(cliquerSur("algorithme_ida"));
+        QCOMPARE(parametres_->algorithme(), QString("ida"));
         QVERIFY(cliquerSur("son_coupe"));
         QVERIFY(parametres_->sonCoupe());
         QVERIFY(!trouver(ecran_, "volume")->isEnabled()); // son coupé : les volumes ne servent à rien
@@ -1227,6 +1229,7 @@ private slots:
         QVERIFY(!parametres_->sombre());
         QVERIFY(!parametres_->moinsAnimations());
         QCOMPARE(parametres_->solveur(), QString("prolog"));
+        QCOMPARE(parametres_->algorithme(), QString("astar"));
         QCOMPARE(parametres_->langue(), QString("fr"));
         QVERIFY(!parametres_->sonCoupe());
     }

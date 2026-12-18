@@ -28,6 +28,7 @@ private slots:
         QVERIFY(!m.sombre());
         QVERIFY(!m.moinsAnimations());
         QCOMPARE(m.solveur(), QString("prolog"));
+        QCOMPARE(m.algorithme(), QString("astar"));
         QVERIFY(!m.solveurBranche());
         QCOMPARE(ModeleParametres("fr").langue(), QString("fr")); // rien de mémorisé : chaque système garde sa langue
     }
@@ -46,12 +47,14 @@ private slots:
             m.setSombre(true);
             m.setMoinsAnimations(true);
             m.setSolveur("python");
+            m.setAlgorithme("ida");
         }
         ModeleParametres relu("fr");
         QCOMPARE(relu.langue(), QString("en"));
         QVERIFY(relu.sombre());
         QVERIFY(relu.moinsAnimations());
         QCOMPARE(relu.solveur(), QString("python"));
+        QCOMPARE(relu.algorithme(), QString("ida"));
     }
 
     void valeursInvalidesIgnorees()
@@ -61,8 +64,10 @@ private slots:
         QSignalSpy solveur(&m, &ModeleParametres::solveurChanged);
         m.setLangue("klingon");
         m.setSolveur("cobol");
+        m.setAlgorithme("glouton");
         QCOMPARE(m.langue(), QString("fr"));
         QCOMPARE(m.solveur(), QString("prolog"));
+        QCOMPARE(m.algorithme(), QString("astar"));
         QCOMPARE(langue.count(), 0);
         QCOMPARE(solveur.count(), 0);
     }
@@ -103,6 +108,7 @@ private slots:
         m.setSombre(true);
         m.setMoinsAnimations(true);
         m.setSolveur("python");
+        m.setAlgorithme("bfs");
         QSignalSpy langue(&m, &ModeleParametres::langueChanged);
         QSignalSpy sombre(&m, &ModeleParametres::sombreChanged);
         m.retablir();
@@ -110,6 +116,7 @@ private slots:
         QVERIFY(!m.sombre());
         QVERIFY(!m.moinsAnimations());
         QCOMPARE(m.solveur(), QString("prolog"));
+        QCOMPARE(m.algorithme(), QString("astar"));
         QCOMPARE(langue.count(), 1);
         QCOMPARE(sombre.count(), 1);
         QCOMPARE(ModeleParametres("en").langue(), QString("en")); // plus de langue mémorisée : celle du système revient
