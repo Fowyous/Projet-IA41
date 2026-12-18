@@ -350,62 +350,62 @@
         <translation>Each solver is a separate program, started by the game.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="123"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="131"/>
         <source>Solveur prêt ✓</source>
         <translation>Solver ready ✓</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="124"/>
-        <source>Pas encore branché : le jeu utilise une doublure de développement. Votre choix est mémorisé pour la jonction.</source>
-        <translation>Not connected yet: the game uses a development stand-in. Your choice is saved for the integration.</translation>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="132"/>
+        <source>Solveur introuvable : le jeu n&apos;a pas pu le lancer. Vérifiez que Python ou SWI-Prolog est installé.</source>
+        <translation>Solver not found: the game could not start it. Check that Python or SWI-Prolog is installed.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="138"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="146"/>
         <source>Son</source>
         <translation>Sound</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="139"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="147"/>
         <source>Une musique accompagne les menus et se tait pendant la partie, pour ne pas gêner la réflexion ; la partie a ses bruitages : annonces, coups, réussite.</source>
         <translation>Music plays in the menus and goes quiet during the game, so as not to disturb thinking; the game has its own sound effects: bids, moves, success.</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="144"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="152"/>
         <source>Activé</source>
         <translation>On</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="144"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="152"/>
         <source>Coupé</source>
         <translation>Off</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="147"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="155"/>
         <source>Volume des effets : %1 %</source>
         <translation>Effects volume: %1%</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="155"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="163"/>
         <source>Volume des effets</source>
         <translation>Effects volume</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="158"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="166"/>
         <source>Volume de la musique : %1 %</source>
         <translation>Music volume: %1%</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="166"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="174"/>
         <source>Volume de la musique</source>
         <translation>Music volume</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="178"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="186"/>
         <source>Rétablir les valeurs par défaut</source>
         <translation>Restore default values</translation>
     </message>
     <message>
-        <location filename="../qml/ecrans/EcranParametres.qml" line="184"/>
+        <location filename="../qml/ecrans/EcranParametres.qml" line="192"/>
         <source>Retour</source>
         <translation>Back</translation>
     </message>

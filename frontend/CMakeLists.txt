@@ -46,6 +46,16 @@ endif()
 add_library(rr_logique_reelle STATIC src/adaptateurs/logique_reelle/logique_reelle.cpp)
 target_link_libraries(rr_logique_reelle PUBLIC rr_ports PRIVATE rr::donnees)
 
+# Couche 4c : client des solveurs de l'IA (Qt Core : QProcess et JSON). Le dossier ia/ du dépôt est retrouvé
+# par RR_DOSSIER_IA (variable d'environnement au lancement, sinon celle-ci).
+set(RR_DOSSIER_IA "${CMAKE_CURRENT_SOURCE_DIR}/../ia" CACHE PATH "Dossier des solveurs de l'IA")
+add_library(rr_client_solveurs STATIC src/adaptateurs/solveurs/client_solveurs.cpp)
+target_link_libraries(rr_client_solveurs PUBLIC rr_ports Qt6::Core)
+target_compile_definitions(rr_client_solveurs PUBLIC RR_DOSSIER_IA="${RR_DOSSIER_IA}")
+qt_add_executable(tst_client_solveurs tests/contrat/tst_client_solveurs.cpp)
+target_link_libraries(tst_client_solveurs PRIVATE rr_client_solveurs rr_logique_reelle Qt6::Test)
+rr_ajouter_test(tst_client_solveurs)
+
 # Tests de contrat : chacun s'exécute sur la doublure puis sur la vraie logique.
 qt_add_executable(tst_port_jeu tests/contrat/tst_port_jeu.cpp)
 target_link_libraries(tst_port_jeu PRIVATE rr_fausse_logique rr_logique_reelle Qt6::Test)
@@ -150,7 +160,8 @@ rr_ajouter_test(tst_ecrans)
 set_property(TEST tst_ecrans APPEND PROPERTY ENVIRONMENT_MODIFICATION "QT_QPA_FONTDIR=set:C:/Windows/Fonts")
 
 qt_add_executable(rasende_roboter src/app/main.cpp src/app/sons.hpp src/app/sons.cpp)
-target_link_libraries(rasende_roboter PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique rr_logique_reelle Qt6::Multimedia)
+target_link_libraries(rasende_roboter PRIVATE rr_presentation rr_presentationplugin rr_fausse_logique rr_logique_reelle
+    rr_client_solveurs Qt6::Multimedia)
 set_target_properties(rasende_roboter PROPERTIES WIN32_EXECUTABLE ON)
 # Logo (ressources/icone.svg, rendu par outils/rendre_icone.cpp) : icône de la fenêtre, et de l'exécutable sous
 # Windows (le .rc est écrit avec le chemin absolu de l'icône, que windres ne cherche pas à côté du .rc).
