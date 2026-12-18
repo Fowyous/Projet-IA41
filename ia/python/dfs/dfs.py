@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # ia/python : plateau commun
-from plateau import LETTRES_DIR, LETTRES_ROBOT, est_but, lire_position
+from plateau import LETTRES_DIR, LETTRES_ROBOT, est_but, lire_demande, lire_position
 from elagage import cible_accessible, coups_dfs, preparer_plateau
 
 
@@ -151,9 +151,7 @@ def servir():
     while (demande := demandes.get()) is not None:
         message, arret = demande
         try:
-            if not isinstance(message.get("position"), str):
-                raise ValueError("position absente ou invalide")
-            position = lire_position(message["position"])
+            position = lire_demande(message)
             resultat = dfs(
                 position,
                 int(message.get("maxDepth", PROFONDEUR_MAX)),

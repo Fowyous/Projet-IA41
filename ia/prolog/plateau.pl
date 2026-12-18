@@ -20,6 +20,8 @@
 :- module(plateau,
           [ lire_position/2,      % +Texte, -Position
             lire_position/3,      % +Texte, +DossierFaces, -Position
+            lire_plateau/2,       % +Dict, -Position   (plateau envoyé en entier par le jeu)
+            lire_demande/2,       % +Message, -Position (notation ou plateau)
             successeur/4,         % +Position, +Etat, -Coup, -NouvelEtat   (par retour arrière)
             glisser/7,            % +Position, +Positions, +Robot, +Dir, -Case, -DirArrivee, -Axes
             est_but/2,            % +Position, +Etat
@@ -268,6 +270,97 @@ lire_cible(Texte, NbRobots, Cibles, Case, Gagnants) :-
     ->  Case = Case0
     ;   format(string(M2), "cible absente de ce plateau : ~s", [Nom]),
         erreur(M2)
+    ).
+
+/* ---------------------------------------------------------------------------
+   Lecture d'un plateau envoyé en entier par le jeu (Atelier : plateau modifié,
+   qui n'a pas de notation), même format qu'en Python :
+     _{edition: 1999, walls: [256 masques, bit D = mur dans la direction D],
+       diagonals: [_{x: 3, y: 5, robot: 'V', sens: '/'}],
+       robots: [[X, Y], ...] dans l'ordre R V B J (N),
+       target: _{x: 9, y: 4, robot: 'R'}}        robot null : vortex
+   --------------------------------------------------------------------------- */
+
+lire_demande(Message, Position) :-
+    (   get_dict(board, Message, Plateau)
+    ->  lire_plateau(Plateau, Position)
+    ;   get_dict(position, Message, Texte), atom(Texte)
+    ->  lire_position(Texte, Position)
+    ;   erreur("position absente ou invalide")
+    ).
+
+lire_plateau(Plateau, position(Edition, Murs, Diagonales, Cible, Gagnants,
+                               etat(Positions, aucun, 0))) :-
+    (   is_dict(Plateau), get_dict(edition, Plateau, Edition), memberchk(Edition, [1999, 2013])
+    ->  true
+    ;   erreur("plateau invalide : édition 1999 ou 2013 attendue")
+    ),
+    (   get_dict(walls, Plateau, Masques), is_list(Masques), length(Masques, 256),
+        forall(member(M, Masques), ( integer(M), between(0, 15, M) ))
+    ->  true
+    ;   erreur("plateau invalide : 256 masques de murs attendus")
+    ),
+    functor(Murs, murs, 256),
+    functor(Diagonales, diagonales, 256),
+    forall(between(1, 256, I),
+           ( nb_setarg(I, Murs, 0), nb_setarg(I, Diagonales, 0) )),
+    forall(( nth0(Case, Masques, Masque), between(0, 3, D), Masque >> D /\ 1 =:= 1 ),
+           ( X is Case mod 16, Y is Case // 16,
+             ajouter_mur(Murs, X, Y, D) )),           % posés des deux côtés, comme les faces
+    forall(between(0, 15, I),                         % les bords, même s'ils manquent
+           ( ajouter_mur(Murs, I, 0, 0), ajouter_mur(Murs, I, 15, 2),
+             ajouter_mur(Murs, 0, I, 3), ajouter_mur(Murs, 15, I, 1) )),
+    (   get_dict(diagonals, Plateau, ListeDiagonales) -> true ; ListeDiagonales = [] ),
+    forall(member(Diag, ListeDiagonales), poser_diagonale(Diagonales, Diag)),
+    (   Edition =:= 1999 -> NbRobots = 4 ; NbRobots = 5 ),
+    (   get_dict(robots, Plateau, Robots), is_list(Robots), length(Robots, NbRobots)
+    ->  true
+    ;   format(string(MR), "~d robots attendus en ~d", [NbRobots, Edition]),
+        erreur(MR)
+    ),
+    maplist(case_de_robot(Diagonales), Robots, Positions),
+    (   is_set(Positions) -> true ; erreur("deux robots sur la même case") ),
+    (   get_dict(target, Plateau, C), is_dict(C),
+        get_dict(x, C, CX), get_dict(y, C, CY), get_dict(robot, C, R)
+    ->  true
+    ;   erreur("cible absente")
+    ),
+    case_valide(CX, CY, Cible),
+    (   R == null
+    ->  Dernier is NbRobots - 1,
+        numlist(0, Dernier, Gagnants)
+    ;   memberchk(R, ['R', 'V', 'B', 'J'])
+    ->  lettre_robot(Gagnant, R),
+        Gagnants = [Gagnant]
+    ;   erreur("cible invalide")
+    ).
+
+case_valide(X, Y, Case) :-
+    (   integer(X), integer(Y), between(0, 15, X), between(0, 15, Y)
+    ->  Case is Y*16 + X
+    ;   format(string(M), "case hors du plateau : ~w,~w", [X, Y]),
+        erreur(M)
+    ).
+
+poser_diagonale(Diagonales, Diag) :-
+    (   is_dict(Diag),
+        get_dict(x, Diag, X), get_dict(y, Diag, Y),
+        get_dict(robot, Diag, Lettre), get_dict(sens, Diag, Sens),
+        lettre_robot(Robot, Lettre), memberchk(Sens, ['/', '\\'])
+    ->  case_valide(X, Y, Case),
+        Index is Case + 1,
+        nb_setarg(Index, Diagonales, diag(Robot, Sens))
+    ;   erreur("diagonale invalide")
+    ).
+
+case_de_robot(Diagonales, Robot, Case) :-
+    (   Robot = [X, Y] -> true ; erreur("robot mal écrit") ),
+    case_valide(X, Y, Case),
+    Index is Case + 1,
+    arg(Index, Diagonales, SurDiagonale),
+    (   ( SurDiagonale \== 0 ; ( memberchk(X, [7, 8]), memberchk(Y, [7, 8]) ) )
+    ->  erreur("case interdite pour un robot")
+    ;   true
     ).
 
 /* ---------------------------------------------------------------------------

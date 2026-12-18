@@ -12,7 +12,7 @@ from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # ia/python : plateau commun
-from plateau import LETTRES_DIR, LETTRES_ROBOT, TAILLE, lire_position
+from plateau import LETTRES_DIR, LETTRES_ROBOT, TAILLE, lire_demande, lire_position
 
 
 class Noeud:
@@ -322,10 +322,13 @@ def noeudDepuisPosition(position):
 
 
 def resoudre(texte, profondeurMax=30, limiteTemps=60.0, arret=None, progres=None):
-    """Renvoie (solver, coups) avec coups = [("R", "N"), ...] dans les lettres du jeu."""
+    """Renvoie (solver, coups) avec coups = [("R", "N"), ...] dans les lettres du jeu.
+
+    texte : la notation, ou une position déjà lue (plateau envoyé en entier par le jeu)."""
     solver = Solver(profondeurMax=profondeurMax, limiteTemps=limiteTemps,
                     arret=arret, progres=progres)
-    chemin, _ = solver.ida_etoile(noeudDepuisPosition(lire_position(texte)))
+    position = lire_position(texte) if isinstance(texte, str) else texte
+    chemin, _ = solver.ida_etoile(noeudDepuisPosition(position))
     coups = [(r, LETTRE_DIRECTION[d]) for r, d in solver.cheminVersDirections(chemin)]
     return solver, coups
 
@@ -365,10 +368,8 @@ def servir():
     while (demande := demandes.get()) is not None:
         message, arret = demande
         try:
-            if not isinstance(message.get("position"), str):
-                raise ValueError("position absente ou invalide")
             solver, coups = resoudre(
-                message["position"],
+                lire_demande(message),
                 int(message.get("maxDepth", 30)),
                 float(message.get("timeLimit", 60.0)),
                 arret,
