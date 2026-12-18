@@ -4,10 +4,13 @@ import queue
 import sys
 import threading
 import time
+from pathlib import Path
 from typing import NamedTuple
 
-from plateau_dfs import (LETTRES_DIR, LETTRES_ROBOT, cible_accessible,
-                         coups_dfs, est_but, lire_position, preparer_plateau)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # ia/python : plateau commun
+from plateau import LETTRES_DIR, LETTRES_ROBOT, est_but, lire_position
+from elagage import cible_accessible, coups_dfs, preparer_plateau
+
 
 PROFONDEUR_MAX = 30
 LIMITE_TEMPS = 60.0

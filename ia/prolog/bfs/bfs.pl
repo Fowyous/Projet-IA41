@@ -2,9 +2,9 @@
 /*  bfs.pl : solveur BFS (recherche en largeur). Trouve une solution la plus courte.
 
     Dans un terminal :
-        swipl -q -g main -t halt bfs.pl -- "1999 | 1B 3A 2A 4A | R:15,7 V:11,2 B:5,12 J:15,5 | cible:R-hexagone"
+        swipl -q -g main -t halt bfs/bfs.pl -- "1999 | 1B 3A 2A 4A | R:15,7 V:11,2 B:5,12 J:15,5 | cible:R-hexagone"
     Lancé par le jeu (messages JSON, une ligne par message) :
-        swipl -q -g main -t halt bfs.pl
+        swipl -q -g main -t halt bfs/bfs.pl
 */
 :- module(bfs, [bfs/3, main/0]).
 
@@ -13,7 +13,7 @@
 :- use_module(library(rbtrees)).
 :- use_module(library(http/json)).
 :- use_module(library(readutil)).
-:- use_module(plateau).
+:- use_module('../plateau').   % plateau commun à tous les solveurs Prolog
 
 ignorer_progres(_, _).
 
@@ -174,13 +174,17 @@ boucle(File) :-
     (   Demande == fin
     ->  true
     ;   Demande = solve(Numero, Message),
-        resoudre(Numero, Message),
+        call_cleanup(resoudre(Numero, Message), retractall(stop_pour(Numero))),
         boucle(File)
     ).
 
 resoudre(Numero, Message) :-
-    catch(( get_dict(position, Message, Texte),
+    catch(( (   get_dict(position, Message, Texte), atom(Texte)
+            ->  true
+            ;   throw(erreur_position("position absente ou invalide"))
+            ),
             lire_position(Texte, Position),
+
             profondeur_max_defaut(PD), limite_temps_defaut(LD),
             ( get_dict(maxDepth, Message, ProfMax) -> true ; ProfMax = PD ),
             ( get_dict(timeLimit, Message, Limite) -> true ; Limite = LD ),

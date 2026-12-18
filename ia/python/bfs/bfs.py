@@ -1,15 +1,17 @@
 """Solveur BFS (recherche en largeur) : trouve une solution la plus courte.
 
-Dans un terminal :   python bfs.py "1999 | 1A 4B 3B 2B | R:14,2 V:1,2 B:13,11 J:15,0 | cible:R-cercle"
-Lancé par le jeu :   python bfs.py        (messages JSON, une ligne par message)
+Dans un terminal :   python bfs/bfs.py "1999 | 1A 4B 3B 2B | R:14,2 V:1,2 B:13,11 J:15,0 | cible:R-cercle"
+Lancé par le jeu :   python bfs/bfs.py    (messages JSON, une ligne par message)
 """
 import json
 import queue
 import sys
 import threading
 import time
+from pathlib import Path
 from typing import NamedTuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # ia/python : plateau commun
 from plateau import LETTRES_DIR, LETTRES_ROBOT, est_but, lire_position, successeurs
 
 PROFONDEUR_MAX = 30
@@ -113,7 +115,10 @@ def servir():
     while (demande := demandes.get()) is not None:
         message, arret = demande
         try:
+            if not isinstance(message.get("position"), str):
+                raise ValueError("position absente ou invalide")
             position = lire_position(message["position"])
+
             resultat = bfs(
                 position,
                 int(message.get("maxDepth", PROFONDEUR_MAX)),

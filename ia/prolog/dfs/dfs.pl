@@ -5,7 +5,9 @@
 :- use_module(library(option)).
 :- use_module(library(http/json)).
 :- use_module(library(readutil)).
-:- use_module(plateau_dfs).
+:- use_module('../plateau').   % plateau commun à tous les solveurs Prolog
+:- use_module(elagage).        % coupes propres au DFS
+
 
 profondeur_max_defaut(30).
 limite_temps_defaut(60.0).

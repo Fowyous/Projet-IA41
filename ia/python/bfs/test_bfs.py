@@ -1,4 +1,5 @@
-"""Tests du BFS :  python -m unittest test_bfs -v"""
+"""Tests du BFS, depuis ia/python/bfs :  python -m unittest test_bfs -v"""
+
 import unittest
 
 from bfs import bfs
