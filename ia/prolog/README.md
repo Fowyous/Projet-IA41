@@ -1,6 +1,12 @@
-# Solveur Prolog
+# Solveurs Prolog
 
-Emplacement du solveur écrit en Prolog (SWI-Prolog). Il sera lancé par l'application comme un programme séparé et
-dialoguera avec elle en JSON, une ligne par message (voir [`../README.md`](../README.md)).
+| Fichier | Rôle |
+|---|---|
+| `plateau.pl` | Plateau commun : assemble les 4 faces depuis `logique/donnees/faces/`, lit la notation, applique les règles (glissade, diagonales, retour interdit en 1999, ricochet). |
+| `bfs/` | BFS de peter-ceo. |
+| `dfs/` | DFS itératif d'Elio24 ; `elagage.pl` contient ses coupes propres au DFS. |
+| `ida/` | IDA* de Fowyous (`IDARicochet.pl`). |
+| `astar/` | A* avec la carte des distances du jeu simplifié. |
+| `test_solveurs.pl` | Les quatre solveurs sur les mêmes positions. |
 
-À mettre ici : le code du solveur, son point d'entrée (par exemple `solveur.pl`) et ses tests.
+Protocole, lancement et tests : voir [`../README.md`](../README.md).

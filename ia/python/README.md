@@ -1,7 +1,12 @@
-# Solveur Python
+# Solveurs Python
 
-Emplacement du solveur écrit en Python 3. Il sera lancé par l'application comme un programme séparé et dialoguera
-avec elle en JSON, une ligne par message (voir [`../README.md`](../README.md)).
+| Fichier | Rôle |
+|---|---|
+| `plateau.py` | Plateau commun : assemble les 4 faces depuis `logique/donnees/faces/`, lit la notation, applique les règles (glissade, diagonales, retour interdit en 1999, ricochet). |
+| `bfs/` | BFS de peter-ceo. |
+| `dfs/` | DFS itératif d'Elio24 ; `elagage.py` contient ses coupes propres au DFS. |
+| `ida/` | IDA* de Fowyous (`IDARicochet.py`). |
+| `astar/` | A* avec la carte des distances du jeu simplifié. |
+| `test_solveurs.py` | Les quatre solveurs sur les mêmes positions. |
 
-À mettre ici : le code du solveur, son point d'entrée (par exemple `solveur.py`), ses tests, et un `requirements.txt`
-s'il dépend de bibliothèques externes.
+Protocole, lancement et tests : voir [`../README.md`](../README.md).
