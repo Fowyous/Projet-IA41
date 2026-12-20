@@ -179,11 +179,7 @@ boucle(File) :-
     ).
 
 resoudre(Numero, Message) :-
-    catch(( (   get_dict(position, Message, Texte), atom(Texte)
-            ->  true
-            ;   throw(erreur_position("position absente ou invalide"))
-            ),
-            lire_position(Texte, Position),
+    catch(( lire_demande(Message, Position),
 
             profondeur_max_defaut(PD), limite_temps_defaut(LD),
             ( get_dict(maxDepth, Message, ProfMax) -> true ; ProfMax = PD ),

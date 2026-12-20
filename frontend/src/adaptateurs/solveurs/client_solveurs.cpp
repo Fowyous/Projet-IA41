@@ -33,6 +33,31 @@ void liberer(QProcess* p, QObject* garde)
     p->kill();
 }
 
+// Le plateau entier, pour une position sans notation (format lu par plateau.py et plateau.pl).
+QJsonObject plateauJson(const EtatPartie& p)
+{
+    QJsonArray murs, diagonales;
+    for (const std::uint8_t m : p.plateau.murs)
+        murs.append(m); // mêmes bits que les solveurs : N = 1, E = 2, S = 4, O = 8
+    for (const Diagonale& d : p.plateau.diagonales)
+        diagonales.append(QJsonObject{{"x", d.position.colonne}, {"y", d.position.ligne},
+                                      {"robot", QString(QChar(lettre(d.couleur)))},
+                                      {"sens", d.montante ? "/" : "\\"}});
+    QJsonArray robots[5];
+    for (const Robot& r : p.robots) // le frontend les garde dans n'importe quel ordre ; les solveurs : R V B J (N)
+        robots[static_cast<int>(r.couleur)] = QJsonArray{r.position.colonne, r.position.ligne};
+    QJsonArray ranges;
+    for (std::size_t i = 0; i < p.robots.size(); ++i)
+        ranges.append(robots[i]);
+    const QJsonValue gagnant = p.cible.forme == Forme::Vortex ? QJsonValue(QJsonValue::Null)
+                                                               : QJsonValue(QString(QChar(lettre(p.cible.couleur))));
+    return {{"edition", p.robots.size() == 5 ? 2013 : 1999},
+            {"walls", murs},
+            {"diagonals", diagonales},
+            {"robots", ranges},
+            {"target", QJsonObject{{"x", p.cible.position.colonne}, {"y", p.cible.position.ligne}, {"robot", gagnant}}}};
+}
+
 std::optional<Coup> coupDepuis(const QJsonValue& v)
 {
     const QJsonArray c = v.toArray();
@@ -114,19 +139,17 @@ int ClientSolveurs::chercher(const EtatPartie& depart, std::optional<NiveauIA> n
     e.chrono.start();
     const CommandeSolveur c = commande_();
     e.nom = c.nom.toStdString();
-    const std::string position = reference_(depart);
-    if (position.empty()) { // plateau modifié dans l'Atelier : il n'a pas de notation, aucun solveur ne le lit
-        QTimer::singleShot(0, &garde_, [this, id] { finir(id, std::nullopt, 0); });
-        return id;
-    }
+    QJsonObject demande{{"type", "solve"}, {"maxDepth", profondeurMax}, {"timeLimit", limiteTempsS}};
+    if (const std::string position = reference_(depart); !position.empty())
+        demande.insert("position", QString::fromStdString(position));
+    else // plateau modifié dans l'Atelier : il n'a pas de notation
+        demande.insert("board", plateauJson(depart));
     auto* p = new QProcess(&garde_);
     e.processus = p;
     p->setWorkingDirectory(c.dossier);
     p->setProcessChannelMode(QProcess::ForwardedErrorChannel); // ses messages d'erreur ne bloquent pas son tube
-    QObject::connect(p, &QProcess::started, &garde_, [p, position] {
-        const QJsonObject demande{{"type", "solve"}, {"position", QString::fromStdString(position)},
-                                  {"maxDepth", profondeurMax}, {"timeLimit", limiteTempsS}};
-        p->write(QJsonDocument(demande).toJson(QJsonDocument::Compact) + '\n');
+    QObject::connect(p, &QProcess::started, &garde_, [p, ligne = QJsonDocument(demande).toJson(QJsonDocument::Compact)] {
+        p->write(ligne + '\n');
     });
     QObject::connect(p, &QProcess::readyReadStandardOutput, &garde_, [this, id] { lire(id); });
     QObject::connect(p, &QProcess::finished, &garde_, [this, id, p] {

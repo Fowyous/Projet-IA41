@@ -39,6 +39,12 @@ solveur → jeu     {"type":"error", "message":"cible absente de ce plateau : R-
 ```
 
 - `position` est la notation de la logique ; `maxDepth` (30 par défaut) et `timeLimit` en secondes (60) sont facultatifs.
+- Un plateau modifié dans l'Atelier (cibles, murs ou barrières déplacés) n'a pas de notation. Le jeu envoie alors
+  `board` à la place de `position`, avec le plateau entier :
+  `{"edition":1999, "walls":[256 masques], "diagonals":[{"x":3,"y":5,"robot":"V","sens":"/"}], "robots":[[x,y],...], "target":{"x":9,"y":4,"robot":"R"}}`.
+  Une case est `y*16 + x` (ligne 0 en haut). Le masque d'une case a un bit par mur (N = 1, E = 2, S = 4, O = 8).
+  Les robots sont dans l'ordre R V B J (N). `"robot": null` désigne le vortex. Il est lu par `lire_plateau` (`plateau.py`,
+  `plateau.pl`), et `lire_demande` choisit entre notation et plateau : c'est la seule ligne changée dans chaque solveur.
 - Un coup est `[robot, direction]` : robot `R`, `V`, `B`, `J` ou `N`, direction `N`, `E`, `S` ou `O`.
 - `reason` vaut `aucune`, `profondeur`, `temps` ou `arret`.
 - Pour `progress`, `depth` est la profondeur terminée (BFS, DFS), la limite de f (IDA*) ou le plus grand f atteint (A*).

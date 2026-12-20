@@ -24,7 +24,7 @@ from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # ia/python : plateau commun
 from plateau import (DEVIATION, LETTRES_DIR, LETTRES_ROBOT, PAS, TAILLE, est_but,
-                     lire_position, successeurs)
+                     lire_demande, lire_position, successeurs)
 
 PROFONDEUR_MAX = 30
 LIMITE_TEMPS = 60.0      # secondes
@@ -179,9 +179,7 @@ def servir():
     while (demande := demandes.get()) is not None:
         message, arret = demande
         try:
-            if not isinstance(message.get("position"), str):
-                raise ValueError("position absente ou invalide")
-            position = lire_position(message["position"])
+            position = lire_demande(message)
             resultat = a_etoile(
                 position,
                 int(message.get("maxDepth", PROFONDEUR_MAX)),

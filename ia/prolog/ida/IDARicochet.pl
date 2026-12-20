@@ -12,7 +12,7 @@
 :- use_module(library(assoc)).
 :- use_module(library(http/json)).
 :- use_module(library(readutil)).
-:- use_module('../plateau', [lire_position/2, lettre_robot/2]).   % plateau commun
+:- use_module('../plateau', [lire_position/2, lire_demande/2, lettre_robot/2]).   % plateau commun
 
 /*
 % Example d'usage
@@ -460,9 +460,13 @@ case_xy(Case, (X, Y)) :- X is Case mod 16, Y is Case // 16.
 lettre_jeu(n, 'N').  lettre_jeu(e, 'E').  lettre_jeu(s, 'S').  lettre_jeu(w, 'O').
 
 % resoudre(+Texte, +Options, -Statut, -Coups) : Coups = [coup(Robot, Direction)] en lettres du jeu.
+% Texte : la notation, ou une position déjà lue (plateau envoyé en entier par le jeu).
 % Options : profondeur_max(N), limite_temps(Secondes), arret(But), progres(But).
 resoudre(Texte, Options, Statut, Coups) :-
-	lire_position(Texte, Position),
+	(	Texte = position(_, _, _, _, _, _)
+	->	Position = Texte
+	;	lire_position(Texte, Position)
+	),
 	noeud_depuis_position(Position, Racine),
 	get_time(Debut),
 	option_ou(limite_temps(Secondes), Options, 60.0),
@@ -540,15 +544,12 @@ boucle(File) :-
 	).
 
 repondre(Numero, Message) :-
-	catch(( (	get_dict(position, Message, Texte), atom(Texte)
-	        ->	true
-	        ;	throw(erreur_position("position absente ou invalide"))
-	        ),
+	catch(( lire_demande(Message, Position),
 	        ( get_dict(maxDepth, Message, Max) -> true ; Max = 30 ),
 	        ( get_dict(timeLimit, Message, Limite) -> true ; Limite = 60.0 ),
 	        ( integer(Max), number(Limite) -> true ; throw(erreur_position("limites invalides")) ),
 	        get_time(Debut),
-	        resoudre(Texte, [ profondeur_max(Max), limite_temps(Limite),
+	        resoudre(Position, [ profondeur_max(Max), limite_temps(Limite),
 	                          arret(stop_pour(Numero)), progres(envoyer_progres) ],
 	                 Statut, Coups),
 	        get_time(Fin),

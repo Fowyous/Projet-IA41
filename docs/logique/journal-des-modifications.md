@@ -60,7 +60,7 @@ Tests : `tests/test_plateaux.cpp` (déplacements et barrières, portés de nos t
 | Fichier | Avant | Après | Raison |
 |---|---|---|---|
 | `Couleur.h` | 4 couleurs et `MULTICOLORE` | Ajout de `NOIR`, et de `COULEURS_PIONS` (ordre R, V, B, J, N) | L'édition 2013 a un 5e robot, noir. L'ordre sert à la notation d'une position et au frontend |
-| `Forme.h` | `CROIX`, `TRIANGLE`, `LUNE` | Ajout de `CERCLE`, `CARRE`, `HEXAGONE`, `VORTEX` ; les trois d'origine restent | Les 16 faces du jeu portent cercle, triangle, carré et hexagone, plus le vortex. Aucune face livrée n'utilise `CROIX` ni `LUNE` (à confirmer avec l'équipe) |
+| `Forme.h` | `CROIX`, `TRIANGLE`, `LUNE` | Ajout de `CERCLE`, `CARRE`, `HEXAGONE`, `VORTEX` ; les trois d'origine restent | Les 16 faces du jeu portent cercle, triangle, carré et hexagone, plus le vortex. Aucune face livrée n'utilise `CROIX` ni `LUNE` (gardées, choix validé par le groupe le 09/12) |
 | `Directions.h` | L'énumération seule | Ajout de `opposee()`, `estVerticale()`, `TOUTES_LES_DIRECTIONS` | Utilisées par le rebond et le ricochet |
 | `Diagonale.h` (nouveau) | — | `Pente` (`MONTANTE`, `DESCENDANTE`) et `Diagonale{pente, couleur}` | Les barrières diagonales de l'édition 2013 |
 | `Cible.h` | Couleur, forme, `but` | Ajout de `Cible::vortex()`, `estVortex()`, `accepte(couleur)`, `memeSymbole()`, `operator==` | Le vortex (`MULTICOLORE`) accepte tous les pions, comme le prévoyait déjà `Pion::doitAllerCible` |

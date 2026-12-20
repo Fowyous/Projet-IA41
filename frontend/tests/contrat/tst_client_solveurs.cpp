@@ -112,15 +112,50 @@ private slots:
         QVERIFY(!suivi.fins[0].solution.has_value());
     }
 
-    void positionSansNotationDonneUneFinSansSolution()
+    void positionSansNotationEnvoieLePlateau_data()
     {
-        ClientSolveurs solveur([] { return commandeSolveur(RR_DOSSIER_IA, "python", "astar"); },
+        QTest::addColumn<QString>("langage");
+        QTest::addRow("python") << QString("python");
+        QTest::addRow("prolog") << QString("prolog");
+    }
+
+    void positionSansNotationEnvoieLePlateau()
+    {
+        // Même position, mais sans notation (comme un plateau modifié dans l'Atelier) et robots dans le désordre :
+        // le plateau part en entier, et la solution la plus courte reste en 4 coups.
+        QFETCH(QString, langage);
+        ClientSolveurs solveur([=] { return commandeSolveur(RR_DOSSIER_IA, langage, "astar"); },
                                [](const EtatPartie&) { return std::string(); });
+        EtatPartie depart = *logique_.lireReference(notation);
+        std::ranges::reverse(depart.robots);
         Suivi suivi;
-        solveur.chercher(*logique_.lireReference(notation), std::nullopt, suivi.ecouteur());
-        QVERIFY(suivi.fins.empty());
-        QTRY_COMPARE(suivi.fins.size(), std::size_t{1});
-        QVERIFY(!suivi.fins[0].solution.has_value());
+        solveur.chercher(depart, std::nullopt, suivi.ecouteur());
+        QTRY_COMPARE_WITH_TIMEOUT(suivi.fins.size(), std::size_t{1}, 30000);
+        QVERIFY(suivi.fins[0].solution.has_value());
+        QCOMPARE(suivi.fins[0].solution->coups.size(), std::size_t{4});
+        const auto deplacements = logique_.simulerDepuis(depart, suivi.fins[0].solution->coups);
+        QVERIFY(deplacements.back().robot == Couleur::Vert);
+        QVERIFY(deplacements.back().arrivee == depart.cible.position);
+    }
+
+    void plateauModifieResolu()
+    {
+        // Cible déplacée sur une case libre : la notation n'existe plus, le solveur résout quand même.
+        EtatPartie depart = *logique_.lireReference(notation);
+        for (Cible& c : depart.plateau.cibles) // comme l'Atelier : la cible bouge sur le plateau aussi
+            if (c == depart.cible)
+                c.position = Case{0, 0};
+        depart.cible.position = Case{0, 0};
+        QVERIFY(logique_.reference(depart).empty());
+        ClientSolveurs solveur = client("python", "astar");
+        Suivi suivi;
+        solveur.chercher(depart, std::nullopt, suivi.ecouteur());
+        QTRY_COMPARE_WITH_TIMEOUT(suivi.fins.size(), std::size_t{1}, 30000);
+        QVERIFY(suivi.fins[0].solution.has_value());
+        const auto deplacements = logique_.simulerDepuis(depart, suivi.fins[0].solution->coups);
+        QCOMPARE(deplacements.size(), suivi.fins[0].solution->coups.size());
+        QVERIFY(deplacements.back().robot == Couleur::Vert);
+        QVERIFY(deplacements.back().arrivee == (Case{0, 0}));
     }
 
     void arreterCoupeLesRappels()

@@ -146,6 +146,79 @@ def lire_position(texte, dossier=DOSSIER_FACES):
                     Etat(tuple(positions)))
 
 
+
+def lire_plateau(plateau):
+    """Lit un plateau envoyé en entier par le jeu (Atelier : plateau modifié, sans notation).
+
+    {"edition": 1999, "walls": [256 masques, bit d = mur dans la direction d],
+     "diagonals": [{"x": 3, "y": 5, "robot": "V", "sens": "/"}],
+     "robots": [[x, y], ...] dans l'ordre R V B J (N),
+     "target": {"x": 9, "y": 4, "robot": "R"}}   robot null : vortex
+    """
+    if not isinstance(plateau, dict) or plateau.get("edition") not in (1999, 2013):
+        raise ValueError("plateau invalide : édition 1999 ou 2013 attendue")
+    edition = plateau["edition"]
+
+    def case_de(x, y):
+        if not (isinstance(x, int) and isinstance(y, int) and 0 <= x < TAILLE and 0 <= y < TAILLE):
+            raise ValueError(f"case hors du plateau : {x},{y}")
+        return y * TAILLE + x
+
+    masques = plateau.get("walls")
+    if not isinstance(masques, list) or len(masques) != TAILLE * TAILLE \
+            or any(not isinstance(m, int) or not 0 <= m < 16 for m in masques):
+        raise ValueError("plateau invalide : 256 masques de murs attendus")
+    murs = [0] * (TAILLE * TAILLE)
+    for case, masque in enumerate(masques):      # posés des deux côtés, comme les faces
+        for d in range(4):
+            if masque >> d & 1:
+                _ajouter_mur(murs, case % TAILLE, case // TAILLE, d)
+    for i in range(TAILLE):                      # les bords, même s'ils manquent
+        _ajouter_mur(murs, i, 0, N)
+        _ajouter_mur(murs, i, TAILLE - 1, S)
+        _ajouter_mur(murs, 0, i, O)
+        _ajouter_mur(murs, TAILLE - 1, i, E)
+
+    diagonales = {}
+    for diag in plateau.get("diagonals", []):
+        if diag.get("robot") not in tuple(LETTRES_ROBOT) or diag.get("sens") not in ("/", "\\"):
+            raise ValueError(f"diagonale invalide : {diag}")
+        diagonales[case_de(diag.get("x"), diag.get("y"))] = (LETTRES_ROBOT.index(diag["robot"]), diag["sens"])
+
+    robots = plateau.get("robots")
+    attendus = 4 if edition == 1999 else 5
+    if not isinstance(robots, list) or len(robots) != attendus:
+        raise ValueError(f"{attendus} robots attendus en {edition}")
+    positions = []
+    for lettre, robot in zip(LETTRES_ROBOT, robots):
+        if not isinstance(robot, list) or len(robot) != 2:
+            raise ValueError(f"robot mal écrit : {robot}")
+        case = case_de(*robot)
+        if case in positions or case in diagonales or (robot[0] in (7, 8) and robot[1] in (7, 8)):
+            raise ValueError(f"case interdite pour le robot {lettre}")
+        positions.append(case)
+
+    cible = plateau.get("target")
+    if not isinstance(cible, dict):
+        raise ValueError("cible absente")
+    if cible.get("robot") is None:
+        gagnants = tuple(range(attendus))
+    elif cible["robot"] in tuple("RVBJ"):
+        gagnants = (LETTRES_ROBOT.index(cible["robot"]),)
+    else:
+        raise ValueError(f"cible invalide : {cible}")
+    return Position(edition, murs, diagonales, case_de(cible.get("x"), cible.get("y")), gagnants,
+                    Etat(tuple(positions)))
+
+
+def lire_demande(message):
+    """La position d'une demande « solve » : sa notation, ou le plateau entier."""
+    if "board" in message:
+        return lire_plateau(message["board"])
+    if not isinstance(message.get("position"), str):
+        raise ValueError("position absente ou invalide")
+    return lire_position(message["position"])
+
 def glisser(position, positions, robot, d):
     """Fait glisser un robot.
 
