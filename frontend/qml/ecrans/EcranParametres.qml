@@ -122,7 +122,7 @@ Item {
                         Layout.fillWidth: true
                         valeur: ecran.parametres.algorithme
                         options: [{cle: "bfs", texte: "BFS"}, {cle: "dfs", texte: "DFS"},
-                                  {cle: "ida", texte: "IDA*"}, {cle: "astar", texte: "A*"}]
+                                  {cle: "iddfs", texte: "IDDFS"}, {cle: "ida", texte: "IDA*"}, {cle: "astar", texte: "A*"}]
                         onChoisi: (cle) => ecran.parametres.algorithme = cle
                     }
                     Text {

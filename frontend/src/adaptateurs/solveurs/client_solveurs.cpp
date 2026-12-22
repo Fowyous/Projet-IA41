@@ -89,13 +89,17 @@ CommandeSolveur commandeSolveur(const QString& dossierIa, const QString& langage
 {
     struct Fichier { const char* cle; const char* chemin; const char* nom; };
     static constexpr Fichier fichiers[] = {{"bfs", "bfs/bfs", "BFS"}, {"dfs", "dfs/dfs", "DFS"},
-                                           {"ida", "ida/IDARicochet", "IDA*"}, {"astar", "astar/astar", "A*"}};
+                                           {"ida", "ida/IDARicochet", "IDA*"}, {"astar", "astar/astar", "A*"},
+                                           {"iddfs", "dfs/dfs", "IDDFS"}};
     const auto trouve = std::ranges::find_if(fichiers, [&](const Fichier& f) { return algorithme == f.cle; });
     const Fichier& f = trouve == std::end(fichiers) ? fichiers[3] : *trouve; // A* par défaut
+    std::optional<bool> iteratif;
+    if (algorithme == QLatin1String("dfs") || algorithme == QLatin1String("iddfs"))
+        iteratif = algorithme == QLatin1String("iddfs");
     if (langage == QLatin1String("prolog"))
         return {"swipl", {"-q", "-g", "main", "-t", "halt", QString(f.chemin) + ".pl"}, dossierIa + "/prolog",
-                QString(f.nom) + " (Prolog)"};
-    return {"python", {"-u", QString(f.chemin) + ".py"}, dossierIa + "/python", QString(f.nom) + " (Python)"};
+                QString(f.nom) + " (Prolog)", iteratif};
+    return {"python", {"-u", QString(f.chemin) + ".py"}, dossierIa + "/python", QString(f.nom) + " (Python)", iteratif};
 }
 
 std::int64_t delaiReflexion(std::optional<NiveauIA> niveau)
@@ -140,6 +144,8 @@ int ClientSolveurs::chercher(const EtatPartie& depart, std::optional<NiveauIA> n
     const CommandeSolveur c = commande_();
     e.nom = c.nom.toStdString();
     QJsonObject demande{{"type", "solve"}, {"maxDepth", profondeurMax}, {"timeLimit", limiteTempsS}};
+    if (c.iteratif.has_value())
+        demande.insert("iteratif", *c.iteratif);
     if (const std::string position = reference_(depart); !position.empty())
         demande.insert("position", QString::fromStdString(position));
     else // plateau modifié dans l'Atelier : il n'a pas de notation

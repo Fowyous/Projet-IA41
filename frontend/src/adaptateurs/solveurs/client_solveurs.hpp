@@ -1,6 +1,6 @@
 #pragma once
 // Client des solveurs (décision 7) : chaque recherche lance le programme du solveur choisi (Python ou Prolog,
-// BFS, DFS, IDA* ou A*, dossier ia/ du dépôt) et lui parle en JSON, une ligne par message, par l'entrée et la
+// BFS, DFS, IDDFS, IDA* ou A*, dossier ia/ du dépôt) et lui parle en JSON, une ligne par message, par l'entrée et la
 // sortie standard. La position est envoyée en notation de référence (celle de la logique), ou, si elle n'en a
 // pas (plateau modifié dans l'Atelier), le plateau entier. Un solveur qui plante ou ne répond pas donne une fin
 // sans solution : le jeu continue.
@@ -11,6 +11,7 @@
 
 #include <functional>
 #include <map>
+#include <optional>
 
 #include "ports/port_solveur.hpp"
 
@@ -23,9 +24,10 @@ struct CommandeSolveur {
     QStringList arguments;
     QString dossier;                           // dossier de travail
     QString nom;                               // nom affiché, par exemple « A* (Python) »
+    std::optional<bool> iteratif = std::nullopt; // Uniquement pour DFS et IDDFS.
 };
 
-// langage : « python » ou « prolog » ; algorithme : « bfs », « dfs », « ida » ou « astar ».
+// langage : « python » ou « prolog » ; algorithme : « bfs », « dfs », « iddfs », « ida » ou « astar ».
 CommandeSolveur commandeSolveur(const QString& dossierIa, const QString& langage, const QString& algorithme);
 
 // Temps de réflexion minimal de l'IA adversaire : elle n'annonce pas avant (0 sans niveau, dans l'Atelier).

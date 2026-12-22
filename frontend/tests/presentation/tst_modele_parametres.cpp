@@ -57,6 +57,15 @@ private slots:
         QCOMPARE(relu.algorithme(), QString("ida"));
     }
 
+    void choixDfsMemorise()
+    {
+        for (const QString& choix : {QString("iddfs"), QString("dfs")}) {
+            ModeleParametres m("fr");
+            m.setAlgorithme(choix);
+            QCOMPARE(ModeleParametres("fr").algorithme(), choix);
+        }
+    }
+
     void valeursInvalidesIgnorees()
     {
         ModeleParametres m("fr");

@@ -152,19 +152,23 @@ def servir():
         message, arret = demande
         try:
             position = lire_demande(message)
+            # Sans option, conserver l'IDDFS des anciens clients.
+            iteratif = message.get("iteratif", True)
+            if not isinstance(iteratif, bool):
+                raise ValueError("iteratif doit être un booléen JSON")
             resultat = dfs(
                 position,
                 int(message.get("maxDepth", PROFONDEUR_MAX)),
                 float(message.get("timeLimit", LIMITE_TEMPS)),
                 lambda p, n: envoyer({"type": "progress", "depth": p, "explored": n}),
-                arret)
+                arret, iteratif=iteratif)
         except (KeyError, ValueError, TypeError, OverflowError, RecursionError, OSError) as erreur:
             envoyer({"type": "error", "message": str(erreur)})
             continue
         commun = {"explored": resultat.explores, "depth": resultat.profondeur,
                   "timeMs": round(resultat.duree * 1000)}
         if resultat.statut == "solution":
-            envoyer({"type": "solution", "moves": resultat.coups, "optimal": True, **commun})
+            envoyer({"type": "solution", "moves": resultat.coups, "optimal": iteratif, **commun})
         else:
             envoyer({"type": "no_solution", "reason": resultat.statut, **commun})
 
@@ -187,4 +191,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

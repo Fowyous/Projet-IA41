@@ -55,7 +55,7 @@ private slots:
         QTest::addColumn<QString>("langage");
         QTest::addColumn<QString>("algorithme");
         for (const char* langage : {"python", "prolog"})
-            for (const char* algorithme : {"bfs", "dfs", "ida", "astar"})
+            for (const char* algorithme : {"bfs", "iddfs", "ida", "astar"})
                 QTest::addRow("%s-%s", langage, algorithme) << QString(langage) << QString(algorithme);
     }
 
@@ -86,6 +86,26 @@ private slots:
         QVERIFY(!fin.marches.back().terminee);
         for (std::size_t i = 0; i + 1 < fin.marches.size(); ++i)
             QVERIFY(fin.marches[i].terminee && fin.marches[i].profondeur < 4);
+    }
+
+    void dfsFixeAtteintLaCible()
+    {
+        const auto depart = logique_.lireReference(notation);
+        QVERIFY(depart.has_value());
+        for (const QString& langage : {QString("python"), QString("prolog")}) {
+            ClientSolveurs solveur = client(langage, "dfs");
+            Suivi suivi;
+            QVERIFY(solveur.chercher(*depart, std::nullopt, suivi.ecouteur()) > 0);
+            QTRY_COMPARE_WITH_TIMEOUT(suivi.fins.size(), std::size_t{1}, 120000);
+            const auto& solution = suivi.fins.front().solution;
+            QVERIFY(solution.has_value());
+            QVERIFY(!solution->optimale);
+            QVERIFY(!solution->coups.empty());
+            const auto deplacements = logique_.simulerDepuis(*depart, solution->coups);
+            QCOMPARE(deplacements.size(), solution->coups.size());
+            QVERIFY(deplacements.back().robot == Couleur::Vert);
+            QVERIFY(deplacements.back().arrivee == depart->cible.position);
+        }
     }
 
     void resoudreRendLaSolution()

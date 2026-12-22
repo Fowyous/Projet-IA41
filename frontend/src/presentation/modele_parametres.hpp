@@ -15,7 +15,7 @@ class ModeleParametres : public QObject {
     Q_PROPERTY(bool sombre READ sombre WRITE setSombre NOTIFY sombreChanged)                    // faux : Calque, vrai : Cyanotype
     Q_PROPERTY(bool moinsAnimations READ moinsAnimations WRITE setMoinsAnimations NOTIFY moinsAnimationsChanged)
     Q_PROPERTY(QString solveur READ solveur WRITE setSolveur NOTIFY solveurChanged)             // "prolog" | "python"
-    Q_PROPERTY(QString algorithme READ algorithme WRITE setAlgorithme NOTIFY solveurChanged)    // "bfs" | "dfs" | "ida" | "astar"
+    Q_PROPERTY(QString algorithme READ algorithme WRITE setAlgorithme NOTIFY solveurChanged)    // "bfs" | "dfs" | "iddfs" | "ida" | "astar"
     Q_PROPERTY(int volumeEffets READ volumeEffets WRITE setVolumeEffets NOTIFY sonChanged)      // 0 à 100
     Q_PROPERTY(int volumeMusique READ volumeMusique WRITE setVolumeMusique NOTIFY sonChanged)   // 0 à 100, menus
     Q_PROPERTY(bool sonCoupe READ sonCoupe WRITE setSonCoupe NOTIFY sonChanged)

@@ -12,7 +12,8 @@ bool langueValide(const QString& l) { return l == QLatin1String("fr") || l == QL
 bool solveurValide(const QString& s) { return s == QLatin1String("prolog") || s == QLatin1String("python"); }
 bool algorithmeValide(const QString& a)
 {
-    return a == QLatin1String("bfs") || a == QLatin1String("dfs") || a == QLatin1String("ida") || a == QLatin1String("astar");
+    return a == QLatin1String("bfs") || a == QLatin1String("dfs")
+        || a == QLatin1String("iddfs") || a == QLatin1String("ida") || a == QLatin1String("astar");
 }
 
 void memoriser(const QString& cle, const QVariant& valeur)

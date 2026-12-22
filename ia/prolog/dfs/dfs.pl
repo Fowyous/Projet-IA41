@@ -132,7 +132,8 @@ lire_entree(File) :-
     ).
 
 traiter_ligne(Ligne, File) :-
-    catch(atom_json_dict(Ligne, Message, [value_string_as(atom)]), _, fail),
+    % Distinguer les booléens JSON des chaînes "true" et "false".
+    catch(atom_json_dict(Ligne, Message, [value_string_as(atom), true(@(true)), false(@(false))]), _, fail),
     is_dict(Message),
     !,
     (   get_dict(type, Message, Type) -> true ; Type = inconnu ),
@@ -173,15 +174,22 @@ resoudre(Numero, Message) :-
             ( get_dict(maxDepth, Message, ProfMax) -> true ; ProfMax = PD ),
             ( get_dict(timeLimit, Message, Limite) -> true ; Limite = LD ),
             ( integer(ProfMax), number(Limite) -> true ; throw(erreur_position("limites invalides")) ),
+            % Sans option, conserver l'IDDFS des anciens clients.
+            (   get_dict(iteratif, Message, Mode)
+            ->  ( Mode == @(true) -> Iteratif = true
+                ; Mode == @(false) -> Iteratif = false
+                ; throw(erreur_position("iteratif doit être un booléen JSON")) )
+            ;   Iteratif = true
+            ),
             dfs(Position,
-                [ profondeur_max(ProfMax), limite_temps(Limite),
+                [ profondeur_max(ProfMax), limite_temps(Limite), iteratif(Iteratif),
                   progres(envoyer_progres), arret(stop_pour(Numero)) ],
                 resultat(Statut, Coups, Explores, Profondeur, Duree)),
             Ms is round(Duree * 1000),
             Commun = _{explored: Explores, depth: Profondeur, timeMs: Ms},
             (   Statut == solution
             ->  coups_json(Coups, Json),
-                envoyer(Commun.put(_{type: solution, moves: Json, optimal: true}))
+                envoyer(Commun.put(_{type: solution, moves: Json, optimal: Iteratif}))
             ;   envoyer(Commun.put(_{type: no_solution, reason: Statut}))
             ) ),
           Erreur,
@@ -235,4 +243,3 @@ en_terminal(Notation) :-
 
 afficher_progres(Profondeur, Explores) :-
     format("profondeur ~d : ~d etats~n", [Profondeur, Explores]).
-
